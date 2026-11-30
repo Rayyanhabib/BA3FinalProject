@@ -138,8 +138,8 @@ The template was written for agricultural businesses. Handle these questions bri
 ## 9. Repository rules (from the team's Git guide)
 
 - **Every change must be reviewed in a pull request before it reaches `main`.** No exceptions, including small edits to this file, documentation and data.
-- Never work directly on `main`, and never push to `main`. Create a branch for each task, push the branch, and open a pull request with a clear title and description.
-- **Always create a new branch when working independently**, meaning any task done on your own or in a separate session, and before making the first edit. Start from an up-to-date `main` and name it using the standard in section 10. Check with `git branch` that you are not on `main` before editing.
+- Never work directly on `main`, and never push to `main`. Work on a branch, push the branch, and open a pull request with a clear title and description.
+- **Always work on a branch, never on `main`.** Before creating a new branch, check `git branch` for an open branch with the same goal, and use it. Bundle related changes into one branch and one pull request, with each logical change as its own commit. Create a new branch only for unrelated work, or when the work needs a different base. Start from an up-to-date `main`, and name the branch using the standard in section 10.
 - A teammate other than the author must review and approve the pull request. Assistants never approve or merge a pull request, and never merge on the author's behalf.
 - Do not commit, push or open pull requests unless the user asks.
 - If review requests changes, add new commits to the same branch. Do not force-push or open a replacement pull request.
@@ -166,7 +166,7 @@ Name every branch `<type>/<description>`.
 
 - **Description:** a few lowercase words joined by hyphens. Keep it short and specific.
 - **Do not** put a personal name (yours or a teammate's) or a tool name in a branch name.
-- Use one branch per task, created from an up-to-date `main`.
+- Use one branch per goal, with related changes bundled together, created from an up-to-date `main`.
 - Good: `fix/csv-table-reader`, `chore/untrack-data-files`, `docs/data-dictionary`
 - Bad: `may-convert-processed-to-csv`, `my-changes`, `fix`, `new_branch_2`
 - Branches created before this standard, or already open in a pull request, keep their names. Do not rename a branch that is on GitHub.
