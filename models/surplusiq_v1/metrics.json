@@ -1,0 +1,123 @@
+{
+  "test_rows": 201808,
+  "test_window": "2024-06-26 to 2024-07-02, uncensored days only",
+  "accuracy": {
+    "Same day last week": {
+      "MAE": 0.41965389323092156,
+      "WAPE": 0.3742830386256841,
+      "bias": 0.00346677778154425,
+      "MAE_vs_same_day_last_week": 0.0
+    },
+    "7-day moving average": {
+      "MAE": 0.3721801688812983,
+      "WAPE": 0.33194193303589836,
+      "bias": -0.014579895140981125,
+      "MAE_vs_same_day_last_week": -0.11312589997467282
+    },
+    "SurplusIQ (median)": {
+      "MAE": 0.3259048278177256,
+      "WAPE": 0.2906696475976141,
+      "bias": -0.020543390422129715,
+      "MAE_vs_same_day_last_week": -0.22339615317618167
+    }
+  },
+  "quantiles": {
+    "0.1": {
+      "coverage": 0.11239891381907556,
+      "pinball": 0.06369736596059412
+    },
+    "0.2": {
+      "coverage": 0.21750376595575993,
+      "pinball": 0.10535200024847013
+    },
+    "0.3": {
+      "coverage": 0.32124593673194324,
+      "pinball": 0.13488705450496272
+    },
+    "0.4": {
+      "coverage": 0.4245520494727662,
+      "pinball": 0.15386746102576976
+    },
+    "0.5": {
+      "coverage": 0.5286509950051534,
+      "pinball": 0.1629524139088628
+    },
+    "0.6": {
+      "coverage": 0.6312633790533576,
+      "pinball": 0.16235608561296258
+    },
+    "0.7": {
+      "coverage": 0.7342622690874494,
+      "pinball": 0.1503742913797837
+    },
+    "0.8": {
+      "coverage": 0.833638904305082,
+      "pinball": 0.12611581231417507
+    },
+    "0.9": {
+      "coverage": 0.9262269087449457,
+      "pinball": 0.08446810210847175
+    }
+  },
+  "decision": {
+    "habit": {
+      "rule": "same day last week x 1.15",
+      "waste": 0.2863389818477241,
+      "missed": 0.1323521873989484
+    },
+    "frontier": [
+      {
+        "service_level": 0.5,
+        "waste": 0.13506312858774214,
+        "missed": 0.1556065190098719
+      },
+      {
+        "service_level": 0.55,
+        "waste": 0.16110043454816855,
+        "missed": 0.1338954257961034
+      },
+      {
+        "service_level": 0.6,
+        "waste": 0.18977501225534077,
+        "missed": 0.11482160432908077
+      },
+      {
+        "service_level": 0.65,
+        "waste": 0.22523972527939395,
+        "missed": 0.09514076362164786
+      },
+      {
+        "service_level": 0.7,
+        "waste": 0.2637877449782929,
+        "missed": 0.07854322958906076
+      },
+      {
+        "service_level": 0.75,
+        "waste": 0.31678027297344086,
+        "missed": 0.06098316418280808
+      },
+      {
+        "service_level": 0.8,
+        "waste": 0.37356057085152217,
+        "missed": 0.04721086865948887
+      },
+      {
+        "service_level": 0.85,
+        "waste": 0.46724589446409753,
+        "missed": 0.03131120473979797
+      },
+      {
+        "service_level": 0.9,
+        "waste": 0.5663035480255776,
+        "missed": 0.02078387076901141
+      }
+    ],
+    "waste_cut_at_equal_missed": -0.33723654728833374,
+    "missed_cut_at_equal_waste": -0.4065588855565464
+  },
+  "caveats": [
+    "Units are normalized; read percentages, not absolute numbers.",
+    "Habit is simulated (no production data in the public set).",
+    "Trained on Chinese delivery-store perishables; validate on local data before relying on it."
+  ]
+}

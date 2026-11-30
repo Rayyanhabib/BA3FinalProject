@@ -1,0 +1,53 @@
+{
+  "version": "1.0.0",
+  "trained_at": "2026-11-30T05:23:47+00:00",
+  "alphas": [
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9
+  ],
+  "features": [
+    "lag1",
+    "lag2",
+    "lag3",
+    "lag7",
+    "lag14",
+    "ma3",
+    "ma7",
+    "ma14",
+    "ma28",
+    "std7",
+    "std14",
+    "same_dow_mean",
+    "zero_share14",
+    "trend7_28",
+    "discount",
+    "discount_lag1",
+    "discount_ma7",
+    "event",
+    "event_lag1",
+    "dow"
+  ],
+  "abs_floor": 0.02,
+  "training": {
+    "dataset": "FreshRetailNet-50K (CC BY 4.0), demand-recovered",
+    "series": 50000,
+    "train_rows": 3080990,
+    "train_days": "2024-04-11 to 2024-06-18",
+    "early_stopping_days": "2024-06-19 to 2024-06-25",
+    "test_days": "2024-06-26 to 2024-07-02"
+  },
+  "versions": {
+    "python": "3.13.1",
+    "lightgbm": "4.7.0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1"
+  },
+  "notes": "Uses only own-sales history + planned discount + special-day flag. No IDs, weather or cross-store signals."
+}
