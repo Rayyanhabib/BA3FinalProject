@@ -139,7 +139,7 @@ The template was written for agricultural businesses. Handle these questions bri
 
 - **Every change must be reviewed in a pull request before it reaches `main`.** No exceptions, including small edits to this file, documentation and data.
 - Never work directly on `main`, and never push to `main`. Create a branch for each task, push the branch, and open a pull request with a clear title and description.
-- **Always create a new branch when working independently**, meaning any task done on your own or in a separate session, and before making the first edit. Start from an up-to-date `main` and name it `yourname-short-description` (lowercase, hyphens). Check with `git branch` that you are not on `main` before editing.
+- **Always create a new branch when working independently**, meaning any task done on your own or in a separate session, and before making the first edit. Start from an up-to-date `main` and name it using the standard in section 10. Check with `git branch` that you are not on `main` before editing.
 - A teammate other than the author must review and approve the pull request. Assistants never approve or merge a pull request, and never merge on the author's behalf.
 - Do not commit, push or open pull requests unless the user asks.
 - If review requests changes, add new commits to the same branch. Do not force-push or open a replacement pull request.
@@ -148,3 +148,35 @@ The template was written for agricultural businesses. Handle these questions bri
 - Never commit passwords, API keys or personal data.
 - Do not rename or move shared files without telling the team.
 - Never run `git push --force` or `git reset --hard` unless the user explicitly asks.
+
+## 10. Git naming standard
+
+### Branches
+
+Name every branch `<type>/<description>`.
+
+| Type | Use it for |
+|---|---|
+| `feat` | A new feature, model or analysis |
+| `fix` | A bug fix |
+| `docs` | Documentation only (README, data dictionary, this file) |
+| `refactor` | Restructuring code or folders without changing behavior |
+| `test` | Adding or changing tests |
+| `chore` | Maintenance: cleanup, configuration, dependencies, handling of data files |
+
+- **Description:** a few lowercase words joined by hyphens. Keep it short and specific.
+- **Do not** put a personal name (yours or a teammate's) or a tool name in a branch name.
+- Use one branch per task, created from an up-to-date `main`.
+- Good: `fix/csv-table-reader`, `chore/untrack-data-files`, `docs/data-dictionary`
+- Bad: `may-convert-processed-to-csv`, `my-changes`, `fix`, `new_branch_2`
+- Branches created before this standard, or already open in a pull request, keep their names. Do not rename a branch that is on GitHub.
+
+### Commits and pull requests
+
+Write commit messages as `<type>: <description>`, with the same types as branches.
+
+- Write the description in lowercase and in the imperative mood ("add", "fix", "remove"), under 72 characters.
+- Make one logical change per commit.
+- Good: `fix: read processed tables from csv with parquet fallback`, `docs: add data dictionary`
+- Bad: `stuff`, `update`, `asdf`, `final final v2`
+- Give a pull request a title in the same format, for example `chore: stop tracking raw and processed data`.
