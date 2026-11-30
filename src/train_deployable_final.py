@@ -35,8 +35,11 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from surplusiq.features import ABS_FLOOR, ALPHAS, CAT_FEATURES, FEATURES, build_features, to_frame  # noqa: E402
 from surplusiq.model import SurplusModel, alpha_file, at_service_level  # noqa: E402
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from table_io import read_table  # noqa: E402
+
 ap = argparse.ArgumentParser()
-ap.add_argument("--clean", default="data/processed/fresh_clean.parquet")
+ap.add_argument("--clean", default="data/processed/fresh_clean.csv")
 ap.add_argument("--recovered", default="data/processed/fresh_recovered_final.parquet")
 ap.add_argument("--out", default="models/surplusiq_v1")
 ap.add_argument("--sample-series", type=int, default=0, help="0 = all 50,000 series")
@@ -52,8 +55,8 @@ SEED, T0 = 42, time.time()
 log = lambda m: print(f"[{time.time() - T0:5.0f}s] {m}", flush=True)
 
 # ------------------------------------------------------------------ data
-clean = pd.read_parquet(args.clean)
-rec = pd.read_parquet(args.recovered)
+clean = read_table(args.clean)
+rec = read_table(args.recovered)
 for d in (clean, rec):
     d["date"] = pd.to_datetime(d["date"])
 keys = ["store_id", "product_id", "date"]

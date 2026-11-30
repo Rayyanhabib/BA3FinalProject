@@ -11,7 +11,8 @@ missing hours would have produced:
     recovered demand = sales made during in-stock hours / coverage
 
 Run from the repo root with the venv active (needs the ORIGINAL files that contain the
-hourly arrays: data/processed/fresh_train.parquet and fresh_eval.parquet):
+hourly arrays: data/processed/fresh_train.csv and fresh_eval.csv, or .parquet copies of them;
+fresh_train.csv is on Google Drive, see the README):
     python src/demand_recovery_final.py
 
 Outputs:
@@ -26,6 +27,8 @@ import pathlib
 import numpy as np
 import pandas as pd
 import pyarrow.parquet as pq
+
+from table_io import parse_hourly, resolve
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--in-dir", default="data/processed")
@@ -50,10 +53,42 @@ COLS = ["store_id", "product_id", "first_category_id", "dt", "sale_amount",
 
 
 def batches():
+    """Yield (split, unpacked arrays) in batches, from the CSV files or from parquet copies."""
     for split in ("train", "eval"):
-        pf = pq.ParquetFile(IN / f"fresh_{split}.parquet")
-        for b in pf.iter_batches(batch_size=200_000, columns=COLS):
-            yield split, b
+        file = resolve(IN / f"fresh_{split}.csv")
+        if file.suffix == ".csv":
+            for chunk in pd.read_csv(file, usecols=COLS, chunksize=200_000):
+                yield split, unpack_csv(chunk)
+        else:
+            for b in pq.ParquetFile(file).iter_batches(batch_size=200_000, columns=COLS):
+                yield split, unpack(b)
+
+
+def read_ids():
+    frames = []
+    for s in ("train", "eval"):
+        file = resolve(IN / f"fresh_{s}.csv")
+        if file.suffix == ".csv":
+            frames.append(pd.read_csv(file, usecols=["product_id", "first_category_id"]))
+        else:
+            frames.append(pq.read_table(file, columns=["product_id", "first_category_id"]).to_pandas())
+    return pd.concat(frames).drop_duplicates("product_id")
+
+
+def unpack_csv(ch):
+    """Same output as unpack(), from a CSV chunk where the hourly arrays are text like '[0.  0.1 ...]'."""
+    dt = pd.to_datetime(ch["dt"])
+    return {
+        "hs": parse_hourly(ch["hours_sale"], "float32"),
+        "st": parse_hourly(ch["hours_stock_status"], "int8"),
+        "store": ch["store_id"].to_numpy(),
+        "prod": ch["product_id"].to_numpy(),
+        "cat": ch["first_category_id"].to_numpy(),
+        "sale": ch["sale_amount"].to_numpy(),
+        "cnt": ch["stock_hour6_22_cnt"].to_numpy(),
+        "date": dt.to_numpy(),
+        "wk": (dt.dt.dayofweek >= 5).to_numpy().astype(int),
+    }
 
 
 def unpack(b):
@@ -77,9 +112,7 @@ def unpack(b):
 
 
 # ---------------------------------------------------------------- pass 0: id maps
-ids = pd.concat([pq.read_table(IN / f"fresh_{s}.parquet",
-                               columns=["product_id", "first_category_id"]).to_pandas()
-                 for s in ("train", "eval")]).drop_duplicates("product_id")
+ids = read_ids()
 prods = np.sort(ids["product_id"].to_numpy())
 cats = np.sort(ids["first_category_id"].unique())
 prod_cat = ids.set_index("product_id").loc[prods, "first_category_id"].to_numpy()
@@ -90,8 +123,7 @@ print(f"products: {P}   categories: {C}")
 psum = np.zeros((P, 2, 24)); pcnt = np.zeros((P, 2))
 csum = np.zeros((C, 2, 24)); ccnt = np.zeros((C, 2))
 gsum = np.zeros((2, 24))
-for split, b in batches():
-    d = unpack(b)
+for split, d in batches():
     clean = (d["cnt"] == 0) & (d["sale"] > 0)
     if not clean.any():
         continue
@@ -118,8 +150,7 @@ print("hourly profile (weekday, whole platform):", np.round(prof_g[0], 3))
 
 # ---------------------------------------------------------------- pass 2: recover demand
 out, val_rows, mask_pool = [], [], []
-for split, b in batches():
-    d = unpack(b)
+for split, d in batches():
     pi = np.searchsorted(prods, d["prod"])
     prof = prof_p[pi, d["wk"]]
     instock = d["st"] == 0
