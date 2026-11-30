@@ -1,0 +1,10 @@
+{
+  "stores_interviewed": null,
+  "stores_confirmed_problem": null,
+  "avg_daily_waste_pct": null,
+  "willing_to_pay_per_month_usd": null,
+  "survey_responses": null,
+  "survey_findings": [],
+  "quotes": [],
+  "notes": "Fill in from your real interviews and survey. Leave a field as null if you do not have it yet."
+}
