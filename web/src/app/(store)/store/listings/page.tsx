@@ -2,16 +2,14 @@
 
 import { useState } from "react";
 import { api, errorMessage } from "@/lib/api";
-import { formatWindow } from "@/lib/format";
-import { BottomSheet, Button, EmptyState, ErrorMessage, Price, Skeleton, Stepper, StatusChip, useToast } from "@/components/ui";
-import { ItemPhoto } from "../_components/ItemPhoto";
-import { photoFor } from "../_components/pickPhoto";
+import { BottomSheet, Button, EmptyState, ErrorMessage, Skeleton, Stepper, StatusChip, useToast } from "@/components/ui";
+import { StoreListingCard } from "../_components/StoreListingCard";
 import { StorePage } from "../_components/StorePage";
 import { useLoad } from "../_components/useLoad";
 import styles from "../_components/store.module.css";
 import type { StoreListing } from "@/lib/types";
 
-function ListingCard({
+function ManagedListing({
   listing,
   onChange,
   onAskCancel,
@@ -41,30 +39,20 @@ function ListingCard({
   }
 
   return (
-    <li className={styles.listing}>
-      <div className={styles.thumb}>
-        <ItemPhoto image={photoFor(listing.item_name, "other", listing.item_id)} />
-      </div>
-      <div className={styles.listingBody}>
-        <p className={styles.listingTitle}>
-          {listing.item_name} <StatusChip status={listing.status} />
-        </p>
-        <Price price={listing.price_vnd} regular={listing.regular_price_vnd} />
-        <p className={styles.meta}>
-          {listing.reserved_units} reserved · Pickup {formatWindow(listing.pickup_start, listing.pickup_end)}
-          {listing.from_suggestion ? " · From a suggestion" : ""}
-        </p>
-      </div>
-      {active && (
+    <li className={styles.managed}>
+      <StoreListingCard listing={listing} />
+      {active ? (
         <div className={styles.controls}>
           <Stepper value={qty} onChange={setQty} min={minQty} max={200} label="Quantity" disabled={busy} />
           {qty !== listing.quantity && (
-            <Button size="sm" onClick={save} disabled={busy}>{busy ? "Saving…" : "Save quantity"}</Button>
+            <Button size="sm" onClick={save} disabled={busy}>{busy ? "Saving…" : "Save"}</Button>
           )}
           <span className={styles.grow} />
-          <Button size="sm" variant="ghost" onClick={() => onAskCancel(listing)} disabled={busy}>Cancel listing</Button>
+          <Button size="sm" variant="ghost" onClick={() => onAskCancel(listing)} disabled={busy}>Cancel</Button>
           {error && <p className="field-error" role="alert" style={{ flexBasis: "100%", margin: 0 }}>{error}</p>}
         </div>
+      ) : (
+        <div className={styles.controls}><StatusChip status={listing.status} /></div>
       )}
     </li>
   );
@@ -102,27 +90,25 @@ export default function MyListings() {
   const items = (data?.items ?? []).filter((l) => filter === "all" || l.status === "active");
 
   return (
-    <StorePage title="My listings" subtitle="Change the quantity or cancel a listing while it is active." actions={<Button href="/store/new" size="sm">New listing</Button>}>
+    <StorePage title="My listings" actions={<Button href="/store/new" size="sm">New listing</Button>}>
       <div className={styles.filters} role="group" aria-label="Show">
         <button type="button" className={styles.filter} aria-pressed={filter === "active"} onClick={() => setFilter("active")}>Active</button>
-        <button type="button" className={styles.filter} aria-pressed={filter === "all"} onClick={() => setFilter("all")}>All listings</button>
+        <button type="button" className={styles.filter} aria-pressed={filter === "all"} onClick={() => setFilter("all")}>All</button>
       </div>
 
       {error ? (
         <ErrorMessage message={error} onRetry={reload} />
       ) : loading ? (
-        <div className={styles.cards}>
-          <Skeleton height={140} radius={24} />
-          <Skeleton height={140} radius={24} />
+        <div className={styles.grid}>
+          <Skeleton height={300} radius={22} />
+          <Skeleton height={300} radius={22} />
         </div>
       ) : !items.length ? (
-        <EmptyState title={filter === "active" ? "No active listings" : "No listings yet"} action={<Button href="/store/new">List leftovers</Button>}>
-          Create a listing and it will appear here.
-        </EmptyState>
+        <EmptyState title={filter === "active" ? "No active listings" : "No listings yet"} />
       ) : (
-        <ul className={`${styles.cards} stagger`}>
+        <ul className={styles.grid}>
           {items.map((l) => (
-            <ListingCard key={`${l.id}-${l.quantity}-${l.status}`} listing={l} onChange={replace} onAskCancel={(x) => { setCancelError(null); setAsking(x); }} />
+            <ManagedListing key={`${l.id}-${l.quantity}-${l.status}`} listing={l} onChange={replace} onAskCancel={(x) => { setCancelError(null); setAsking(x); }} />
           ))}
         </ul>
       )}

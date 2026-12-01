@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { api, errorMessage } from "@/lib/api";
-import { formatVnd, formatWindow } from "@/lib/format";
+import { formatMoney, formatWindow } from "@/lib/format";
 import { Button, Card, EmptyState, ErrorMessage, Skeleton, StatusChip, SuccessCheck, useToast } from "@/components/ui";
 import { StorePage } from "../_components/StorePage";
 import { useLoad } from "../_components/useLoad";
@@ -31,12 +31,12 @@ export default function StoreOrders() {
     const value = code.trim().toUpperCase();
     setPicked(null);
     if (value.length !== 6) {
-      setCodeError("The pickup code has 6 characters. Ask the shopper to show it again.");
+      setCodeError("The pickup code has 6 characters.");
       return;
     }
     const order = waiting.find((o) => o.pickup_code.toUpperCase() === value);
     if (!order) {
-      setCodeError("That code does not match a waiting order. Check the 6 characters with the shopper.");
+      setCodeError("That code does not match a waiting order.");
       return;
     }
     setBusy(true);
@@ -57,7 +57,7 @@ export default function StoreOrders() {
   }
 
   return (
-    <StorePage title="Orders" subtitle="Ask the shopper for their 6-character code, type it in, and hand over the food.">
+    <StorePage title="Orders">
       <Card as="section">
         <form className={styles.codeCard} onSubmit={submit} noValidate>
           {picked ? (
@@ -65,7 +65,7 @@ export default function StoreOrders() {
               <SuccessCheck size={88} />
               <h2>Picked up</h2>
               <p className="muted">{picked.shopper_name} · {summary(picked)}</p>
-              <Button variant="secondary" onClick={() => { setPicked(null); input.current?.focus(); }}>Enter another code</Button>
+              <Button variant="secondary" onClick={() => { setPicked(null); input.current?.focus(); }}>Next code</Button>
             </div>
           ) : (
             <>
@@ -99,22 +99,22 @@ export default function StoreOrders() {
       {error ? (
         <ErrorMessage message={error} onRetry={reload} />
       ) : loading ? (
-        <Skeleton height={72} radius={16} />
+        <Skeleton height={72} radius={22} />
       ) : !waiting.length ? (
-        <EmptyState title="Nothing waiting">When a shopper reserves one of your listings, the order shows here.</EmptyState>
+        <EmptyState title="Nothing waiting" />
       ) : (
-        <div className="stagger" style={{ display: "grid", gap: "var(--sp-2)" }}>
+        <ul className={styles.rows}>
           {waiting.map((o) => (
-            <div key={o.id} className={styles.pickup}>
-              <div className={styles.pickupMain}>
-                <p className={styles.pickupName}>{o.shopper_name}</p>
-                <p className={styles.meta}>{summary(o)} · {formatVnd(o.total_vnd)} (prototype payment)</p>
+            <li key={o.id} className={styles.row}>
+              <div className={styles.rowMain}>
+                <p className={styles.rowName}>{o.shopper_name}</p>
+                <p className={styles.meta}>{summary(o)} · {formatMoney(o.total_vnd)}</p>
                 <p className={styles.meta}>Pickup {formatWindow(o.pickup_start, o.pickup_end)}</p>
               </div>
               <StatusChip status={o.status} />
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
 
       {earlier.length > 0 && (
@@ -122,17 +122,17 @@ export default function StoreOrders() {
           <div className={styles.sectionHead}>
             <h2>Earlier orders</h2>
           </div>
-          <div className="stagger" style={{ display: "grid", gap: "var(--sp-2)" }}>
+          <ul className={styles.rows}>
             {earlier.map((o) => (
-              <div key={o.id} className={styles.pickup}>
-                <div className={styles.pickupMain}>
-                  <p className={styles.pickupName}>{o.shopper_name}</p>
-                  <p className={styles.meta}>{summary(o)} · {formatVnd(o.total_vnd)}</p>
+              <li key={o.id} className={styles.row}>
+                <div className={styles.rowMain}>
+                  <p className={styles.rowName}>{o.shopper_name}</p>
+                  <p className={styles.meta}>{summary(o)} · {formatMoney(o.total_vnd)}</p>
                 </div>
                 <StatusChip status={o.status} />
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </>
       )}
     </StorePage>
