@@ -1,55 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { Icon } from "@/components/icons";
+import { Suspense } from "react";
 import { Button, EmptyState, ErrorMessage, Tile } from "@/components/ui";
 import { imageFor } from "@/lib/images";
 import { loadCategories, loadListings } from "./browse/_data";
-import { ListingGrid, SectionPills, SkeletonTiles, styles, useAsync } from "./browse/_parts";
+import { ListingGrid, SkeletonTiles, styles, useAsync } from "./browse/_parts";
 
 function Home() {
-  const router = useRouter();
-  const params = useSearchParams();
-  const q = params.get("q") ?? "";
-  const [text, setText] = useState("");
-
-  // The top bar search sends people here with ?q=. Show those results on the browse page.
-  useEffect(() => {
-    if (q) router.replace(`/shop/browse?q=${encodeURIComponent(q)}`);
-  }, [q, router]);
-
   const categories = useAsync(loadCategories, []);
   const listings = useAsync(() => loadListings({ sort: "newest", limit: 8 }), []);
-
-  function onSearch(e: React.FormEvent) {
-    e.preventDefault();
-    const t = text.trim();
-    router.push(t ? `/shop/browse?q=${encodeURIComponent(t)}` : "/shop/browse");
-  }
 
   const storesPhoto = imageFor("storefront", 1);
   const favPhoto = imageFor("che", 2);
 
   return (
     <>
-      <SectionPills />
-      <h1 className={`${styles.headline} enter`}>
-        Good food, <em>before closing.</em>
+      <h1 className={styles.headline}>
+        Fresh picks <em>tonight</em>
       </h1>
-      <p className={styles.lead}>Stores list what is left at the end of the day. Reserve it, then pick it up at a lower price.</p>
-
-      <form className={styles.search} role="search" onSubmit={onSearch}>
-        <Icon name="search" size={20} />
-        <label htmlFor="home-search" className="sr-only">
-          Search dishes or stores
-        </label>
-        <input id="home-search" type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Search dishes or stores" />
-        <Button type="submit" size="sm">
-          Search
-        </Button>
-      </form>
+      <p className={styles.lead}>Choose a category or add a nearby dish to your cart.</p>
 
       <div className={styles.cats} role="list" aria-label="Categories">
         {categories.loading && <span className="skeleton" style={{ width: 280, height: 44, borderRadius: 999 }} aria-hidden="true" />}
@@ -62,7 +32,7 @@ function Home() {
 
       <section className={styles.section} aria-labelledby="new-h">
         <div className={styles.sectionHead}>
-          <h2 id="new-h">Fresh tonight</h2>
+          <h2 id="new-h">Tonight's picks</h2>
           <Link href="/shop/browse" className={styles.seeAll}>
             See all
           </Link>
@@ -74,7 +44,7 @@ function Home() {
             Stores add food in the evening. Check back soon.
           </EmptyState>
         )}
-        {listings.data && listings.data.length > 0 && <ListingGrid listings={listings.data} />}
+        {listings.data && listings.data.length > 0 && <ListingGrid listings={listings.data} layout="rail" />}
       </section>
 
       <section className={styles.section} aria-labelledby="more-h">

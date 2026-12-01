@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Icon } from "@/components/icons";
 import { Button, EmptyState, ErrorMessage, PageHeader } from "@/components/ui";
 import { loadStores } from "../browse/_data";
-import { SectionPills, SkeletonTiles, StoreGrid, styles, useAsync } from "../browse/_parts";
+import { SkeletonTiles, StoreGrid, styles, useAsync } from "../browse/_parts";
 import { StoreMap } from "./_map";
 
 export default function StoresPage() {
@@ -16,7 +16,6 @@ export default function StoresPage() {
 
   return (
     <>
-      <SectionPills />
       <PageHeader title="Stores" subtitle="Shops with food left at closing." />
 
       <div className={styles.searchRow}>

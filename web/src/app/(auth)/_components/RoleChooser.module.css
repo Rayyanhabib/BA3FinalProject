@@ -1,50 +1,34 @@
 .main { width: 100%; max-width: 1000px; margin: 0 auto; padding: var(--sp-8) var(--sp-4) var(--sp-10); }
 .intro { margin-bottom: var(--sp-6); }
-.title { font-size: clamp(2.5rem, 10vw, 4rem); margin-bottom: var(--sp-3); }
-.lead { font-size: 1.125rem; color: var(--muted); max-width: 44ch; margin: 0; }
+.title { font-size: clamp(1.75rem, 4vw, 2.25rem); margin-bottom: var(--sp-3); }
+.lead { font-size: 1rem; color: var(--muted); max-width: 44ch; margin: 0; }
 .grid { display: grid; gap: var(--sp-4); }
 @media (min-width: 768px) { .grid { grid-template-columns: repeat(3, 1fr); gap: var(--sp-5); } }
 
 .card {
   position: relative; overflow: hidden; display: flex; align-items: center; gap: var(--sp-4);
-  min-height: 112px; padding: var(--sp-5); border: 0; border-radius: var(--r-xl);
+  min-height: 104px; padding: var(--sp-4); border: 1px solid var(--line); border-radius: var(--r-lg);
   color: var(--accent-ink); text-decoration: none; cursor: pointer; font: inherit; text-align: left; width: 100%;
-  background: linear-gradient(135deg, var(--accent-tint) 0%, var(--accent-bright) 100%);
-  box-shadow: var(--shadow-1);
-  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+  background: var(--accent-soft);
+  transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
 }
-.card:hover { transform: translateY(-4px); box-shadow: var(--shadow-2); color: var(--accent-ink); }
-.card:active { transform: scale(0.98); }
+.card:hover { border-color: var(--accent); color: var(--accent-ink); }
 .card:focus-visible { outline: 3px solid var(--blue-700); outline-offset: 3px; }
 .bubble {
-  flex: none; width: 64px; height: 64px; border-radius: 50%; background: var(--surface); color: var(--accent);
-  display: grid; place-items: center; box-shadow: var(--shadow-1);
+  flex: none; width: 48px; height: 48px; border-radius: var(--r-sm); background: var(--surface); color: var(--accent);
+  display: grid; place-items: center; border: 1px solid var(--line);
 }
 .text { flex: 1; min-width: 0; }
-.name { display: block; font-family: var(--font-display); font-size: 1.75rem; font-weight: 800; line-height: 1.1; margin: 0 0 var(--sp-1); }
+.name { display: block; font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; line-height: 1.2; margin: 0 0 var(--sp-1); }
 .desc { margin: 0; font-size: 1rem; font-weight: 500; }
-.go { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--accent-ink); color: #fff; transition: transform var(--dur) var(--ease); }
+.go { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-sm); background: var(--accent); color: #fff; }
 .go svg { transform: rotate(180deg); }
-.card:hover .go { transform: translateX(4px); }
 @media (min-width: 768px) {
-  .card { flex-direction: column; align-items: flex-start; justify-content: space-between; min-height: 300px; padding: var(--sp-6); gap: var(--sp-6); }
+  .card { flex-direction: column; align-items: flex-start; justify-content: space-between; min-height: 224px; padding: var(--sp-5); gap: var(--sp-4); }
   .text { flex: none; }
-  .bubble { width: 80px; height: 80px; }
+  .bubble { width: 52px; height: 52px; }
   .go { align-self: flex-end; }
 }
 
 .more { margin: var(--sp-8) 0 0; color: var(--muted); display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); }
 .more a { display: inline-flex; align-items: center; min-height: 44px; }
-
-/* Full-screen wash in the chosen role's color, growing from the tapped card. */
-.wash {
-  position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; align-content: center; gap: var(--sp-3);
-  background: var(--accent); color: #fff; font-family: var(--font-display); font-size: 1.5rem; font-weight: 800;
-  animation: wash var(--dur-slow) var(--ease) forwards;
-}
-.wash > * { animation: fade var(--dur) var(--ease) 80ms backwards; }
-.washIcon { width: 72px; height: 72px; border-radius: 50%; background: #fff; color: var(--accent); display: grid; place-items: center; }
-@keyframes wash {
-  from { clip-path: circle(0 at var(--x) var(--y)); }
-  to { clip-path: circle(150vmax at var(--x) var(--y)); }
-}

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Button, EmptyState, ErrorMessage, PageHeader } from "@/components/ui";
 import { loadFavorites } from "../browse/_data";
-import { SectionPills, SkeletonTiles, StoreGrid, useAsync } from "../browse/_parts";
+import { SkeletonTiles, StoreGrid, useAsync } from "../browse/_parts";
 import type { ShopStore } from "@/lib/types";
 
 export default function FavoritesPage() {
@@ -13,7 +13,6 @@ export default function FavoritesPage() {
 
   return (
     <>
-      <SectionPills />
       <PageHeader title="Favorites" subtitle="Stores you hearted, all in one place." />
       {favs.loading && <SkeletonTiles count={4} />}
       {favs.error && <ErrorMessage message={favs.error} onRetry={favs.reload} />}

@@ -3,13 +3,11 @@
 .back { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: 44px; padding-right: var(--sp-3); color: var(--accent-strong); font-weight: 700; text-decoration: none; }
 .back:hover { text-decoration: underline; }
 
-.band { position: relative; overflow: hidden; background: var(--accent); color: #fff; border-radius: var(--r-xl); padding: var(--sp-6); box-shadow: var(--shadow-2); }
-.band::before { content: ""; position: absolute; right: -48px; top: -48px; width: 176px; height: 176px; border-radius: 50%; background: var(--accent-strong); opacity: 0.55; }
-.band::after { content: ""; position: absolute; right: 56px; bottom: -40px; width: 88px; height: 88px; border-radius: 50%; background: var(--accent-strong); opacity: 0.35; }
+.band { position: relative; background: var(--accent-soft); color: var(--accent-ink); border: 1px solid var(--accent); border-radius: var(--r-lg); padding: var(--sp-5); }
 .bandBody { position: relative; z-index: 1; }
-.bubble { width: 56px; height: 56px; border-radius: 50%; background: #fff; color: var(--accent); display: grid; place-items: center; margin-bottom: var(--sp-4); animation: pop var(--dur) var(--ease) backwards; }
+.bubble { width: 44px; height: 44px; border-radius: var(--r-sm); background: #fff; color: var(--accent); display: grid; place-items: center; margin-bottom: var(--sp-3); border: 1px solid var(--line); }
 .eyebrow { margin: 0 0 var(--sp-1); font-weight: 700; font-size: 0.9375rem; letter-spacing: 0.02em; }
-.band h1 { color: #fff; font-size: clamp(1.75rem, 7vw, 2.25rem); margin: 0; }
+.band h1 { color: var(--accent-ink); font-size: clamp(1.5rem, 4vw, 2rem); margin: 0; }
 .bandText { margin: var(--sp-2) 0 0; max-width: 34ch; }
 
 .form { display: grid; gap: 0; }

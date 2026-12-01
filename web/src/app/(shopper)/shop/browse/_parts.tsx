@@ -3,11 +3,12 @@
 // Pieces shared by the shopper browsing pages (home, browse, stores, favorites, listing).
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
-import { Price, Skeleton, useToast } from "@/components/ui";
-import { errorMessage } from "@/lib/api";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { Button, ErrorMessage, Price, Skeleton, Stepper, useToast } from "@/components/ui";
+import { api, errorMessage } from "@/lib/api";
 import { altFor, imageByKey, imageFor, type FoodImage, type ImageTag } from "@/lib/images";
 import type { ShopListing, ShopStore } from "@/lib/types";
+import { addListingToCart } from "../cart/_shared";
 import { setFavorite } from "./_data";
 import styles from "./_shop.module.css";
 
@@ -139,7 +140,7 @@ export function SkeletonTiles({ count = 6 }: { count?: number }) {
     <ul className={styles.grid} aria-busy="true" aria-label="Loading">
       {Array.from({ length: count }, (_, i) => (
         <li key={i}>
-          <Skeleton height={236} radius={32} />
+          <Skeleton height={236} radius={12} />
         </li>
       ))}
     </ul>
@@ -148,17 +149,35 @@ export function SkeletonTiles({ count = 6 }: { count?: number }) {
 
 /* ---------- Listing tiles ---------- */
 
-export function ListingTile({ listing, index = 0 }: { listing: ShopListing; index?: number }) {
+export function ListingTile({ listing, index = 0, onSelect }: { listing: ShopListing; index?: number; onSelect: (listing: ShopListing, trigger: HTMLButtonElement) => void }) {
   const photo = photoForListing(listing);
   const low = listing.quantity > 0 && listing.quantity <= 3;
   return (
-    <article className={styles.tile} data-tone={index % 3}>
+    <article className={styles.tile} data-tone={index % 4}>
+      <button
+        className={styles.tileHit}
+        type="button"
+        aria-haspopup="dialog"
+        aria-label={`View ${listing.item_name} at ${listing.store.name}`}
+        onClick={(event) => onSelect(listing, event.currentTarget)}
+      >
+        <span className="sr-only">View item details</span>
+      </button>
       <div className={styles.blob}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={photo.path} alt={altFor(photo)} width={photo.width} height={photo.height} loading="lazy" />
       </div>
+      <button
+        className={styles.quickAdd}
+        type="button"
+        aria-haspopup="dialog"
+        aria-label={`View and add ${listing.item_name}`}
+        onClick={(event) => onSelect(listing, event.currentTarget)}
+      >
+        <span aria-hidden="true">+</span>
+      </button>
       <h3 className={styles.tileName}>
-        <Link href={`/shop/listing/${listing.id}`}>{listing.item_name}</Link>
+        {listing.item_name}
       </h3>
       <p className={styles.tileStore}>{listing.store.name}</p>
       <TimeChip>Pickup until {clock(listing.pickup_end)}</TimeChip>
@@ -172,15 +191,152 @@ export function ListingTile({ listing, index = 0 }: { listing: ShopListing; inde
   );
 }
 
-export function ListingGrid({ listings }: { listings: ShopListing[] }) {
+export function ListingGrid({ listings, layout = "grid" }: { listings: ShopListing[]; layout?: "grid" | "rail" }) {
+  const [selected, setSelected] = useState<ShopListing | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const close = useCallback(() => setSelected(null), []);
+
   return (
-    <ul className={`${styles.grid} stagger`}>
-      {listings.map((l, i) => (
-        <li key={l.id}>
-          <ListingTile listing={l} index={i} />
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul className={`${styles.grid} ${layout === "rail" ? styles.rail : ""}`}>
+        {listings.map((l, i) => (
+          <li key={l.id}>
+            <ListingTile
+              listing={l}
+              index={i}
+              onSelect={(item, trigger) => {
+                triggerRef.current = trigger;
+                setSelected(item);
+              }}
+            />
+          </li>
+        ))}
+      </ul>
+      <ListingQuickView listing={selected} onClose={close} triggerRef={triggerRef} />
+    </>
+  );
+}
+
+function ListingQuickView({
+  listing,
+  onClose,
+  triggerRef,
+}: {
+  listing: ShopListing | null;
+  onClose: () => void;
+  triggerRef: React.RefObject<HTMLButtonElement | null>;
+}) {
+  const titleId = useId();
+  const panelRef = useRef<HTMLElement>(null);
+  const toast = useToast();
+  const [qty, setQty] = useState(1);
+  const [busy, setBusy] = useState(false);
+  const [added, setAdded] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!listing) return;
+    const oldOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    panelRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (event.key !== "Tab" || !panelRef.current) return;
+      const targets = panelRef.current.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      );
+      const first = targets.item(0);
+      const last = targets.item(targets.length - 1);
+      if (!first || !last) return;
+      if (event.shiftKey && (document.activeElement === first || document.activeElement === panelRef.current)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = oldOverflow;
+      triggerRef.current?.focus();
+    };
+  }, [listing, onClose, triggerRef]);
+
+  useEffect(() => {
+    if (!listing) return;
+    setQty(listing.in_cart ? Math.min(listing.in_cart, listing.quantity) : 1);
+    setAdded(false);
+    setError(null);
+  }, [listing]);
+
+  if (!listing) return null;
+  const photo = photoForListing(listing);
+  const soldOut = listing.quantity <= 0;
+
+  async function addToCart() {
+    if (!listing) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await addListingToCart(listing, qty);
+      setAdded(true);
+      toast.show("Added to cart", { tone: "success" });
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className={styles.quickBackdrop} onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+      <section
+        className={styles.quickPanel}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        ref={panelRef}
+      >
+        <header className={styles.quickHead}>
+          <h2 id={titleId}>Item details</h2>
+          <button type="button" className={styles.quickClose} onClick={onClose}>Close</button>
+        </header>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className={styles.quickPhoto} src={photo.path} alt={altFor(photo)} width={photo.width} height={photo.height} />
+        <div className={styles.quickBody}>
+          <TimeChip>Pickup until {clock(listing.pickup_end)}</TimeChip>
+          <h2 className={styles.quickName}>{listing.item_name}</h2>
+          <Link href={`/shop/stores/${listing.store.id}`} className={styles.storeLink}>
+            {listing.store.name}, {listing.store.district}
+          </Link>
+          <p className={styles.about}>
+            Made fresh today. Reserve it at a lower price and pick it up between {clock(listing.pickup_start)} and {clock(listing.pickup_end)}.
+          </p>
+          <p className={styles.quickStock}>{soldOut ? "Sold out" : listing.quantity <= 3 ? `Only ${listing.quantity} left` : `${listing.quantity} available`}</p>
+          {!soldOut && (
+            <div className={styles.qtyRow}>
+              <strong>How many?</strong>
+              <Stepper value={qty} onChange={setQty} min={1} max={listing.quantity} label="Quantity" />
+            </div>
+          )}
+          {error && <ErrorMessage message={error} onRetry={addToCart} />}
+          {added && <p role="status" className={styles.cartNotice}>Added. <Link href="/shop/cart">View your cart</Link></p>}
+          <p className={styles.small}>Prices are examples for this prototype. No real payment happens.</p>
+        </div>
+        <footer className={styles.quickFooter}>
+          <Price price={listing.price_vnd * qty} regular={listing.regular_price_vnd * qty} />
+          <Button onClick={addToCart} disabled={busy || soldOut}>
+            {soldOut ? "Sold out" : busy ? "Adding…" : added ? "Update cart" : "Add to cart"}
+          </Button>
+        </footer>
+      </section>
+    </div>
   );
 }
 

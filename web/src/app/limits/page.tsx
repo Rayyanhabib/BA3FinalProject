@@ -124,7 +124,7 @@ export default function LimitsPage() {
             <ul>
               <li>Real logins with email (demo accounts only)</li>
               <li>Real payments</li>
-              <li>Maps</li>
+                <li>Live maps</li>
               <li>Delivery</li>
             </ul>
           </section>

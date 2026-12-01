@@ -33,17 +33,19 @@ export function Footer() {
           <li>
             <Link href={LIMITS_PATH}>Limits and honesty</Link>
           </li>
-          <li>
-            <Link href="/" onClick={onChangeRole}>
-              Change role
-            </Link>
-          </li>
           {user && (
-            <li>
-              <button type="button" onClick={onSignOut}>
-                Sign out
-              </button>
-            </li>
+            <>
+              <li>
+                <Link href="/" onClick={onChangeRole}>
+                  Change role
+                </Link>
+              </li>
+              <li>
+                <button type="button" onClick={onSignOut}>
+                  Sign out
+                </button>
+              </li>
+            </>
           )}
         </ul>
         <p className="footer-copy">&copy; 2026 {BRAND_NAME}</p>

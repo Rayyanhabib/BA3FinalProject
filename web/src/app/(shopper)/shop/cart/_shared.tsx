@@ -6,7 +6,7 @@
 import { USE_SAMPLES, api } from "@/lib/api";
 import { sampleCart } from "@/lib/samples";
 import { altFor, imageFor, type FoodImage, type ImageTag } from "@/lib/images";
-import type { Cart, CartLine, OrderStatus, ShopOrder } from "@/lib/types";
+import type { Cart, CartLine, OrderStatus, ShopListing, ShopOrder } from "@/lib/types";
 
 // ---------- sample-mode storage ----------
 
@@ -32,7 +32,7 @@ const soldOutDemoLine: CartLine = {
   listing_id: 97,
   item_name: "Che dau xanh",
   store_id: 5,
-  store_name: "Quan Che Mau",
+    store_name: "Sample Dessert Shop 3",
   quantity: 1,
   price_vnd: 12000,
   line_total_vnd: 12000,
@@ -51,6 +51,30 @@ export function withLines(lines: CartLine[]): Cart {
 export async function loadCart(): Promise<Cart> {
   if (USE_SAMPLES) return read<Cart>(CART_KEY, withLines([...sampleCart.lines, soldOutDemoLine]));
   return api.shop.cart();
+}
+
+/** Adds or updates a listing in the same sample cart used by the cart and checkout pages. */
+export async function addListingToCart(listing: ShopListing, quantity: number): Promise<Cart> {
+  if (!USE_SAMPLES) return api.shop.setCartQuantity(listing.id, quantity);
+  const cart = await loadCart();
+  const nextLine: CartLine = {
+    listing_id: listing.id,
+    item_name: listing.item_name,
+    store_id: listing.store.id,
+    store_name: listing.store.name,
+    quantity,
+    price_vnd: listing.price_vnd,
+    line_total_vnd: listing.price_vnd * quantity,
+    available: listing.quantity > 0,
+    pickup_end: listing.pickup_end,
+  };
+  const found = cart.lines.some((line) => line.listing_id === listing.id);
+  const next = withLines(found
+    ? cart.lines.map((line) => line.listing_id === listing.id ? nextLine : line)
+    : [...cart.lines, nextLine]);
+  write(CART_KEY, next);
+  await api.shop.setCartQuantity(listing.id, quantity);
+  return next;
 }
 
 /** Applies a quantity change and returns the new cart. 0 removes the line. */
@@ -161,7 +185,7 @@ export async function placeOrders(cart: Cart, pickupByStore: Record<string, stri
 const demoOrders: ShopOrder[] = [
   {
     id: 410,
-    store: { id: 4, name: "Tiem Banh Vi Du" },
+    store: { id: 4, name: "Sample Bakery 1" },
     pickup_code: "H4P9WD",
     status: "picked_up",
     total_vnd: 45000,
@@ -173,7 +197,7 @@ const demoOrders: ShopOrder[] = [
   },
   {
     id: 388,
-    store: { id: 4, name: "Tiem Banh Vi Du" },
+    store: { id: 4, name: "Sample Bakery 1" },
     pickup_code: "R2T6NB",
     status: "picked_up",
     total_vnd: 28000,

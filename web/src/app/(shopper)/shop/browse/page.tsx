@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Icon } from "@/components/icons";
 import { BottomSheet, Button, EmptyState, ErrorMessage, PageHeader } from "@/components/ui";
 import { loadCategories, loadListings } from "./_data";
-import { ListingGrid, SectionPills, SkeletonTiles, styles, useAsync } from "./_parts";
+import { ListingGrid, SkeletonTiles, styles, useAsync } from "./_parts";
 
 type Sort = "newest" | "discount";
 const SORTS: { key: Sort; label: string }[] = [
@@ -50,7 +50,6 @@ function Browse() {
 
   return (
     <>
-      <SectionPills />
       <PageHeader title="Browse" subtitle="Pick something tasty for tonight." />
 
       <div className={styles.searchRow}>
