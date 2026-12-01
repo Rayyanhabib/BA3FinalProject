@@ -28,6 +28,8 @@ export interface NavTab {
   href: string;
   label: string;
   icon: IconName;
+  /** Extra path prefixes that keep this tab highlighted (the tab's own route and nested routes always do). */
+  match?: string[];
 }
 
 // Tabs per role. Each later frontend issue adds pages at these paths.
@@ -37,7 +39,6 @@ export const NAV_TABS: Record<Role, NavTab[]> = {
     { href: "/shop/browse", label: "Browse", icon: "search" },
     { href: "/shop/stores", label: "Stores", icon: "store" },
     { href: "/shop/favorites", label: "Favorites", icon: "heart" },
-    { href: "/shop/cart", label: "Cart", icon: "cart" },
     { href: "/shop/orders", label: "Orders", icon: "receipt" },
   ],
   // Connected-mode store tabs. Manual-mode stores get STORE_MANUAL_TABS (see tabsFor).
@@ -45,7 +46,12 @@ export const NAV_TABS: Record<Role, NavTab[]> = {
     { href: "/store", label: "Today", icon: "home" },
     { href: "/store/listings", label: "Listings", icon: "tag" },
     { href: "/store/orders", label: "Orders", icon: "receipt" },
-    { href: "/store/forecast", label: "Forecast", icon: "chart" },
+    {
+      href: "/store/forecast",
+      label: "Forecast",
+      icon: "chart",
+      match: ["/store/forecast", "/store/suggestions", "/store/insights", "/store/upload"],
+    },
     { href: "/register", label: "Register", icon: "register" },
     { href: "/store/donations", label: "Donate", icon: "gift" },
     { href: "/store/settings", label: "Settings", icon: "settings" },

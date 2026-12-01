@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "./icons";
 import { Logo } from "./Logo";
 import { useCartDrawer } from "./CartDrawer";
+import { useNotificationDrawer } from "./NotificationDrawer";
 import { LOGIN_PATH, ROLE_LABEL, SIGNUP_PATH, NAV_TABS } from "@/lib/brand";
 import { useBadgeCount, useSession } from "@/lib/session";
 import type { Role } from "@/lib/types";
@@ -15,6 +16,7 @@ export function TopBar({ role }: { role: Role }) {
   const { user, loading, signOut } = useSession();
   const badge = useBadgeCount(role);
   const cart = useCartDrawer();
+  const notifications = useNotificationDrawer();
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -47,36 +49,31 @@ export function TopBar({ role }: { role: Role }) {
   }
 
   const homeHref = NAV_TABS[role][0].href;
-  // Cart (shopper) or notification bell (charity). Stores get neither.
-  const action =
-    role === "shopper"
-      ? { href: "/shop/cart", label: "Cart", icon: "cart" as const }
-      : role === "charity"
-        ? { href: "/charity", label: "Notifications", icon: "bell" as const }
-        : null;
+  // Shoppers get a cart icon (opens the cart drawer); every role gets the bell (opens the notifications drawer).
+  const bellBadge = role === "charity" ? badge : 0;
 
   return (
     <header className="topbar">
       <Logo href={homeHref} responsive size={20} role={role} />
       <div className="topbar-actions">
-        {action && (
+        {role === "shopper" && (
           <Link
-            href={action.href}
+            href="/shop/cart"
             className="icon-btn"
-            aria-label={badge > 0 ? `${action.label}, ${badge}` : action.label}
-            onClick={
-              role === "shopper"
-                ? (e) => {
-                    e.preventDefault();
-                    cart.show();
-                  }
-                : undefined
-            }
+            aria-label={badge > 0 ? `Cart, ${badge}` : "Cart"}
+            onClick={(e) => {
+              e.preventDefault();
+              cart.show();
+            }}
           >
-            <Icon name={action.icon} />
+            <Icon name="cart" />
             {badge > 0 && <span className="badge">{badge}</span>}
           </Link>
         )}
+        <button type="button" className="icon-btn" aria-label={bellBadge > 0 ? `Notifications, ${bellBadge}` : "Notifications"} onClick={notifications.show}>
+          <Icon name="bell" />
+          {bellBadge > 0 && <span className="badge">{bellBadge}</span>}
+        </button>
         <div className="menu" ref={menuRef}>
           <button
             type="button"

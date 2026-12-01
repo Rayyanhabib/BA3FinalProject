@@ -2,22 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCartDrawer } from "./CartDrawer";
 import { Icon } from "./icons";
 import { tabsFor, type NavTab } from "@/lib/brand";
 import { useSession } from "@/lib/session";
 import type { Role } from "@/lib/types";
 
-// Exact match for the first (home) tab; the others also match their nested routes.
+// The first (home) tab matches only its exact path. Others match their own route, nested routes and any `match` prefix.
 function isActive(pathname: string, tab: NavTab, tabs: NavTab[]): boolean {
   if (pathname === tab.href) return true;
   if (tab === tabs[0]) return false;
-  return pathname.startsWith(tab.href + "/");
-}
-
-// On the shopper side the Cart tab opens the cart drawer (the link is the fallback).
-function opensCart(role: Role, tab: NavTab): boolean {
-  return role === "shopper" && tab.href === "/shop/cart";
+  const prefixes = [tab.href, ...(tab.match ?? [])];
+  return prefixes.some((p) => pathname === p || pathname.startsWith(p + "/"));
 }
 
 /**
@@ -26,7 +21,6 @@ function opensCart(role: Role, tab: NavTab): boolean {
  */
 export function TabNav({ role, label }: { role: Role; label: string }) {
   const pathname = usePathname();
-  const cart = useCartDrawer();
   const { user } = useSession();
   const tabs = tabsFor(role, user?.role === "store" ? user.store_mode : null);
   return (
@@ -39,7 +33,6 @@ export function TabNav({ role, label }: { role: Role; label: string }) {
                 href={tab.href}
                 className="tab"
                 aria-current={isActive(pathname, tab, tabs) ? "page" : undefined}
-                onClick={opensCart(role, tab) ? (e) => { e.preventDefault(); cart.show(); } : undefined}
               >
                 <Icon name={tab.icon} />
                 <span>{tab.label}</span>
@@ -56,7 +49,6 @@ export function TabNav({ role, label }: { role: Role; label: string }) {
                 href={tab.href}
                 className="tab"
                 aria-current={isActive(pathname, tab, tabs) ? "page" : undefined}
-                onClick={opensCart(role, tab) ? (e) => { e.preventDefault(); cart.show(); } : undefined}
               >
                 <Icon name={tab.icon} size={22} />
                 <span>{tab.label}</span>
