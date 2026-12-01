@@ -10,6 +10,7 @@ Database: `web/db/schema.sql`.
 
 - **Base path.** The browser calls `/api/...` on the frontend origin. The frontend rewrites `/api/*` to the backend, so the session cookie is same-origin. Paths below are written without the `/api` prefix.
 - **Format.** JSON in and out, `snake_case` keys, UTF-8. Timestamps are ISO 8601 with offset (`2026-12-02T17:30:00-05:00`), dates are `YYYY-MM-DD`. Times shown to users are Eastern time (America/Indiana/Indianapolis; UTC-5 in winter, UTC-4 in summer).
+- **Currency.** Listings, stores, carts and orders may carry an optional `currency` (`USD` or `VND`) and `region` (region id). When `currency` is absent it is `USD`. Amounts are always whole minor units: US cents for `USD`, whole dong for `VND` (so `45000` with `VND` is 45,000 dong). Ho Chi Minh City is an expansion preview.
 - **Money.** US dollars stored as whole cents (integers), so `350` means `$3.50`. The `_vnd` suffix on field names is a legacy name that is kept so the contract does not change; every value is in US cents. `discount_pct` is `round((1 - price_vnd / regular_price_vnd) * 100)`.
 - **Session.** `POST /auth/login` and `POST /auth/signup` set an HTTP-only, signed cookie named `session`. Every endpoint except those marked *public* needs it.
 - **Roles.** `shopper`, `store`, `charity`. A call with the wrong role returns 403. A user can only read or change their own records; another user's record returns 404.
@@ -199,7 +200,7 @@ Walk-forward replay of the last 28 days (`recommend.walk_forward` and `recommend
 `waste_pct` is units made but not sold, as a percent of units sold; `missed_pct` is units demanded but not made. Both come from `summarize`. The panel shows them as simulated, never as measured production records.
 
 ### `GET /forecast/results`
-Benchmark numbers for the accuracy panel (static, from `results/benchmark_report_final.md`, "quick" profile). Any signed-in role. Register this route before `/forecast/{store_id}` so `results` is not read as a store id.
+Benchmark numbers for the results panel (static, from `results/benchmark_report_final.md`, "quick" profile). Any signed-in role. Register this route before `/forecast/{store_id}` so `results` is not read as a store id.
 ```json
 {
   "profile": "quick",
@@ -211,7 +212,6 @@ Benchmark numbers for the accuracy panel (static, from `results/benchmark_report
   "baseline": "same day last week",
   "notes": [
     "Each dataset was trained and tested separately. No transfer test was run.",
-    "Accuracy for Indiana stores has not been measured.",
     "Waste figures are simulated against an assumed habit (last week x 1.15)."
   ]
 }
@@ -280,7 +280,7 @@ Response `200`: `{ "id": 9001, "status": "skipped" }`.
 ## 8. Shopper (role: shopper)
 
 ### `GET /shop/listings`
-Query: `q` (search item or store name), `category`, `store_id`, `sort` (`newest` | `discount`), `limit`, `offset`. Only `active` listings with pickup end in the future.
+Query: `region` (optional region id such as `greencastle`, `indianapolis`, `bloomington`, `west-lafayette`, `fort-wayne` or `ho-chi-minh-city`; omitted means all), `q` (search item or store name), `category`, `store_id`, `sort` (`newest` | `discount`), `limit`, `offset`. Only `active` listings with pickup end in the future.
 ```json
 { "items": [
   { "id": 88, "item_name": "Butter croissant", "category": "bread", "image": "bread",
@@ -300,9 +300,11 @@ The same object, plus `"in_cart": 0`.
 ```
 
 ### `GET /shop/stores` / `GET /shop/stores/{id}`
+Query for the list: `region` (optional, same ids as listings), `q`, `favorites`, `sort`. `region` and `currency` are optional in responses.
 ```json
 { "id": 4, "name": "Maple Street Bakery", "district": "Greencastle", "category": "bakery", "closing_time": "19:00",
-  "rating_avg": 4.6, "rating_count": 12, "is_favorite": true, "active_listings": 3, "is_demo": true }
+  "rating_avg": 4.6, "rating_count": 12, "is_favorite": true, "active_listings": 3, "is_demo": true,
+  "region": "greencastle", "currency": "USD" }
 ```
 List query: `q`, `favorites=true`, `sort` (`rating` | `name`).
 
@@ -421,5 +423,5 @@ Kinds: `donation_offer`, `donation_accepted`, `donation_declined`, `donation_pic
 ## 13. Notes for the frontend
 
 - Until the backend is ready, `web/src/lib/api.ts` can return the sample responses in this file.
-- Sample content is fictional: stores, people, charities, prices and numbers are made up and are not measurements. The launch market is Indiana (USD, English, Eastern time). Never present forecast numbers as Indiana results; accuracy there has not been measured.
+- Sample content is fictional: stores, people, charities, prices and numbers are made up and are not measurements. The launch market is Indiana (USD, English, Eastern time).
 - Wording: say "tested", not "validated".

@@ -1,6 +1,6 @@
 # Web app (frontend)
 
-Next.js (TypeScript) app with three systems: shopper, store and charity. The launch market is Indiana (US dollars, English, Eastern time). Without a backend it uses fictional sample responses: the stores, people, charities, prices and numbers are made up and are not measurements. The Limits page explains what is a working model, what is a prototype and what is not yet supported.
+Next.js (TypeScript) app with three systems: shopper, store and charity. The launch market is Indiana (US dollars, English, Eastern time). Without a backend it uses fictional sample responses: the stores, people, charities, prices and numbers are made up and are not measurements.
 
 ## Run it locally (one command)
 
@@ -27,26 +27,27 @@ Other commands: `npm run build`, `npm run start`, `npm run typecheck`.
 | Path | What | Owner |
 |---|---|---|
 | `src/lib/api.ts` | Typed client for `API.md` (`api.shop.cart()`, `api.store.listings()`, ...) | #7 |
-| `src/lib/types.ts`, `samples.ts` | Contract types and sample responses | #7 |
+| `src/lib/types.ts`, `samples.ts`, `sampleShop.ts` | Contract types and sample responses | #7 |
+| `src/lib/location.ts` | Shopper location (`useLocation`, `matchRegion`, `REGIONS`) saved in the browser | #7 |
 | `src/lib/brand.ts` | Company name, tab lists per role, route paths | #7 |
 | `src/components/` | `AppShell`, `TopBar`, `TabNav`, `AuthShell`, and `ui/` (Button, Card, Price, StatusChip, EmptyState, ErrorMessage) | #7 |
 | `src/app/(auth)/` | Sign in and sign up pages | #17 |
 | `src/app/(shopper)/` | Shopper pages | #21, #22 |
 | `src/app/(store)/` | Store pages | #18, #19, #20 |
 | `src/app/(charity)/` | Charity pages | #23 |
-| `src/app/limits/` | Limits page | #24 |
 
 Route groups do not appear in the URL, so each page chooses its own folder. The tabs link to these paths:
 
 - Shopper: `/shop`, `/shop/favorites`, `/shop/cart`, `/shop/orders`
 - Store: `/store`, `/store/listings`, `/store/orders`, `/store/forecast`, `/store/register`, `/store/donations`
 - Charity: `/charity`, `/charity/accepted`, `/charity/history`
-- Auth: `/login`, `/signup`. Limits: `/limits`
+- Auth: `/login`, `/signup`
 
 Each of `(shopper)`, `(store)` and `(charity)` already has a `layout.tsx` that wraps its pages in the shell, so a page only needs a `page.tsx`. A tab whose page is not built yet shows a 404.
 
 ## Notes
 
+- The shopper home asks for an address (town, ZIP code or city) and shows stores in that region, with prices in that region's currency. Indiana towns use US dollars; Ho Chi Minh City (expansion preview) uses Vietnamese dong.
 - In sample mode, sign-in remembers the role in the browser (`localStorage`), so `api.auth.me()` works without a backend.
 - The company name is Make That Two! (`BRAND_NAME` in `src/lib/brand.ts`).
-- Wording rules: say "tested", not "validated". Accuracy for Indiana stores has not been measured. No transfer test was run. Payments and the register feed are prototypes.
+- Wording rules: say "tested", not "validated". Payments and the register feed are prototypes.
