@@ -1,34 +1,41 @@
 import type { Metadata, Viewport } from "next";
-import { Be_Vietnam_Pro } from "next/font/google";
+import { Playpen_Sans, Playwrite_US_Modern } from "next/font/google";
 import { Footer } from "@/components/Footer";
 import { Providers } from "@/components/Providers";
 import { SignedInRedirect } from "@/components/SignedInRedirect";
 import { BRAND_NAME } from "@/lib/brand";
 import "./globals.css";
 
-// Both fonts are open-licensed (SIL OFL) and include Vietnamese diacritics.
-const body = Be_Vietnam_Pro({
-  subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700"],
+// Playpen Sans carries nearly all text (weights 300-800). Playwrite US Modern is only for short taglines and notes.
+const body = Playpen_Sans({
+  subsets: ["latin"],
+  weight: "variable",
   variable: "--font-body-loaded",
   display: "swap",
+  fallback: ["Trebuchet MS", "system-ui", "sans-serif"],
+});
+const script = Playwrite_US_Modern({
+  weight: "variable",
+  variable: "--font-script-loaded",
+  display: "swap",
+  fallback: ["Playpen Sans", "cursive"],
 });
 
 export const metadata: Metadata = {
   title: { default: BRAND_NAME, template: `%s | ${BRAND_NAME}` },
-  description: "Find nearby fresh food offers and reserve them for pickup.",
+  description: "Good food, good mood, make it two. Reserve fresh food from nearby stores before closing.",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#fff9f2",
+  themeColor: "#FBF6EE",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={body.variable}>
+    <html lang="en" className={`${body.variable} ${script.variable}`}>
       <body>
         <a href="#main" className="skip-link">
           Skip to main content
