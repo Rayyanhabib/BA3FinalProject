@@ -2,12 +2,12 @@
 
 import { useMemo, useState } from "react";
 import { api, ApiError, errorMessage } from "@/lib/api";
-import { discountPct, formatVnd } from "@/lib/format";
+import { centsToDollars, discountPct, dollarsToCents, formatMoney } from "@/lib/format";
 import { Button, Card, ErrorMessage, Skeleton, Stepper, StepHeader, SuccessCheck, useToast } from "@/components/ui";
 import { ItemPhoto } from "../_components/ItemPhoto";
 import { photoFor } from "../_components/pickPhoto";
 import { StorePage } from "../_components/StorePage";
-import { toIso, todayAt, useLoad } from "../_components/useLoad";
+import { clock, toIso, todayAt, useLoad } from "../_components/useLoad";
 import styles from "../_components/store.module.css";
 import type { Item } from "@/lib/types";
 
@@ -22,14 +22,14 @@ const CATEGORIES = [
 ];
 const DISCOUNTS = [20, 30, 40, 50];
 const WINDOWS = [
-  { start: "19:00", end: "20:30" },
-  { start: "19:30", end: "21:00" },
-  { start: "20:30", end: "22:00" },
+  { start: "16:30", end: "18:00" },
+  { start: "17:00", end: "18:30" },
+  { start: "17:30", end: "19:00" },
 ];
 
-/** Price after a percent off, rounded to the nearest 500 VND. */
-function priceAfter(regular: number, pct: number): number {
-  return Math.max(500, Math.round((regular * (1 - pct / 100)) / 500) * 500);
+/** Price in cents after a percent off, rounded to the nearest 25 cents. */
+function priceAfter(regularCents: number, pct: number): number {
+  return Math.max(25, Math.round((regularCents * (1 - pct / 100)) / 25) * 25);
 }
 
 export default function NewListing() {
@@ -43,8 +43,8 @@ export default function NewListing() {
   const [regular, setRegular] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [price, setPrice] = useState("");
-  const [start, setStart] = useState("19:30");
-  const [end, setEnd] = useState("21:00");
+  const [start, setStart] = useState("17:30");
+  const [end, setEnd] = useState("19:00");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fields, setFields] = useState<Record<string, string>>({});
@@ -55,13 +55,14 @@ export default function NewListing() {
   const adding = itemId === ADD_NEW;
   const name = adding ? newName.trim() : (chosen?.name ?? "");
   const category = adding ? newCategory : (chosen?.category ?? "other");
-  const regularNum = Number(regular);
-  const priceNum = Number(price);
+  // Typed in dollars, kept and sent as whole cents.
+  const regularNum = dollarsToCents(Number(regular));
+  const priceNum = dollarsToCents(Number(price));
   const pct = regularNum > 0 && priceNum > 0 && priceNum < regularNum ? discountPct(regularNum, priceNum) : null;
 
   function choose(id: string, regularPrice?: number) {
     setItemId(id);
-    setRegular(regularPrice !== undefined ? String(regularPrice) : "");
+    setRegular(regularPrice !== undefined ? String(centsToDollars(regularPrice)) : "");
     setPrice("");
     setFields({});
   }
@@ -71,7 +72,7 @@ export default function NewListing() {
     if (s === 0) {
       if (!itemId) f.item = "Pick an item or add a new one.";
       if (adding && !newName.trim()) f.name = "Enter the item name.";
-      if (!(regularNum > 0)) f.regular = "Enter the regular price in VND.";
+      if (!(regularNum > 0)) f.regular = "Enter the regular price in dollars.";
     }
     if (s === 1) {
       if (!(priceNum > 0) || priceNum >= regularNum) f.price = "The discounted price must be below the regular price.";
@@ -145,13 +146,13 @@ export default function NewListing() {
     return (
       <StorePage title="New listing">
         <Card>
-          <div className={`${styles.done} pop-in`} role="status">
+          <div className={styles.done} role="status">
             <SuccessCheck size={88} />
             <h2>Listed {done.qty} × {done.name}</h2>
-            <p className="muted">Shoppers can reserve it now.</p>
+            
             <div className={styles.doneActions}>
-              <Button href="/store/listings">See my listings</Button>
-              <Button variant="secondary" onClick={reset}>List another item</Button>
+              <Button onClick={reset}>List another</Button>
+              <Button href="/store/listings" variant="secondary">My listings</Button>
             </div>
           </div>
         </Card>
@@ -160,16 +161,15 @@ export default function NewListing() {
   }
 
   return (
-    <StorePage title="New listing" subtitle="Put a leftover item on sale in four short steps.">
+    <StorePage title="New listing" backHref="/store/listings">
       <StepHeader steps={STEPS} current={step} />
       {items.error && <ErrorMessage message={items.error} onRetry={items.reload} />}
       <Card>
         {error && <ErrorMessage message={error} />}
-        <div key={step} className="enter">
+        <div key={step}>
           {step === 0 && (
             <>
               <h2 className={styles.stepTitle}>Which item is left?</h2>
-              <p className={styles.stepHint}>Tap a photo to choose it.</p>
               {items.loading ? (
                 <div className={styles.pick}>
                   <Skeleton height={150} radius={24} />
@@ -181,7 +181,7 @@ export default function NewListing() {
                     <button key={i.id} type="button" className={styles.pickBtn} aria-pressed={itemId === String(i.id)} onClick={() => choose(String(i.id), i.regular_price_vnd)}>
                       <span className={styles.pickPhoto}><ItemPhoto image={photoFor(i.name, i.category, i.id)} /></span>
                       <span className={styles.pickName}>{i.name}</span>
-                      <span className={styles.pickPrice}>{formatVnd(i.regular_price_vnd)}</span>
+                      <span className={styles.pickPrice}>{formatMoney(i.regular_price_vnd)}</span>
                     </button>
                   ))}
                   <button type="button" className={`${styles.pickBtn} ${styles.pickAdd}`} aria-pressed={adding} onClick={() => choose(ADD_NEW)}>
@@ -192,7 +192,7 @@ export default function NewListing() {
               {fields.item && <p className="field-error" role="alert">{fields.item}</p>}
 
               {adding && (
-                <div className="enter" style={{ marginTop: "var(--sp-5)" }}>
+                <div style={{ marginTop: "var(--sp-5)" }}>
                   <div className={styles.cols}>
                     <div className="field">
                       <label htmlFor="name">New item name</label>
@@ -209,8 +209,8 @@ export default function NewListing() {
                     </div>
                   </div>
                   <div className="field">
-                    <label htmlFor="regular">Regular price (VND)</label>
-                    <input id="regular" type="number" inputMode="numeric" min={1} value={regular} onChange={(e) => setRegular(e.target.value)} aria-invalid={!!fields.regular} />
+                    <label htmlFor="regular">Regular price ($)</label>
+                    <input id="regular" type="number" inputMode="decimal" min={0.01} step={0.01} value={regular} onChange={(e) => setRegular(e.target.value)} aria-invalid={!!fields.regular} />
                     {fields.regular && <p className="field-error">{fields.regular}</p>}
                   </div>
                 </div>
@@ -220,8 +220,7 @@ export default function NewListing() {
 
           {step === 1 && (
             <>
-              <h2 className={styles.stepTitle}>How many, and at what price?</h2>
-              <p className={styles.stepHint}>Regular price: {formatVnd(regularNum)}</p>
+              <h2 className={styles.stepTitle}>How many, and what price?</h2>
               <div className={styles.qtyRow}>
                 <span style={{ fontWeight: 700 }}>How many are left?</span>
                 <Stepper value={quantity} onChange={setQuantity} min={1} max={200} label="Quantity" />
@@ -229,24 +228,24 @@ export default function NewListing() {
               <p style={{ fontWeight: 700, margin: 0 }}>Discount</p>
               <div className={styles.chips}>
                 {DISCOUNTS.map((d) => (
-                  <Button key={d} size="sm" variant={pct === d && priceNum === priceAfter(regularNum, d) ? "primary" : "secondary"} onClick={() => setPrice(String(priceAfter(regularNum, d)))}>
+                  <Button key={d} size="sm" variant={pct === d && priceNum === priceAfter(regularNum, d) ? "primary" : "secondary"} onClick={() => setPrice(String(centsToDollars(priceAfter(regularNum, d))))}>
                     {d}% off
                   </Button>
                 ))}
               </div>
               <div className="field">
-                <label htmlFor="price">Or type your own price (VND)</label>
-                <input id="price" type="number" inputMode="numeric" min={1} value={price} onChange={(e) => setPrice(e.target.value)} aria-describedby="pct" aria-invalid={!!fields.price} />
+                <label htmlFor="price">Or type your own price ($)</label>
+                <input id="price" type="number" inputMode="decimal" min={0.01} step={0.01} value={price} onChange={(e) => setPrice(e.target.value)} aria-describedby="pct" aria-invalid={!!fields.price} />
                 {fields.price && <p className="field-error" role="alert">{fields.price}</p>}
               </div>
               <div className={styles.live} id="pct" aria-live="polite">
                 {pct !== null ? (
                   <>
                     <span className={styles.livePct}>{pct}% off</span>
-                    <span className={styles.livePrice}>{formatVnd(priceNum)} instead of {formatVnd(regularNum)}</span>
+                    <span className={styles.livePrice}>{formatMoney(priceNum)} instead of {formatMoney(regularNum)}</span>
                   </>
                 ) : (
-                  <span className={styles.livePrice}>The discount percent shows here as you pick or type a price.</span>
+                  <span className={styles.livePrice}>Regular price {formatMoney(regularNum)}</span>
                 )}
               </div>
             </>
@@ -255,11 +254,11 @@ export default function NewListing() {
           {step === 2 && (
             <>
               <h2 className={styles.stepTitle}>When can shoppers pick up?</h2>
-              <p className={styles.stepHint}>Today, in Vietnam time. Pickup must end before your closing time.</p>
+              <p className="muted">Today, Eastern time. Pickup must end before closing.</p>
               <div className={styles.chips}>
                 {WINDOWS.map((w) => (
                   <Button key={w.start} size="sm" variant={start === w.start && end === w.end ? "primary" : "secondary"} onClick={() => { setStart(w.start); setEnd(w.end); }}>
-                    {w.start} to {w.end}
+                    {clock(w.start)} to {clock(w.end)}
                   </Button>
                 ))}
               </div>
@@ -282,14 +281,13 @@ export default function NewListing() {
           {step === 3 && (
             <>
               <h2 className={styles.stepTitle}>Check and publish</h2>
-              <p className={styles.stepHint}>Shoppers will see this right away.</p>
               <div className={styles.review}>
                 <div className={styles.thumb}><ItemPhoto image={photoFor(name, category, itemId)} /></div>
                 <ul className={styles.reviewList}>
                   <li><span>Item</span><strong>{name}</strong></li>
                   <li><span>Quantity</span><strong>{quantity}</strong></li>
-                  <li><span>Price</span><strong>{formatVnd(priceNum)}{pct !== null ? ` (${pct}% off)` : ""}</strong></li>
-                  <li><span>Pickup</span><strong>{start} to {end}</strong></li>
+                  <li><span>Price</span><strong>{formatMoney(priceNum)}{pct !== null ? ` (${pct}% off)` : ""}</strong></li>
+                  <li><span>Pickup</span><strong>{clock(start)} to {clock(end)}</strong></li>
                 </ul>
               </div>
             </>
