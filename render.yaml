@@ -1,0 +1,22 @@
+# Render blueprint for the backend service (issue #6). The database is created by hand in issue #5
+# and its connection string is pasted into the DATABASE_URL setting on Render, never into this file.
+services:
+  - type: web
+    name: web-app-api
+    runtime: python
+    region: singapore            # closest Render region to Ho Chi Minh City
+    plan: free
+    buildCommand: pip install -r web/api/requirements.txt
+    startCommand: python -m uvicorn main:app --app-dir web/api --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: SECRET_KEY
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "1"
+      - key: ENABLE_DEBUG_ROUTES
+        value: "1"               # temporary, for the deploy test; remove when issue #10 is done
+      - key: DATABASE_URL
+        sync: false              # set by hand from the Render database page
