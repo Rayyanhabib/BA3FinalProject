@@ -1,13 +1,13 @@
-// Made-up demo menu and sales for the prototype register. Not real products or customers.
+// Fictional menu and sales for the prototype register. Prices are in US cents.
 import type { Item } from "@/lib/types";
 
 export const SAMPLE_ITEMS: Item[] = [
-  { id: 31, name: "Banh mi thit", category: "bread", regular_price_vnd: 25000, active: true },
-  { id: 32, name: "Banh mi trung", category: "bread", regular_price_vnd: 20000, active: true },
-  { id: 33, name: "Banh bong lan", category: "pastry", regular_price_vnd: 18000, active: true },
-  { id: 34, name: "Banh cuon", category: "pastry", regular_price_vnd: 30000, active: true },
-  { id: 35, name: "Tra dao", category: "drink", regular_price_vnd: 22000, active: true },
-  { id: 36, name: "Ca phe sua", category: "drink", regular_price_vnd: 20000, active: true },
+  { id: 31, name: "Butter croissant", category: "bread", regular_price_vnd: 350, active: true },
+  { id: 32, name: "Turkey sandwich", category: "bread", regular_price_vnd: 800, active: true },
+  { id: 33, name: "Blueberry muffin", category: "pastry", regular_price_vnd: 375, active: true },
+  { id: 34, name: "Veggie quiche slice", category: "pastry", regular_price_vnd: 600, active: true },
+  { id: 35, name: "Iced tea", category: "drink", regular_price_vnd: 300, active: true },
+  { id: 36, name: "Latte", category: "drink", regular_price_vnd: 450, active: true },
 ];
 
 export interface SaleLine {

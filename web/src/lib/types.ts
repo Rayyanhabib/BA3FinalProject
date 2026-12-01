@@ -59,6 +59,9 @@ export interface UserResponse {
   user: User;
 }
 
+// Money: every field ending in _vnd is a whole number of US cents (350 means $3.50). The suffix is a legacy
+// name kept so existing pages and the API contract stay unchanged; the currency is USD.
+// `district` holds the town name (for example Greencastle).
 // Store
 export interface Item {
   id: number;

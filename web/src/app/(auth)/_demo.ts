@@ -10,9 +10,9 @@ export function homeFor(role: Role): string {
 export const DEMO_PASSCODE = "demo1234";
 
 export const DEMO_ACCOUNTS: { role: Role; display_name: string }[] = [
-  { role: "shopper", display_name: "Shopper 1" },
-  { role: "store", display_name: "Store owner 1" },
-  { role: "charity", display_name: "Charity team 1" },
+  { role: "shopper", display_name: "Avery Collins" },
+  { role: "store", display_name: "Dana Whitfield" },
+  { role: "charity", display_name: "Heartland Pantry team" },
 ];
 
 export const STORE_CATEGORIES: { value: string; label: string }[] = [
@@ -22,7 +22,7 @@ export const STORE_CATEGORIES: { value: string; label: string }[] = [
   { value: "grocery", label: "Grocery" },
 ];
 
-export const DISTRICTS = ["Quan 1", "Quan 3", "Quan 5", "Quan 7", "Binh Thanh", "Phu Nhuan", "Thu Duc"];
+export const DISTRICTS = ["Greencastle", "Indianapolis", "Bloomington", "West Lafayette", "Fort Wayne"];
 
 export function isRole(value: string | null): value is Role {
   return value === "shopper" || value === "store" || value === "charity";

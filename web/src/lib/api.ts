@@ -223,7 +223,7 @@ export const api = {
         sample: () => ({
           accepted: body.sales.length,
           duplicate: false,
-          last_sale_at: body.sales[body.sales.length - 1]?.sold_at ?? "2026-12-02T10:12:00+07:00",
+          last_sale_at: body.sales[body.sales.length - 1]?.sold_at ?? "2026-12-02T10:12:00-05:00",
         }),
       }),
     upload: (file: File) => {
@@ -318,20 +318,20 @@ export const api = {
     accept: (id: number, pickup_at: string) =>
       call<T.Donation>("POST", `/charity/requests/${id}/accept`, {
         body: { pickup_at },
-        sample: () => ({ ...S.sampleDonation, id, status: "accepted", charity_name: "Charity team 1", pickup_at }),
+        sample: () => ({ ...S.sampleDonation, id, status: "accepted", charity_name: "Heartland Pantry team", pickup_at }),
       }),
     decline: (id: number) => call<void>("POST", `/charity/requests/${id}/decline`, { sample: () => undefined }),
     markPickedUp: (id: number) =>
       call<T.Donation>("POST", `/charity/donations/${id}/picked-up`, {
-        sample: () => ({ ...S.sampleDonation, id, status: "picked_up", charity_name: "Charity team 1" }),
+        sample: () => ({ ...S.sampleDonation, id, status: "picked_up", charity_name: "Heartland Pantry team" }),
       }),
     accepted: () =>
       call<T.List<T.Donation>>("GET", "/charity/accepted", {
-        sample: () => list([{ ...S.sampleDonation, status: "accepted", charity_name: "Charity team 1", pickup_at: "2026-12-02T21:30:00+07:00" }]),
+        sample: () => list([{ ...S.sampleDonation, status: "accepted", charity_name: "Heartland Pantry team", pickup_at: "2026-12-02T19:30:00-05:00" }]),
       }),
     history: () =>
       call<T.List<T.Donation>>("GET", "/charity/history", {
-        sample: () => list([{ ...S.sampleDonation, status: "picked_up", charity_name: "Charity team 1", pickup_at: "2026-12-02T21:30:00+07:00" }]),
+        sample: () => list([{ ...S.sampleDonation, status: "picked_up", charity_name: "Heartland Pantry team", pickup_at: "2026-12-02T19:30:00-05:00" }]),
       }),
   },
 

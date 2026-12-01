@@ -1,18 +1,18 @@
-// Data helpers for the browsing pages. In sample mode (no backend) they use the richer demo set below,
+// Data helpers for the browsing pages. In sample mode (no backend) they use the larger fictional set below,
 // filtered in the browser. With a backend they call the typed client.
 import { api, USE_SAMPLES } from "@/lib/api";
 import type { Category, ReviewList, ShopListing, ShopListingParams, ShopStore, ShopStoreParams } from "@/lib/types";
 
-const START = "2026-12-02T20:00:00+07:00";
-const END = "2026-12-02T21:30:00+07:00";
-const END_LATE = "2026-12-02T22:00:00+07:00";
+const START = "2026-12-02T17:30:00-05:00";
+const END = "2026-12-02T19:00:00-05:00";
+const END_LATE = "2026-12-02T19:30:00-05:00";
 
 const stores = {
-  4: { id: 4, name: "Sample Bakery 1", district: "Quan 1", rating_avg: 4.6, rating_count: 12 },
-  5: { id: 5, name: "Sample Kitchen 2", district: "Quan 3", rating_avg: 4.3, rating_count: 9 },
-  6: { id: 6, name: "Sample Dessert Shop 3", district: "Quan 5", rating_avg: 4.8, rating_count: 21 },
-  7: { id: 7, name: "Sample Salad Shop 4", district: "Quan 7", rating_avg: 4.1, rating_count: 6 },
-  8: { id: 8, name: "Sample Noodle Shop 5", district: "Phu Nhuan", rating_avg: 4.5, rating_count: 15 },
+  4: { id: 4, name: "Maple Street Bakery", district: "Greencastle", rating_avg: 4.6, rating_count: 12 },
+  5: { id: 5, name: "Lantern Deli", district: "Indianapolis", rating_avg: 4.3, rating_count: 9 },
+  6: { id: 6, name: "Prairie Sweet Shop", district: "Bloomington", rating_avg: 4.8, rating_count: 21 },
+  7: { id: 7, name: "Fieldstone Salad Co.", district: "West Lafayette", rating_avg: 4.1, rating_count: 6 },
+  8: { id: 8, name: "Harbor Street Kitchen", district: "Fort Wayne", rating_avg: 4.5, rating_count: 15 },
 };
 
 function listing(
@@ -42,47 +42,47 @@ function listing(
 
 // Higher id = listed more recently.
 const LISTINGS: ShopListing[] = [
-  listing(88, "Banh mi thit", "bread", 4, 25000, 15000, 6),
-  listing(89, "Banh cuon nhan thit", "bread", 4, 30000, 21000, 4, END_LATE),
-  listing(90, "Com ga xe", "rice", 5, 45000, 27000, 5),
-  listing(91, "Com suon bi", "rice", 5, 50000, 35000, 3),
-  listing(92, "Xoi xeo", "sticky", 6, 20000, 10000, 8, END_LATE),
-  listing(93, "Che dau xanh", "dessert", 6, 22000, 15000, 7),
-  listing(94, "Salad ga", "salad", 7, 55000, 33000, 4),
-  listing(95, "Pho bo (phan nho)", "noodle", 8, 40000, 28000, 2),
-  listing(96, "Banh bao nhan dau", "bread", 4, 18000, 9000, 10),
+  listing(88, "Butter croissant", "bread", 4, 350, 175, 6),
+  listing(89, "Sourdough loaf", "bread", 4, 700, 490, 4, END_LATE),
+  listing(90, "Turkey sandwich", "sticky", 5, 800, 480, 5),
+  listing(91, "Roast chicken plate", "rice", 5, 1200, 840, 3),
+  listing(92, "Cookie box", "dessert", 6, 900, 450, 8, END_LATE),
+  listing(93, "Brownie pair", "dessert", 6, 500, 350, 7),
+  listing(94, "Chicken salad bowl", "salad", 7, 1100, 660, 4),
+  listing(95, "Pasta salad", "noodle", 8, 700, 490, 2),
+  listing(96, "Veggie quiche", "bread", 4, 600, 300, 10),
 ];
 
 const CATEGORIES: Omit<Category, "count">[] = [
   { key: "bread", label: "Bread and pastry" },
-  { key: "rice", label: "Rice dishes" },
-  { key: "noodle", label: "Noodles and soup" },
-  { key: "sticky", label: "Sticky rice" },
+  { key: "rice", label: "Hot meals" },
+  { key: "noodle", label: "Pasta and soup" },
+  { key: "sticky", label: "Sandwiches" },
   { key: "dessert", label: "Desserts" },
   { key: "salad", label: "Salads" },
 ];
 
 type StoreBase = Omit<ShopStore, "is_favorite" | "active_listings">;
 const STORES: StoreBase[] = [
-  { id: 4, name: "Sample Bakery 1", district: "Quan 1", category: "bakery", closing_time: "21:00", rating_avg: 4.6, rating_count: 12, is_demo: true },
-  { id: 5, name: "Sample Kitchen 2", district: "Quan 3", category: "rice", closing_time: "21:30", rating_avg: 4.3, rating_count: 9, is_demo: true },
-  { id: 6, name: "Sample Dessert Shop 3", district: "Quan 5", category: "dessert", closing_time: "22:00", rating_avg: 4.8, rating_count: 21, is_demo: true },
-  { id: 7, name: "Sample Salad Shop 4", district: "Quan 7", category: "salad", closing_time: "20:30", rating_avg: 4.1, rating_count: 6, is_demo: true },
-  { id: 8, name: "Sample Noodle Shop 5", district: "Phu Nhuan", category: "noodle", closing_time: "21:00", rating_avg: 4.5, rating_count: 15, is_demo: true },
+  { id: 4, name: "Maple Street Bakery", district: "Greencastle", category: "bakery", closing_time: "19:00", rating_avg: 4.6, rating_count: 12, is_demo: true },
+  { id: 5, name: "Lantern Deli", district: "Indianapolis", category: "rice", closing_time: "19:30", rating_avg: 4.3, rating_count: 9, is_demo: true },
+  { id: 6, name: "Prairie Sweet Shop", district: "Bloomington", category: "dessert", closing_time: "20:00", rating_avg: 4.8, rating_count: 21, is_demo: true },
+  { id: 7, name: "Fieldstone Salad Co.", district: "West Lafayette", category: "salad", closing_time: "19:00", rating_avg: 4.1, rating_count: 6, is_demo: true },
+  { id: 8, name: "Harbor Street Kitchen", district: "Fort Wayne", category: "noodle", closing_time: "19:00", rating_avg: 4.5, rating_count: 15, is_demo: true },
 ];
 
 const SAMPLE_REVIEWS: Record<number, ReviewList> = {
   4: {
     items: [
-      { id: 21, rating: 5, comment: "Still warm, good price.", author: "Shopper 2", created_at: "2026-12-01T21:10:00+07:00" },
-      { id: 22, rating: 4, comment: "Pickup was quick. Bread was fresh.", author: "Shopper 2", created_at: "2026-11-29T20:40:00+07:00" },
+      { id: 21, rating: 5, comment: "Still warm, good price.", author: "Sam Rivera", created_at: "2026-12-01T19:10:00-05:00" },
+      { id: 22, rating: 4, comment: "Pickup was quick. The bread was fresh.", author: "Sam Rivera", created_at: "2026-11-29T18:40:00-05:00" },
     ],
     total: 12,
     rating_avg: 4.6,
   },
 };
 
-const FAV_KEY = "demo_favorites";
+const FAV_KEY = "favorite_stores";
 function sampleFavorites(): number[] {
   if (typeof window === "undefined") return [];
   const raw = window.localStorage.getItem(FAV_KEY);
