@@ -2,19 +2,45 @@
 
 import { useEffect, useState } from "react";
 import { api, errorMessage } from "@/lib/api";
-import { formatDate, formatTime, formatWindow } from "@/lib/format";
-import { BottomSheet, Button, EmptyState, ErrorMessage, Skeleton, StatusChip, SuccessCheck, useToast } from "@/components/ui";
-import { Icon } from "@/components/icons";
+import {
+  formatDate,
+  formatMoney,
+  formatTime,
+  formatWindow,
+} from "@/lib/format";
+import { altFor } from "@/lib/images";
+import {
+  BottomSheet,
+  Button,
+  Card,
+  EmptyState,
+  ErrorMessage,
+  ListingCard,
+  Skeleton,
+  SuccessCheck,
+  useToast,
+} from "@/components/ui";
 import { CharityPage } from "./_components/CharityNav";
 import { CardSkeleton } from "./_components/CardSkeleton";
 import { FoodPhoto } from "./_components/FoodPhoto";
 import { photoFor } from "./_components/photo";
-import { fromLocalInput, toLocalInput, useLoad } from "./_components/useLoad";
+import {
+  dayKey,
+  fromLocalInput,
+  toLocalInput,
+  useLoad,
+} from "./_components/useLoad";
 import styles from "./_components/charity.module.css";
-import type { CharityRequest, Notification, NotificationList } from "@/lib/types";
+import type {
+  CharityRequest,
+  Notification,
+  NotificationList,
+} from "@/lib/types";
 
 function Notifications({ onOpen }: { onOpen: (requestId: number) => void }) {
-  const { data, error, loading, reload, setData } = useLoad<NotificationList>(() => api.notifications.list({}));
+  const { data, error, loading, reload, setData } = useLoad<NotificationList>(
+    () => api.notifications.list({}),
+  );
   const [err, setErr] = useState<string | null>(null);
 
   async function open(n: Notification) {
@@ -22,7 +48,13 @@ function Notifications({ onOpen }: { onOpen: (requestId: number) => void }) {
     if (n.read) return;
     setData((d) =>
       d
-        ? { ...d, unread_count: Math.max(0, d.unread_count - 1), items: d.items.map((x) => (x.id === n.id ? { ...x, read: true } : x)) }
+        ? {
+            ...d,
+            unread_count: Math.max(0, d.unread_count - 1),
+            items: d.items.map((x) =>
+              x.id === n.id ? { ...x, read: true } : x,
+            ),
+          }
         : d,
     );
     try {
@@ -36,7 +68,15 @@ function Notifications({ onOpen }: { onOpen: (requestId: number) => void }) {
   async function readAll() {
     try {
       await api.notifications.markAllRead();
-      setData((d) => (d ? { ...d, unread_count: 0, items: d.items.map((x) => ({ ...x, read: true })) } : d));
+      setData((d) =>
+        d
+          ? {
+              ...d,
+              unread_count: 0,
+              items: d.items.map((x) => ({ ...x, read: true })),
+            }
+          : d,
+      );
     } catch (e) {
       setErr(errorMessage(e));
     }
@@ -44,9 +84,9 @@ function Notifications({ onOpen }: { onOpen: (requestId: number) => void }) {
 
   const unread = data?.unread_count ?? 0;
   return (
-    <section className="card" id="notifications" aria-labelledby="notif-title">
+    <Card as="section">
       <div className={styles.head}>
-        <h2 id="notif-title">
+        <h2>
           Notifications
           {unread > 0 && (
             <span className={styles.count}>
@@ -57,7 +97,7 @@ function Notifications({ onOpen }: { onOpen: (requestId: number) => void }) {
         </h2>
         {unread > 0 && (
           <Button variant="ghost" size="sm" onClick={readAll}>
-            Mark all as read
+            Mark all read
           </Button>
         )}
       </div>
@@ -68,18 +108,27 @@ function Notifications({ onOpen }: { onOpen: (requestId: number) => void }) {
         <Skeleton lines={2} height={18} />
       ) : !data?.items.length ? (
         <p className="muted" style={{ margin: 0 }}>
-          No notifications yet. New offers from stores show up here.
+          No notifications yet.
         </p>
       ) : (
         <ul className={styles.notif}>
           {data.items.map((n) => (
             <li key={n.id}>
-              <button type="button" className={styles.notifBtn} onClick={() => open(n)}>
-                <span className={`${styles.dot} ${n.read ? styles.dotRead : ""}`} aria-hidden="true" />
+              <button
+                type="button"
+                className={styles.notifBtn}
+                onClick={() => open(n)}
+              >
+                <span
+                  className={`${styles.dot} ${n.read ? styles.dotRead : ""}`}
+                  aria-hidden="true"
+                />
                 <span>
-                  <span style={{ fontWeight: n.read ? 400 : 700 }}>{n.body}</span>
+                  <span style={{ fontWeight: n.read ? 400 : 700 }}>
+                    {n.body}
+                  </span>
                   <span className={styles.meta} style={{ display: "block" }}>
-                    {n.read ? "Read" : "Unread"} · {formatDate(n.created_at)} {formatTime(n.created_at)}
+                    {formatDate(n.created_at)} {formatTime(n.created_at)}
                   </span>
                 </span>
               </button>
@@ -87,7 +136,7 @@ function Notifications({ onOpen }: { onOpen: (requestId: number) => void }) {
           ))}
         </ul>
       )}
-    </section>
+    </Card>
   );
 }
 
@@ -98,22 +147,30 @@ function quickTimes(r: CharityRequest): { label: string; value: string }[] {
   const s = new Date(r.offer_start).getTime();
   const e = new Date(r.offer_end).getTime();
   const picks = [
-    { label: "Start of window", t: s },
+    { label: "Start", t: s },
     { label: "Middle", t: Math.round((s + e) / 2) },
     { label: "Near the end", t: e - 30 * 60000 },
   ];
-  return picks.filter((p) => p.t >= s && p.t <= e).map((p) => ({ label: p.label, value: toLocalInput(new Date(p.t).toISOString()) }));
+  return picks
+    .filter((p) => p.t >= s && p.t <= e)
+    .map((p) => ({
+      label: p.label,
+      value: toLocalInput(new Date(p.t).toISOString()),
+    }));
 }
 
 function RequestSheet({
   action,
   onClose,
   onFinished,
+  onDecline,
 }: {
   action: Action | null;
   onClose: () => void;
   /** Called after the sheet closes following a successful accept or decline. */
   onFinished: (id: number) => void;
+  /** Switches the sheet to the decline step. */
+  onDecline: (r: CharityRequest) => void;
 }) {
   const toast = useToast();
   const r = action?.request ?? null;
@@ -131,7 +188,10 @@ function RequestSheet({
     }
   }, [r]);
 
-  if (!action || !r) return <BottomSheet open={false} onClose={onClose} title="" children={null} />;
+  if (!action || !r)
+    return (
+      <BottomSheet open={false} onClose={onClose} title="" children={null} />
+    );
 
   const min = toLocalInput(r.offer_start);
   const max = toLocalInput(r.offer_end);
@@ -147,7 +207,9 @@ function RequestSheet({
   async function accept() {
     if (!r) return;
     if (!time || time < min || time > max) {
-      return setError(`Pick a pickup time between ${formatTime(r.offer_start)} and ${formatTime(r.offer_end)}.`);
+      return setError(
+        `Pick a time between ${formatTime(r.offer_start)} and ${formatTime(r.offer_end)}.`,
+      );
     }
     setBusy(true);
     setError(null);
@@ -198,20 +260,17 @@ function RequestSheet({
     return (
       <BottomSheet open onClose={close} title="Decline this offer?">
         <div data-role="charity">
-        {food}
-        {error && <ErrorMessage message={error} />}
-        <p className="muted" style={{ marginTop: 0 }}>
-          The store will offer the food to another charity.
-        </p>
-        <div className={styles.sheetActions}>
-          <Button variant="danger" block onClick={decline} disabled={busy}>
-            {busy ? "Declining…" : "Decline offer"}
-          </Button>
-          <Button variant="ghost" block onClick={close} disabled={busy}>
-            Keep it
-          </Button>
+          {food}
+          {error && <ErrorMessage message={error} />}
+          <div className={styles.sheetActions}>
+            <Button variant="danger" block onClick={decline} disabled={busy}>
+              {busy ? "Declining…" : "Decline offer"}
+            </Button>
+            <Button variant="ghost" block onClick={close} disabled={busy}>
+              Keep it
+            </Button>
+          </div>
         </div>
-      </div>
       </BottomSheet>
     );
   }
@@ -220,170 +279,169 @@ function RequestSheet({
     return (
       <BottomSheet open onClose={close} title="Accepted">
         <div data-role="charity">
-        <div className={styles.success}>
-          <SuccessCheck />
-          <h3>Pickup booked</h3>
-          <p>
-            {r.quantity} × {r.item_name} from {r.store.name}, {formatDate(time ? fromLocalInput(time) : r.offer_start)} at{" "}
-            {formatTime(fromLocalInput(time))}.
-          </p>
-          <div className={styles.sheetActions}>
-            <Button block href="/charity/accepted">
-              See my pickups
-            </Button>
-            <Button variant="ghost" block onClick={close}>
-              Back to requests
-            </Button>
+          <div className={styles.success}>
+            <SuccessCheck />
+            <h3>Pickup booked</h3>
+            <p>
+              {r.quantity} × {r.item_name} from {r.store.name},{" "}
+              {formatDate(fromLocalInput(time))} at{" "}
+              {formatTime(fromLocalInput(time))}.
+            </p>
+            <div className={styles.sheetActions}>
+              <Button block href="/charity/accepted">
+                See my pickups
+              </Button>
+            </div>
           </div>
         </div>
-      </div>
       </BottomSheet>
     );
   }
 
   return (
-    <BottomSheet open onClose={close} title="Confirm pickup time">
-        <div data-role="charity">
-      {food}
-      {error && <ErrorMessage message={error} />}
-      <div className="field" style={{ marginBottom: 0 }}>
-        <label htmlFor="pickup-time">When will you collect it?</label>
-        <div className={styles.quick} role="group" aria-label="Quick picks">
-          {quickTimes(r).map((q) => (
-            <button key={q.label} type="button" className={styles.quickBtn} aria-pressed={time === q.value} onClick={() => setTime(q.value)}>
-              {q.label}
-            </button>
-          ))}
+    <BottomSheet open onClose={close} title="Pick a pickup time">
+      <div data-role="charity">
+        {food}
+        {error && <ErrorMessage message={error} />}
+        <div className="field" style={{ marginBottom: 0 }}>
+          <label htmlFor="pickup-time">
+            Pickup time ({formatWindow(r.offer_start, r.offer_end)})
+          </label>
+          <div className={styles.quick} role="group" aria-label="Quick picks">
+            {quickTimes(r).map((q) => (
+              <button
+                key={q.label}
+                type="button"
+                className={styles.quickBtn}
+                aria-pressed={time === q.value}
+                onClick={() => setTime(q.value)}
+              >
+                {q.label}
+              </button>
+            ))}
+          </div>
+          <input
+            id="pickup-time"
+            type="datetime-local"
+            value={time}
+            min={min}
+            max={max}
+            onChange={(e) => setTime(e.target.value)}
+          />
         </div>
-        <input id="pickup-time" type="datetime-local" value={time} min={min} max={max} onChange={(e) => setTime(e.target.value)} />
-        <p className={styles.meta}>
-          Must be inside the window, {formatWindow(r.offer_start, r.offer_end)}. The first charity to accept gets the offer.
-        </p>
-      </div>
-      <div className={styles.safety}>
-        <p>The store and your charity both stay responsible for handling the food safely. Check it when you collect it.</p>
-      </div>
-      <div className={styles.sheetActions}>
-        <Button block onClick={accept} disabled={busy}>
-          {busy ? "Accepting…" : "Confirm pickup"}
-        </Button>
-      </div>
-    </div>
-      </BottomSheet>
-  );
-}
-
-function RequestCard({
-  r,
-  highlighted,
-  leaving,
-  onAccept,
-  onDecline,
-}: {
-  r: CharityRequest;
-  highlighted: boolean;
-  leaving: boolean;
-  onAccept: () => void;
-  onDecline: () => void;
-}) {
-  return (
-    <li id={`request-${r.id}`} className={`${styles.card} ${highlighted ? styles.highlight : ""} ${leaving ? styles.leaving : ""}`}>
-      <div className={styles.cardPhoto}>
-        <FoodPhoto image={photoFor(r.item_name, r.id)} />
-        <span className={styles.chipSlot}>
-          <StatusChip status={r.status} />
-        </span>
-      </div>
-      <div className={styles.cardBody}>
-        <h3 className={styles.cardTitle}>
-          <span className={styles.qty}>{r.quantity} ×</span> {r.item_name}
-        </h3>
-        <ul className={styles.facts}>
-          <li>
-            <Icon name="store" size={20} />
-            <span>
-              {r.store.name} · {r.store.district}
-            </span>
-          </li>
-          <li>
-            <Icon name="clock" size={20} />
-            <span>
-              Pickup window: {formatDate(r.offer_start)}, {formatWindow(r.offer_start, r.offer_end)}
-            </span>
-          </li>
-        </ul>
-        <div className={styles.cardActions}>
-          <Button className={styles.grow} onClick={onAccept}>
-            Accept
+        <div className={styles.sheetActions}>
+          <Button block onClick={accept} disabled={busy}>
+            {busy ? "Accepting…" : "Accept"}
           </Button>
-          <Button variant="ghost" onClick={onDecline}>
+          <Button
+            variant="ghost"
+            block
+            onClick={() => onDecline(r)}
+            disabled={busy}
+          >
             Decline
           </Button>
         </div>
       </div>
-    </li>
+    </BottomSheet>
+  );
+}
+
+/** Red heads-up when the pickup window closes within three hours of now. */
+function urgency(r: CharityRequest): string | undefined {
+  const left = new Date(r.offer_end).getTime() - Date.now();
+  return left > 0 && left <= 3 * 3600000
+    ? `Pickup ends ${formatTime(r.offer_end)}`
+    : undefined;
+}
+
+function RequestCard({ r, onOpen }: { r: CharityRequest; onOpen: () => void }) {
+  const photo = photoFor(r.item_name, r.id);
+  const today = dayKey(r.offer_start) === dayKey(new Date().toISOString());
+  const name = `${r.quantity} × ${r.item_name}`;
+  return (
+    <ListingCard
+      photo={photo.path}
+      photoAlt={altFor(photo)}
+      name={name}
+      shop={`${r.store.name} · ${r.store.district}`}
+      warning={urgency(r)}
+      meta={
+        today
+          ? formatWindow(r.offer_start, r.offer_end)
+          : `${formatDate(r.offer_start)}, ${formatTime(r.offer_start)}`
+      }
+      price={formatMoney(0)}
+      discountLabel="FREE"
+      onAdd={onOpen}
+      addLabel={`Accept ${name}`}
+    />
   );
 }
 
 export default function CharityRequests() {
-  const { data, error, loading, reload, setData } = useLoad(() => api.charity.requests({}));
+  const { data, error, loading, reload, setData } = useLoad(() =>
+    api.charity.requests({}),
+  );
   const [highlight, setHighlight] = useState<number | null>(null);
   const [action, setAction] = useState<Action | null>(null);
-  const [leaving, setLeaving] = useState<number | null>(null);
 
   useEffect(() => {
     if (highlight === null) return;
-    document.getElementById(`request-${highlight}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    document
+      .getElementById(`request-${highlight}`)
+      ?.scrollIntoView({ block: "center" });
   }, [highlight]);
 
   function finished(id: number) {
-    setLeaving(id);
-    window.setTimeout(() => {
-      setData((d) => (d ? { ...d, items: d.items.filter((x) => x.id !== id), total: Math.max(0, d.total - 1) } : d));
-      setLeaving(null);
-    }, 220);
+    setData((d) =>
+      d
+        ? {
+            ...d,
+            items: d.items.filter((x) => x.id !== id),
+            total: Math.max(0, d.total - 1),
+          }
+        : d,
+    );
   }
 
   return (
-    <CharityPage title="Requests" intro="Food that stores offered to charities. Accept and choose a pickup time, or decline.">
+    <CharityPage title="Requests">
       <div className={styles.stack}>
-        <Notifications onOpen={(id) => setHighlight(id)} />
         <div>
-          <div className={styles.sectionHead}>
-            <h2>Open requests</h2>
-          </div>
           {error ? (
             <ErrorMessage message={error} onRetry={reload} />
           ) : loading ? (
             <CardSkeleton />
           ) : !data?.items.length ? (
-            <EmptyState
-              title="No open requests"
-              action={
-                <Button variant="secondary" href="/charity/accepted">
-                  See accepted pickups
-                </Button>
-              }
-            >
-              When a store offers unsold food, it appears here. Check back later, or look at the pickups you already accepted.
+            <EmptyState title="No offers right now">
+              Stores post free food here. Check back soon.
             </EmptyState>
           ) : (
-            <ul className={`${styles.cards} stagger`}>
+            <ul className={`listing-grid ${styles.grid}`}>
               {data.items.map((r) => (
-                <RequestCard
+                <li
                   key={r.id}
-                  r={r}
-                  highlighted={highlight === r.id}
-                  leaving={leaving === r.id}
-                  onAccept={() => setAction({ kind: "accept", request: r })}
-                  onDecline={() => setAction({ kind: "decline", request: r })}
-                />
+                  id={`request-${r.id}`}
+                  className={`${styles.gridItem} ${highlight === r.id ? styles.highlight : ""}`}
+                >
+                  <RequestCard
+                    r={r}
+                    onOpen={() => setAction({ kind: "accept", request: r })}
+                  />
+                </li>
               ))}
             </ul>
           )}
         </div>
+        <Notifications onOpen={(id) => setHighlight(id)} />
       </div>
-      <RequestSheet action={action} onClose={() => setAction(null)} onFinished={finished} />
+      <RequestSheet
+        action={action}
+        onClose={() => setAction(null)}
+        onFinished={finished}
+        onDecline={(request) => setAction({ kind: "decline", request })}
+      />
     </CharityPage>
   );
 }

@@ -3,10 +3,8 @@
 import { useState } from "react";
 import { api, errorMessage } from "@/lib/api";
 import { formatDate, formatTime } from "@/lib/format";
-import { Button, EmptyState, ErrorMessage, StatusChip, useToast } from "@/components/ui";
-import { Icon } from "@/components/icons";
+import { Button, EmptyState, ErrorMessage, Skeleton, StatusChip, useToast } from "@/components/ui";
 import { CharityPage } from "../_components/CharityNav";
-import { CardSkeleton } from "../_components/CardSkeleton";
 import { FoodPhoto } from "../_components/FoodPhoto";
 import { photoFor } from "../_components/photo";
 import { useLoad } from "../_components/useLoad";
@@ -33,53 +31,44 @@ export default function CharityAccepted() {
   }
 
   return (
-    <CharityPage title="Accepted" intro="Offers you accepted. Mark each one when you have collected it.">
+    <CharityPage
+      title="Accepted"
+      actions={
+        <Button variant="secondary" size="sm" href="/charity/schedule">
+          Week view
+        </Button>
+      }
+    >
       {rowError && <ErrorMessage message={rowError} />}
       {error ? (
         <ErrorMessage message={error} onRetry={reload} />
       ) : loading ? (
-        <CardSkeleton />
+        <div aria-busy="true" aria-label="Loading" className={styles.list}>
+          <Skeleton height={104} radius="var(--r-card)" />
+          <Skeleton height={104} radius="var(--r-card)" />
+        </div>
       ) : !data?.items.length ? (
-        <EmptyState
-          title="Nothing to collect yet"
-          action={
-            <Button href="/charity">See requests</Button>
-          }
-        >
-          Accept a request and it will wait here with its pickup time until you collect it.
+        <EmptyState title="Nothing to collect" action={<Button href="/charity">See requests</Button>}>
+          Accepted offers wait here.
         </EmptyState>
       ) : (
-        <ul className={`${styles.cards} stagger`}>
+        <ul className={styles.list}>
           {data.items.map((d) => (
-            <li key={d.id} className={styles.card}>
-              <div className={styles.cardPhoto}>
+            <li key={d.id} className={`${styles.row} ${styles.rowWithAction}`}>
+              <span className={styles.rowThumb}>
                 <FoodPhoto image={photoFor(d.item_name, d.id)} />
-                <span className={styles.chipSlot}>
-                  <StatusChip status={d.status} label="Waiting for pickup" />
-                </span>
+              </span>
+              <div className={styles.rowBody}>
+                <p className={styles.rowTitle}>
+                  {d.quantity} × {d.item_name}
+                </p>
+                <p className={styles.pickup}>{d.pickup_at ? `${formatDate(d.pickup_at)}, ${formatTime(d.pickup_at)}` : "Time not set"}</p>
+                <StatusChip status={d.status} label="Waiting" />
               </div>
-              <div className={styles.cardBody}>
-                <h3 className={styles.cardTitle}>
-                  <span className={styles.qty}>{d.quantity} ×</span> {d.item_name}
-                </h3>
-                <div className={styles.pickupBox}>
-                  <span>Pickup time</span>
-                  <strong>{d.pickup_at ? `${formatDate(d.pickup_at)} at ${formatTime(d.pickup_at)}` : "Time not set"}</strong>
-                </div>
-                <ul className={styles.facts}>
-                  <li>
-                    <Icon name="check" size={20} />
-                    <span>
-                      At the counter, say your charity name{d.charity_name ? ` (${d.charity_name})` : ""}. There is no pickup code in this prototype.
-                    </span>
-                  </li>
-                </ul>
-                <p className={styles.howto}>Check the food when you collect it. Food safety stays with the store and your charity.</p>
-                <div className={styles.cardActions}>
-                  <Button className={styles.grow} disabled={busyId === d.id} onClick={() => pickedUp(d.id)}>
-                    {busyId === d.id ? "Saving…" : "Mark as picked up"}
-                  </Button>
-                </div>
+              <div className={styles.rowAction}>
+                <Button block disabled={busyId === d.id} onClick={() => pickedUp(d.id)}>
+                  {busyId === d.id ? "Saving…" : "Picked up"}
+                </Button>
               </div>
             </li>
           ))}

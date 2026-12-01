@@ -5,37 +5,35 @@ import { api } from "@/lib/api";
 import { formatTime } from "@/lib/format";
 import { Button, EmptyState, ErrorMessage, Skeleton } from "@/components/ui";
 import { CharityPage } from "../_components/CharityNav";
-import { useLoad } from "../_components/useLoad";
+import { TZ, dayKey, useLoad } from "../_components/useLoad";
 import styles from "../_components/charity.module.css";
 import type { Donation } from "@/lib/types";
 
-const TZ = "Asia/Ho_Chi_Minh";
 const at = (d: Donation) => d.pickup_at ?? d.offer_start;
-const dayKey = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(iso));
 
-/** The next seven calendar days in Vietnam time, starting today. */
+/** The next seven calendar days in Indiana time, starting today. */
 function weekFrom(now: Date): { key: string; weekday: string; num: string; label: string }[] {
+  // Noon UTC on the Indiana calendar date, so adding whole days never lands on the wrong date.
   const start = new Date(`${dayKey(now.toISOString())}T12:00:00Z`);
   return Array.from({ length: 7 }, (_, i) => {
     const d = new Date(start.getTime() + i * 86400000);
     return {
       key: d.toISOString().slice(0, 10),
-      weekday: new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: "short" }).format(d),
+      weekday: new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short" }).format(d),
       num: String(d.getUTCDate()),
-      label: new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" }).format(d),
+      label: new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" }).format(d),
     };
   });
 }
 
 function Slot({ d }: { d: Donation }) {
   return (
-    <li className={styles.slot}>
+    <li className={styles.row}>
       <span className={styles.slotTime}>{formatTime(at(d))}</span>
-      <div className={styles.slotBody}>
-        <p className={styles.slotTitle}>
+      <div className={styles.rowBody}>
+        <p className={styles.rowTitle}>
           {d.quantity} × {d.item_name}
         </p>
-        <p className={styles.meta}>Your charity collects this. Check the food when you collect it.</p>
       </div>
     </li>
   );
@@ -56,23 +54,18 @@ export default function CharitySchedule() {
   const todays = byDay.get(selectedDay.key) ?? [];
 
   return (
-    <CharityPage title="Schedule" intro="Your accepted pickups for the week ahead, in time order.">
+    <CharityPage title="Schedule" backHref="/charity/accepted">
       {error ? (
         <ErrorMessage message={error} onRetry={reload} />
       ) : loading ? (
         <div aria-busy="true" aria-label="Loading">
-          <Skeleton height={72} radius={16} />
+          <Skeleton height={72} radius="var(--r-card)" />
           <div style={{ height: "var(--sp-4)" }} />
-          <Skeleton height={72} radius={16} />
+          <Skeleton height={72} radius="var(--r-card)" />
         </div>
       ) : !sorted.length ? (
-        <EmptyState
-          title="No pickups scheduled"
-          action={
-            <Button href="/charity">See requests</Button>
-          }
-        >
-          Accepted offers show up here on the day you will collect them. Accept a request to plan your week.
+        <EmptyState title="No pickups scheduled" action={<Button href="/charity">See requests</Button>}>
+          Accepted offers show up on their pickup day.
         </EmptyState>
       ) : (
         <>
@@ -98,28 +91,26 @@ export default function CharitySchedule() {
             <h2>{selectedDay.label}</h2>
           </div>
           {todays.length ? (
-            <ol className={`${styles.list} stagger`}>
+            <ol className={styles.list}>
               {todays.map((d) => (
                 <Slot key={d.id} d={d} />
               ))}
             </ol>
           ) : (
-            <div className={styles.freeDay}>
-              <p>No pickups on this day. Tap a day with a dot to see its pickups.</p>
-            </div>
+            <p className="muted">No pickups this day.</p>
           )}
           {outside.length > 0 && (
             <>
               <h2 className={styles.groupTitle}>Other dates</h2>
               <ol className={styles.list}>
                 {outside.map((d) => (
-                  <li key={d.id} className={styles.slot}>
+                  <li key={d.id} className={styles.row}>
                     <span className={styles.slotTime}>{formatTime(at(d))}</span>
-                    <div className={styles.slotBody}>
-                      <p className={styles.slotTitle}>
+                    <div className={styles.rowBody}>
+                      <p className={styles.rowTitle}>
                         {d.quantity} × {d.item_name}
                       </p>
-                      <p className={styles.meta}>{new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "short", day: "numeric", month: "short" }).format(new Date(at(d)))}</p>
+                      <p className={styles.meta}>{new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short", day: "numeric", month: "short" }).format(new Date(at(d)))}</p>
                     </div>
                   </li>
                 ))}
