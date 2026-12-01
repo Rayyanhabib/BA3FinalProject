@@ -22,7 +22,8 @@
 .sectionHead h2 { margin: 0; font-size: 1.25rem; }
 
 /* ---------- Store cards (same frame as listing cards) ---------- */
-.storeCard { position: relative; display: flex; flex-direction: column; gap: 2px; padding: var(--sp-3); background: var(--paper); border: var(--outline); border-radius: var(--r-card); min-width: 0; }
+.storeCard { position: relative; display: flex; flex-direction: column; gap: 2px; padding: var(--sp-3); background: var(--paper); border: 1px solid var(--line); box-shadow: 0 4px 14px rgba(27, 23, 20, 0.08); transition: transform var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease); border-radius: var(--r-card); min-width: 0; }
+.storeCard:hover, .storeCard:focus-within { background: var(--role-2); transform: translateY(-2px); }
 .storePic { position: relative; aspect-ratio: 4 / 3; border-radius: var(--r-photo); background: var(--role-2); overflow: hidden; margin-bottom: var(--sp-2); }
 .storePic img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .heartSlot { position: absolute; top: var(--sp-2); right: var(--sp-2); z-index: 2; }

@@ -93,7 +93,8 @@
 .codeSmall { font-weight: 700; letter-spacing: 0.1em; background: var(--role-2); border: 2px solid var(--ink); padding: 0 var(--sp-2); border-radius: var(--r-sm); }
 
 /* order cards */
-.order { display: flex; gap: var(--sp-3); background: var(--paper); border: var(--outline); border-radius: var(--r-card); padding: var(--sp-4); color: inherit; text-decoration: none; transition: transform var(--dur-fast) var(--ease); }
+.order { display: flex; gap: var(--sp-3); background: var(--paper); border: 1px solid var(--line); box-shadow: 0 4px 14px rgba(27, 23, 20, 0.08); transition: transform var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease); border-radius: var(--r-card); padding: var(--sp-4); color: inherit; text-decoration: none; }
+.order:hover, .order:focus-visible { background: var(--role-2); transform: translateY(-2px); }
 .order:active { transform: scale(0.985); }
 .orderBody { flex: 1; min-width: 0; display: grid; gap: var(--sp-1); align-content: start; }
 .orderTitle { margin: 0; font-size: 1.05rem; overflow-wrap: anywhere; }
@@ -105,7 +106,8 @@
 .pastGrid { display: grid; gap: var(--sp-3); grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 640px) { .pastGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 1024px) { .pastGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.pastCard { position: relative; display: flex; flex-direction: column; gap: 2px; padding: var(--sp-2); background: var(--paper); border: var(--outline); border-radius: var(--r-card); min-width: 0; }
+.pastCard { position: relative; display: flex; flex-direction: column; gap: 2px; padding: var(--sp-2); background: var(--paper); border: 1px solid var(--line); box-shadow: 0 4px 14px rgba(27, 23, 20, 0.08); transition: transform var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease); border-radius: var(--r-card); min-width: 0; }
+.pastCard:hover, .pastCard:focus-within { background: var(--role-2); transform: translateY(-2px); }
 .pastPic { aspect-ratio: 4 / 3; border-radius: var(--r-photo); background: var(--role-2); overflow: hidden; margin-bottom: var(--sp-1); }
 .pastPic img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .pastName { margin: 0; font-size: 0.9rem; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
