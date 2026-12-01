@@ -1,4 +1,4 @@
-// Data helpers for the browsing pages. In sample mode (no backend) they use the larger fictional set below,
+// Data helpers for the browsing pages. In sample mode (no backend) they use the sample set below,
 // filtered in the browser. With a backend they call the typed client.
 import { api, USE_SAMPLES } from "@/lib/api";
 import type { Category, ReviewList, ShopListing, ShopListingParams, ShopStore, ShopStoreParams } from "@/lib/types";

@@ -16,7 +16,7 @@ export default function StoresPage() {
 
   return (
     <>
-      <PageHeader title="Stores" subtitle="Shops with food left at closing." />
+      <PageHeader title="Stores" />
 
       <div className={styles.searchRow}>
         <form
@@ -29,14 +29,11 @@ export default function StoresPage() {
         >
           <Icon name="search" size={20} />
           <label htmlFor="stores-q" className="sr-only">
-            Search stores or districts
+            Search stores or towns
           </label>
-          <input id="stores-q" type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Store or district" />
-          <Button type="submit" size="sm">
-            Search
-          </Button>
+          <input id="stores-q" type="search" enterKeyHint="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Store or town" />
         </form>
-        <div className={styles.pills} role="group" aria-label="View" style={{ margin: 0 }}>
+        <div className={styles.pills} role="group" aria-label="View" style={{ margin: 0, flex: "none" }}>
           <button type="button" className={styles.pill} aria-pressed={view === "list"} onClick={() => setView("list")}>
             List
           </button>
@@ -66,7 +63,7 @@ export default function StoresPage() {
               ) : undefined
             }
           >
-            {q ? "Try a shorter name, or a district like Quan 1." : "Stores will appear here once they join."}
+            {q ? "Try a shorter name, or a town like Bloomington." : "Stores will appear here once they join."}
           </EmptyState>
         )}
         {stores.data && stores.data.length > 0 && view === "list" && <StoreGrid stores={stores.data} />}

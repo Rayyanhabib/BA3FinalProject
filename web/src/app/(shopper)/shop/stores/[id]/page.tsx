@@ -1,12 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Card, EmptyState, ErrorMessage, Skeleton } from "@/components/ui";
+import { Card, EmptyState, ErrorMessage, PageHeader, Skeleton } from "@/components/ui";
 import { formatDate } from "@/lib/format";
 import { altFor } from "@/lib/images";
 import { loadListings, loadReviews, loadStore } from "../../browse/_data";
-import { FavoriteHeart, ListingGrid, Rating, SkeletonTiles, TimeChip, clockFromHm, photoForStore, styles, useAsync } from "../../browse/_parts";
+import { FavoriteHeart, ListingGrid, Rating, SkeletonTiles, clockFromHm, photoForStore, styles, useAsync } from "../../browse/_parts";
 
 export default function StorePage() {
   const id = Number(useParams<{ id: string }>().id);
@@ -18,37 +17,29 @@ export default function StorePage() {
 
   return (
     <>
-      <p style={{ margin: 0 }}>
-        <Link href="/shop/stores" className={styles.storeLink}>
-          ← All stores
-        </Link>
-      </p>
+      <PageHeader
+        title={s ? s.name : "Store"}
+        subtitle={s ? s.district : undefined}
+        backHref="/shop/stores"
+        actions={s ? <FavoriteHeart storeId={s.id} storeName={s.name} isFavorite={s.is_favorite} /> : undefined}
+      />
       {store.loading && (
         <div aria-busy="true" aria-label="Loading">
-          <Skeleton height={200} radius={32} />
-          <div style={{ height: 16 }} />
-          <Skeleton height={36} width="60%" />
+          <Skeleton height={200} radius={22} />
         </div>
       )}
       {store.error && <ErrorMessage message={store.error} onRetry={store.reload} />}
       {s && photo && (
         <>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className={`${styles.storePhoto} enter`} src={photo.path} alt={altFor(photo)} width={photo.width} height={photo.height} />
-          <div className={styles.storeHead}>
-            <div>
-              <h1>{s.name}</h1>
-              <p className={styles.small} style={{ margin: "4px 0 0" }}>
-                {s.district}
-              </p>
-            </div>
-            <FavoriteHeart storeId={s.id} storeName={s.name} isFavorite={s.is_favorite} big />
+          <div className={styles.storePhoto}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={photo.path} alt={altFor(photo)} loading="lazy" />
           </div>
           <div className={styles.facts}>
             <span className={styles.fact}>
               <Rating avg={s.rating_avg} count={s.rating_count} />
             </span>
-            <TimeChip>Open until {clockFromHm(s.closing_time)}</TimeChip>
+            <span className={styles.fact}>Open until {clockFromHm(s.closing_time)}</span>
           </div>
 
           <section className={styles.section} aria-labelledby="sl-h">
@@ -58,18 +49,18 @@ export default function StorePage() {
             {listings.loading && <SkeletonTiles count={2} />}
             {listings.error && <ErrorMessage message={listings.error} onRetry={listings.reload} />}
             {listings.data && listings.data.length === 0 && (
-              <EmptyState title="Nothing listed right now">This store has no food listed at the moment. Heart it and check back this evening.</EmptyState>
+              <EmptyState title="Nothing listed right now">Heart this store and check back this evening.</EmptyState>
             )}
             {listings.data && listings.data.length > 0 && <ListingGrid listings={listings.data} />}
           </section>
 
           <section className={styles.section} aria-labelledby="rv-h">
             <div className={styles.sectionHead}>
-              <h2 id="rv-h">What shoppers said</h2>
+              <h2 id="rv-h">Reviews</h2>
             </div>
             {reviews.loading && <Skeleton lines={3} height={16} />}
             {reviews.error && <ErrorMessage message={reviews.error} onRetry={reviews.reload} />}
-            {reviews.data && reviews.data.items.length === 0 && <p className={styles.small}>No reviews yet. Be the first after your pickup.</p>}
+            {reviews.data && reviews.data.items.length === 0 && <p className={styles.small}>No reviews yet.</p>}
             {reviews.data && reviews.data.items.length > 0 && (
               <Card>
                 {reviews.data.items.map((r) => (

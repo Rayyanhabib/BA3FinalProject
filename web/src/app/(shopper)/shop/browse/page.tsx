@@ -50,7 +50,7 @@ function Browse() {
 
   return (
     <>
-      <PageHeader title="Browse" subtitle="Pick something tasty for tonight." />
+      <PageHeader title="Browse" />
 
       <div className={styles.searchRow}>
         <form
@@ -63,12 +63,9 @@ function Browse() {
         >
           <Icon name="search" size={20} />
           <label htmlFor="browse-q" className="sr-only">
-            Search dishes or stores
+            Search food or stores
           </label>
-          <input id="browse-q" type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Try banh mi or a store name" />
-          <Button type="submit" size="sm">
-            Search
-          </Button>
+          <input id="browse-q" type="search" enterKeyHint="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Search food or stores" />
         </form>
         <Button variant="secondary" onClick={openSheet} aria-haspopup="dialog">
           <Icon name="settings" size={20} />
@@ -108,7 +105,7 @@ function Browse() {
             action={
               anyFilter ? (
                 <Button variant="secondary" onClick={() => router.replace("/shop/browse")}>
-                  Clear search and filters
+                  Clear filters
                 </Button>
               ) : (
                 <Button href="/shop/stores" variant="secondary">
@@ -117,16 +114,11 @@ function Browse() {
               )
             }
           >
-            {anyFilter ? "Try a shorter word, or a different category." : "Stores add food in the evening. Check back soon."}
+            {anyFilter ? "Try another word or category." : "Stores add food in the evening. Check back soon."}
           </EmptyState>
         )}
         {results.data && results.data.length > 0 && (
-          <>
-            <p className={styles.count}>
-              {results.data.length} {results.data.length === 1 ? "dish" : "dishes"} to pick up
-            </p>
-            <ListingGrid listings={results.data} />
-          </>
+          <ListingGrid listings={results.data} />
         )}
       </div>
 

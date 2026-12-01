@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Icon } from "@/components/icons";
-import { Button, ErrorMessage, Price, Skeleton, Stepper, StickyActionBar, useToast } from "@/components/ui";
-import { api, errorMessage } from "@/lib/api";
-import { altFor } from "@/lib/images";
+import { Button, DiscountSticker, ErrorMessage, PageHeader, Price, Skeleton, Stepper, StickyActionBar, useToast } from "@/components/ui";
+import { errorMessage } from "@/lib/api";
+import { discountPct, formatWindow } from "@/lib/format";
+import { addListingToCart } from "../../cart/_shared";
 import { loadListing } from "../../browse/_data";
-import { TimeChip, clock, photoForListing, styles, useAsync } from "../../browse/_parts";
+import { photoForListing, styles, useAsync } from "../../browse/_parts";
 
 export default function ListingPage() {
   const id = Number(useParams<{ id: string }>().id);
@@ -28,7 +28,7 @@ export default function ListingPage() {
     setBusy(true);
     setAddError(null);
     try {
-      await api.shop.setCartQuantity(l.id, qty);
+      await addListingToCart(l, qty);
       setAdded(true);
       toast.show("Added to cart", { tone: "success" });
     } catch (e) {
@@ -40,53 +40,45 @@ export default function ListingPage() {
 
   const photo = l ? photoForListing(l) : null;
   const soldOut = l ? l.quantity <= 0 : false;
+  const pct = l && l.regular_price_vnd > l.price_vnd ? discountPct(l.regular_price_vnd, l.price_vnd) : 0;
 
   return (
     <>
+      <PageHeader title={l ? l.item_name : "Listing"} backHref="/shop/browse" />
       {loading && (
         <div aria-busy="true" aria-label="Loading">
-          <Skeleton height={260} radius={32} />
+          <Skeleton height={260} radius={22} />
           <div style={{ height: 16 }} />
-          <Skeleton height={32} width="70%" />
-          <div style={{ height: 12 }} />
           <Skeleton lines={3} />
         </div>
       )}
-      {error && (
-        <>
-          <p style={{ margin: 0 }}>
-            <Link href="/shop/browse" className={styles.storeLink}>
-              ← Back to browse
-            </Link>
-          </p>
-          <ErrorMessage message={error} onRetry={reload} />
-        </>
-      )}
+      {error && <ErrorMessage message={error} onRetry={reload} />}
       {l && photo && (
         <div className={styles.detailWide}>
-          <div className={`${styles.hero} enter`}>
+          <div className={styles.heroPhoto}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className={styles.heroPhoto} src={photo.path} alt={altFor(photo)} width={photo.width} height={photo.height} />
-            <Link href="/shop/browse" className={styles.floatBack} aria-label="Back to browse">
-              <Icon name="back" />
-            </Link>
+            <img src={photo.src} alt={photo.alt} />
+            {pct > 0 && <DiscountSticker label={`-${pct}%`} />}
           </div>
 
-          <div className={`${styles.detail} enter`}>
-            <TimeChip>Pickup until {clock(l.pickup_end)}</TimeChip>
-            <h1>{l.item_name}</h1>
-            <Link href={`/shop/stores/${l.store.id}`} className={styles.storeLink}>
-              {l.store.name}, {l.store.district} →
-            </Link>
-            <p className={styles.about}>
-              Made fresh today and still good to eat. The store lists it at a lower price because it is left near closing. Pick it up
-              between {clock(l.pickup_start)} and {clock(l.pickup_end)}.
+          <div className={styles.detailBody}>
+            <p className={styles.detailLine}>
+              <Link href={`/shop/stores/${l.store.id}`} className={styles.storeLink}>
+                {l.store.name}
+              </Link>
+              , {l.store.district}
             </p>
             <div className={styles.facts}>
-              <span className={styles.fact}>{soldOut ? "Sold out" : l.quantity <= 3 ? `Only ${l.quantity} left` : `${l.quantity} left`}</span>
+              <span className={styles.fact}>Pick up {formatWindow(l.pickup_start, l.pickup_end)}</span>
+              {soldOut ? (
+                <span className={`${styles.fact} ${styles.factWarn}`}>Sold out</span>
+              ) : (
+                l.quantity <= 3 && <span className={`${styles.fact} ${styles.factWarn}`}>Only {l.quantity} left</span>
+              )}
               {l.store.rating_count > 0 && (
                 <span className={styles.fact}>
-                  <span aria-hidden="true">★</span> {l.store.rating_avg.toFixed(1)}
+                  <span aria-hidden="true">★&nbsp;</span>
+                  {l.store.rating_avg.toFixed(1)}
                   <span className="sr-only"> out of 5</span>
                 </span>
               )}
@@ -94,7 +86,7 @@ export default function ListingPage() {
 
             {!soldOut && (
               <div className={styles.qtyRow}>
-                <strong id="qty-label">How many?</strong>
+                <strong>How many?</strong>
                 <Stepper value={qty} onChange={setQty} min={1} max={l.quantity} label="Quantity" />
               </div>
             )}
@@ -102,11 +94,10 @@ export default function ListingPage() {
             {added && (
               <p role="status" style={{ margin: 0 }}>
                 <Link href="/shop/cart" className={styles.cartLink}>
-                  Added. View your cart →
+                  View your cart
                 </Link>
               </p>
             )}
-            <p className={styles.small}>Prices here are made up for the prototype, and no real payment happens.</p>
           </div>
         </div>
       )}
@@ -114,8 +105,8 @@ export default function ListingPage() {
       {l && (
         <>
           <div className="action-spacer" />
-          <StickyActionBar price={<Price price={l.price_vnd * qty} regular={l.regular_price_vnd * qty} />} note={qty > 1 ? `${qty} items` : undefined}>
-            <Button className={styles.addBtn} onClick={addToCart} disabled={busy || soldOut}>
+          <StickyActionBar price={<Price price={l.price_vnd * qty} regular={pct > 0 ? l.regular_price_vnd * qty : undefined} />}>
+            <Button onClick={addToCart} disabled={busy || soldOut}>
               {soldOut ? "Sold out" : busy ? "Adding..." : added ? "Update cart" : "Add to cart"}
             </Button>
           </StickyActionBar>

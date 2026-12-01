@@ -13,12 +13,12 @@ export default function FavoritesPage() {
 
   return (
     <>
-      <PageHeader title="Favorites" subtitle="Stores you hearted, all in one place." />
+      <PageHeader title="Favorites" />
       {favs.loading && <SkeletonTiles count={4} />}
       {favs.error && <ErrorMessage message={favs.error} onRetry={favs.reload} />}
       {stores && stores.length === 0 && (
         <EmptyState title="No favorite stores yet" action={<Button href="/shop/stores">Find stores</Button>}>
-          Tap the heart on a store and it will wait for you here.
+          Tap the heart on a store to keep it here.
         </EmptyState>
       )}
       {stores && stores.length > 0 && (
