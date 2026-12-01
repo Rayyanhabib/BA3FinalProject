@@ -208,3 +208,4 @@ Use these in the web app, the deck and the book's graphics. Do not add other col
 - **Shapes:** 8-pointed and 9-pointed stars only. A card's discount is a tilted 8-point star sticker at the top right.
 - **Cards:** the same fixed slots in every role (photo, name, shop, reserved warning row, price on the left, add button bottom right). Short text, few buttons, motion only where it matters.
 - **Never show** "demo data", "student prototype" or "made-up data" labels in the app. Say it in the presentation instead.
+- **No limits or accuracy disclaimers on the website** (no limits page, no "not proven" or "not measured" notes). The team decided these belong in the presentation and the Business Plan Book, where they stay required (see sections 2 and 8).
