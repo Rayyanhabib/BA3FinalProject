@@ -1,89 +1,26 @@
 "use client";
 
-// Pieces shared by the browsing pages (home, browse, stores, favorites, listing). Demo data only.
+// Pieces shared by the shopper browsing pages (home, browse, stores, favorites, listing).
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { Button, Price } from "@/components/ui";
+import { Price, Skeleton, useToast } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
-import { formatWindow } from "@/lib/format";
+import { altFor, imageByKey, imageFor, type FoodImage, type ImageTag } from "@/lib/images";
 import type { ShopListing, ShopStore } from "@/lib/types";
 import { setFavorite } from "./_data";
+import styles from "./_shop.module.css";
 
-const CSS = `
-.sb-subnav { display: flex; gap: .25rem; margin: 0 0 1rem; overflow-x: auto; }
-.sb-subnav a { padding: .4rem .9rem; border-radius: 999px; text-decoration: none; color: var(--muted); font-weight: 600; white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; }
-.sb-subnav a[aria-current="page"] { background: var(--green-100); color: var(--green-900); }
-.sb-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
-.sb-card { position: relative; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; height: 100%; display: flex; flex-direction: column; }
-.sb-card:focus-within { outline: 2px solid var(--blue-700); }
-.sb-art { aspect-ratio: 16 / 9; width: 100%; display: block; }
-.sb-body { padding: .75rem; display: flex; flex-direction: column; gap: .25rem; flex: 1; }
-.sb-body h3 { margin: 0; font-size: 1rem; }
-.sb-body h3 a { color: var(--ink); text-decoration: none; }
-.sb-body h3 a::after { content: ""; position: absolute; inset: 0; }
-.sb-store { color: var(--muted); font-size: .9rem; margin: 0; }
-.sb-meta { font-size: .85rem; color: var(--muted); margin: 0; }
-.sb-low { color: var(--amber-900); font-weight: 600; }
-.sb-row { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
-.sb-chips { display: flex; gap: .5rem; flex-wrap: wrap; margin: .75rem 0; }
-.sb-chip { min-height: 44px; display: inline-flex; align-items: center; padding: 0 .9rem; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
-.sb-chip[aria-pressed="true"], .sb-chip[aria-current="true"] { background: var(--green-700); border-color: var(--green-700); color: #fff; }
-.sb-hscroll { list-style: none; margin: 0; padding: 0 0 .5rem; display: flex; gap: .75rem; overflow-x: auto; }
-.sb-hscroll > li { flex: 0 0 min(240px, 75%); }
-.sb-store-card { position: relative; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: .75rem; height: 100%; display: flex; flex-direction: column; gap: .25rem; }
-.sb-store-card:focus-within { outline: 2px solid var(--blue-700); }
-.sb-store-card h3 { margin: 0; font-size: 1rem; }
-.sb-store-card h3 a { color: var(--ink); text-decoration: none; }
-.sb-store-card h3 a::after { content: ""; position: absolute; inset: 0; }
-.sb-skel { background: linear-gradient(90deg, #eceee9, #f6f7f4, #eceee9); border-radius: var(--radius); min-height: 220px; }
-.sb-section { margin: 1.5rem 0; }
-.sb-section-head { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
-.sb-filters { display: grid; gap: .75rem; grid-template-columns: 1fr; margin-bottom: .5rem; }
-@media (min-width: 640px) { .sb-filters { grid-template-columns: 2fr 1fr; } }
-.sb-detail { display: grid; gap: 1rem; }
-@media (min-width: 768px) { .sb-detail { grid-template-columns: 1fr 1fr; } }
-.sb-detail .sb-art { border-radius: var(--radius); }
-.sb-qty { display: flex; align-items: center; gap: .5rem; }
-.sb-qty input { width: 5rem; text-align: center; }
-.sb-stat { color: var(--green-900); font-weight: 700; }
-.sb-review { border-top: 1px solid var(--line); padding: .75rem 0; }
-.sb-review:first-child { border-top: 0; }
-.sb-fav-btn[aria-pressed="true"] { background: var(--green-100); }
-`;
+export { styles };
 
-export function BrowseStyles() {
-  return <style>{CSS}</style>;
-}
-
-/** Local links between the browsing pages. The left tabs hold Browse, Favorites, Cart and Orders. */
-export function SubNav() {
-  const pathname = usePathname();
-  const links = [
-    { href: "/shop", label: "Home" },
-    { href: "/shop/browse", label: "Browse" },
-    { href: "/shop/stores", label: "Stores" },
-    { href: "/shop/favorites", label: "Favorites" },
-  ];
-  return (
-    <nav aria-label="Shopping sections" className="sb-subnav">
-      <BrowseStyles />
-      {links.map((l) => (
-        <Link key={l.href} href={l.href} aria-current={pathname === l.href ? "page" : undefined}>
-          {l.label}
-        </Link>
-      ))}
-    </nav>
-  );
-}
-
-/** Loads data once and again when `reload` is called or `deps` change. */
+/** Loads data once, and again when `reload` is called or `deps` change. */
 export function useAsync<T>(load: () => Promise<T>, deps: unknown[]) {
   const [state, setState] = useState<{ data: T | null; error: string | null; loading: boolean }>({
     data: null,
     error: null,
     loading: true,
   });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const run = useCallback(load, deps);
   const [tick, setTick] = useState(0);
   useEffect(() => {
@@ -100,109 +37,136 @@ export function useAsync<T>(load: () => Promise<T>, deps: unknown[]) {
   return { ...state, reload };
 }
 
-/** Grey placeholder cards while data loads. */
-export function SkeletonGrid({ count = 6 }: { count?: number }) {
+/* ---------- Photos and times ---------- */
+
+const ITEM_PHOTOS: [string, string][] = [
+  ["banh mi", "banh-mi-closeup"],
+  ["banh bao", "banh-bao"],
+  ["banh cuon", "goi-cuon"],
+  ["goi cuon", "goi-cuon-plate"],
+  ["xoi", "xoi-rainbow"],
+  ["che", "che-bowls"],
+  ["com suon", "com-tam"],
+  ["com", "meal-box"],
+  ["salad", "fresh-food-shelf"],
+  ["pho", "community-soup"],
+];
+const CATEGORY_TAG: Record<string, ImageTag> = {
+  bread: "bread",
+  rice: "rice",
+  noodle: "hot-counter",
+  sticky: "xoi",
+  dessert: "che",
+  salad: "fresh",
+};
+
+/** A photo that fits the dish: by name first, then by category. */
+export function photoForListing(l: ShopListing): FoodImage {
+  const name = l.item_name.toLowerCase();
+  for (const [word, key] of ITEM_PHOTOS) {
+    if (name.includes(word)) {
+      const found = imageByKey(key);
+      if (found) return found;
+    }
+  }
+  return imageFor(CATEGORY_TAG[l.category] ?? "fresh", l.id);
+}
+
+const STORE_TAG: Record<string, ImageTag> = {
+  bakery: "storefront",
+  rice: "boxed-meal",
+  dessert: "che",
+  salad: "shelf",
+  noodle: "hot-counter",
+};
+export function photoForStore(s: ShopStore): FoodImage {
+  return imageFor(STORE_TAG[s.category] ?? "fresh", s.id);
+}
+
+const clockFmt = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Ho_Chi_Minh" });
+/** "8:00 pm" */
+export function clock(iso: string): string {
+  return clockFmt.format(new Date(iso)).replace(/[  ]/g, " ").toLowerCase();
+}
+/** "21:00" to "9:00 pm" */
+export function clockFromHm(hm: string): string {
+  const [h, m] = hm.split(":").map(Number);
+  const d = new Date(2000, 0, 1, h, m || 0);
+  return d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(/[  ]/g, " ").toLowerCase();
+}
+
+function ClockIcon() {
   return (
-    <ul className="sb-grid" aria-busy="true" aria-label="Loading">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+      <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 4v4l3 2" />
+    </svg>
+  );
+}
+export function TimeChip({ children }: { children: React.ReactNode }) {
+  return (
+    <span className={styles.timeChip}>
+      <ClockIcon />
+      {children}
+    </span>
+  );
+}
+
+/* ---------- Navigation ---------- */
+
+export function SectionPills() {
+  const pathname = usePathname();
+  const links = [
+    { href: "/shop", label: "Home" },
+    { href: "/shop/browse", label: "Browse" },
+    { href: "/shop/stores", label: "Stores" },
+    { href: "/shop/favorites", label: "Favorites" },
+  ];
+  return (
+    <nav aria-label="Shopping sections" className={styles.pills}>
+      {links.map((l) => (
+        <Link key={l.href} href={l.href} className={styles.pill} aria-current={pathname === l.href ? "page" : undefined}>
+          {l.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+/* ---------- Loading ---------- */
+
+export function SkeletonTiles({ count = 6 }: { count?: number }) {
+  return (
+    <ul className={styles.grid} aria-busy="true" aria-label="Loading">
       {Array.from({ length: count }, (_, i) => (
-        <li key={i} className="sb-skel" aria-hidden="true" />
+        <li key={i}>
+          <Skeleton height={236} radius={32} />
+        </li>
       ))}
     </ul>
   );
 }
 
-// Our own simple illustrations, one per image key. Drawn for this project from basic shapes.
-const ART: Record<string, { bg: string; fg: string; shape: React.ReactNode }> = {
-  bread: {
-    bg: "#fff1d0",
-    fg: "#c98a2b",
-    shape: <path d="M30 70c-10 0-14-14-6-22 4-12 18-18 36-18s32 6 36 18c8 8 4 22-6 22v8H30v-8Z" />,
-  },
-  rice: {
-    bg: "#e3f1ea",
-    fg: "#1f6b4f",
-    shape: (
-      <>
-        <path d="M24 52h72c0 20-14 32-36 32S24 72 24 52Z" />
-        <path d="M34 50c4-14 14-20 26-20s22 6 26 20Z" fill="#fff" stroke="#1f6b4f" strokeWidth="3" />
-      </>
-    ),
-  },
-  noodle: {
-    bg: "#e5eefa",
-    fg: "#1b4f8a",
-    shape: (
-      <>
-        <path d="M22 50h76c0 22-16 34-38 34S22 72 22 50Z" />
-        <path d="M40 46c0-8 6-8 6-16m14 16c0-8 6-8 6-16m14 16c0-8 6-8 6-16" fill="none" stroke="#1b4f8a" strokeWidth="3" strokeLinecap="round" />
-      </>
-    ),
-  },
-  sticky: {
-    bg: "#fff1d0",
-    fg: "#8a6a1f",
-    shape: <path d="M30 80V46l30-18 30 18v34Zm14-34v34m16-44v44m16-34v34" fill="#d9a93a" stroke="#8a6a1f" strokeWidth="3" />,
-  },
-  dessert: {
-    bg: "#fde8e6",
-    fg: "#a32620",
-    shape: (
-      <>
-        <path d="M34 44h52l-6 36H40Z" />
-        <circle cx="48" cy="38" r="9" fill="#f2b84b" />
-        <circle cx="64" cy="34" r="9" fill="#1f6b4f" />
-        <circle cx="76" cy="40" r="8" fill="#f2b84b" />
-      </>
-    ),
-  },
-  salad: {
-    bg: "#e3f1ea",
-    fg: "#2f8a5f",
-    shape: (
-      <>
-        <path d="M24 52h72c0 20-14 32-36 32S24 72 24 52Z" />
-        <circle cx="46" cy="46" r="10" fill="#7bc496" />
-        <circle cx="64" cy="42" r="11" fill="#1f6b4f" />
-        <circle cx="80" cy="47" r="8" fill="#f2b84b" />
-      </>
-    ),
-  },
-};
+/* ---------- Listing tiles ---------- */
 
-export function Illustration({ name, label }: { name: string; label?: string }) {
-  const art = ART[name] ?? ART.bread;
+export function ListingTile({ listing, index = 0 }: { listing: ShopListing; index?: number }) {
+  const photo = photoForListing(listing);
+  const low = listing.quantity > 0 && listing.quantity <= 3;
   return (
-    <svg
-      className="sb-art"
-      viewBox="0 0 120 90"
-      role={label ? "img" : undefined}
-      aria-label={label}
-      aria-hidden={label ? undefined : true}
-      focusable="false"
-    >
-      <rect width="120" height="90" fill={art.bg} />
-      <g fill={art.fg}>{art.shape}</g>
-    </svg>
-  );
-}
-
-export function ListingCard({ listing }: { listing: ShopListing }) {
-  const low = listing.quantity <= 3;
-  return (
-    <article className="sb-card">
-      <Illustration name={listing.image} />
-      <div className="sb-body">
-        <h3>
-          <Link href={`/shop/listing/${listing.id}`}>{listing.item_name}</Link>
-        </h3>
-        <p className="sb-store">
-          {listing.store.name}, {listing.store.district}
-        </p>
-        <Price price={listing.price_vnd} regular={listing.regular_price_vnd} />
-        <p className="sb-meta">Pickup {formatWindow(listing.pickup_start, listing.pickup_end)}</p>
-        <p className={`sb-meta ${low ? "sb-low" : ""}`}>
-          {listing.quantity} left{low ? ", going fast" : ""}
-        </p>
+    <article className={styles.tile} data-tone={index % 3}>
+      <div className={styles.blob}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={photo.path} alt={altFor(photo)} width={photo.width} height={photo.height} loading="lazy" />
+      </div>
+      <h3 className={styles.tileName}>
+        <Link href={`/shop/listing/${listing.id}`}>{listing.item_name}</Link>
+      </h3>
+      <p className={styles.tileStore}>{listing.store.name}</p>
+      <TimeChip>Pickup until {clock(listing.pickup_end)}</TimeChip>
+      <div className={styles.tileFoot}>
+        <span className={styles.priceBox}>
+          <Price price={listing.price_vnd} regular={listing.regular_price_vnd} />
+        </span>
+        {low && <span className={styles.low}>Only {listing.quantity} left</span>}
       </div>
     </article>
   );
@@ -210,96 +174,131 @@ export function ListingCard({ listing }: { listing: ShopListing }) {
 
 export function ListingGrid({ listings }: { listings: ShopListing[] }) {
   return (
-    <ul className="sb-grid">
-      {listings.map((l) => (
+    <ul className={`${styles.grid} stagger`}>
+      {listings.map((l, i) => (
         <li key={l.id}>
-          <ListingCard listing={l} />
+          <ListingTile listing={l} index={i} />
         </li>
       ))}
     </ul>
   );
 }
 
+/* ---------- Stores ---------- */
+
 export function Rating({ avg, count }: { avg: number; count: number }) {
-  if (count === 0) return <span className="muted">No reviews yet</span>;
+  if (count === 0) return <span>No reviews yet</span>;
   return (
-    <span>
+    <span className={styles.stars}>
       <span aria-hidden="true">★ </span>
-      <strong>{avg.toFixed(1)}</strong> <span className="muted">({count} reviews)</span>
-      <span className="sr-only"> rated {avg.toFixed(1)} out of 5</span>
+      {avg.toFixed(1)} <span aria-hidden="true">({count})</span>
+      <span className="sr-only"> rated {avg.toFixed(1)} out of 5 from {count} reviews</span>
     </span>
   );
 }
 
-export function StoreCard({ store }: { store: ShopStore }) {
-  return (
-    <article className="sb-store-card">
-      <h3>
-        <Link href={`/shop/stores/${store.id}`}>{store.name}</Link>
-      </h3>
-      <p className="sb-meta">
-        {store.district}, closes {store.closing_time}
-      </p>
-      <Rating avg={store.rating_avg} count={store.rating_count} />
-      <p className="sb-meta">
-        {store.active_listings === 0 ? "Nothing listed right now" : `${store.active_listings} listed now`}
-        {store.is_favorite ? ", in your favorites" : ""}
-      </p>
-    </article>
-  );
-}
-
-export function StoreGrid({ stores }: { stores: ShopStore[] }) {
-  return (
-    <ul className="sb-grid">
-      {stores.map((s) => (
-        <li key={s.id}>
-          <StoreCard store={s} />
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** Like / unlike a store. Calls `onChange` with the new state after the server (or sample) accepts it. */
-export function FavoriteButton({
+/** Heart toggle for a store, with a small pop when it turns on. */
+export function FavoriteHeart({
   storeId,
+  storeName,
   isFavorite,
   onChange,
+  big,
 }: {
   storeId: number;
+  storeName: string;
   isFavorite: boolean;
   onChange?: (next: boolean) => void;
+  big?: boolean;
 }) {
+  const toast = useToast();
   const [on, setOn] = useState(isFavorite);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [pop, setPop] = useState(0);
   useEffect(() => setOn(isFavorite), [isFavorite]);
 
   async function toggle() {
+    const next = !on;
+    setOn(next);
+    if (next) setPop((n) => n + 1);
     setBusy(true);
-    setError(null);
     try {
-      await setFavorite(storeId, !on);
-      setOn(!on);
-      onChange?.(!on);
+      await setFavorite(storeId, next);
+      toast.show(next ? "Added to favorites" : "Removed from favorites");
+      onChange?.(next);
     } catch (e) {
-      setError(errorMessage(e));
+      setOn(!next);
+      toast.show(errorMessage(e), { tone: "error" });
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <span>
-      <Button variant="secondary" className="sb-fav-btn" aria-pressed={on} disabled={busy} onClick={toggle}>
-        <span aria-hidden="true">{on ? "♥" : "♡"}</span> {on ? "Liked" : "Like this store"}
-      </Button>
-      {error && (
-        <span role="alert" className="field-error">
-          {error}
-        </span>
-      )}
-    </span>
+    <button
+      type="button"
+      className={`${styles.heart} ${big ? styles.heartBig : ""}`}
+      aria-pressed={on}
+      aria-label={`Favorite ${storeName}`}
+      disabled={busy}
+      onClick={toggle}
+    >
+      <svg key={pop} className={pop > 0 && on ? styles.popped : undefined} width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" />
+      </svg>
+    </button>
+  );
+}
+
+export function StoreTile({
+  store,
+  index = 0,
+  onFavoriteChange,
+  current,
+}: {
+  store: ShopStore;
+  index?: number;
+  onFavoriteChange?: (next: boolean) => void;
+  current?: boolean;
+}) {
+  const photo = photoForStore(store);
+  return (
+    <article className={`${styles.tile} ${styles.storeTile}`} data-tone={index % 3} aria-current={current ? "true" : undefined}>
+      <div className={styles.blob}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={photo.path} alt={altFor(photo)} width={photo.width} height={photo.height} loading="lazy" />
+      </div>
+      <span className={styles.heartSlot}>
+        <FavoriteHeart storeId={store.id} storeName={store.name} isFavorite={store.is_favorite} onChange={onFavoriteChange} />
+      </span>
+      <h3 className={styles.tileName}>
+        <Link href={`/shop/stores/${store.id}`}>{store.name}</Link>
+      </h3>
+      <p className={styles.tileStore}>
+        {store.district} · <Rating avg={store.rating_avg} count={store.rating_count} />
+      </p>
+      <TimeChip>Open until {clockFromHm(store.closing_time)}</TimeChip>
+      <p className={styles.tileStore}>
+        <strong>{store.active_listings === 0 ? "Nothing listed now" : `${store.active_listings} listed now`}</strong>
+      </p>
+    </article>
+  );
+}
+
+export function StoreGrid({
+  stores,
+  onFavoriteChange,
+}: {
+  stores: ShopStore[];
+  onFavoriteChange?: (id: number, next: boolean) => void;
+}) {
+  return (
+    <ul className={`${styles.grid} stagger`}>
+      {stores.map((s, i) => (
+        <li key={s.id}>
+          <StoreTile store={s} index={i} onFavoriteChange={(n) => onFavoriteChange?.(s.id, n)} />
+        </li>
+      ))}
+    </ul>
   );
 }
