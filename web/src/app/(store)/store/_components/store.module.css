@@ -5,7 +5,7 @@
 .sectionHead { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); margin: var(--sp-8) 0 var(--sp-3); }
 .sectionHead h2 { margin: 0; font-size: 1.25rem; }
 .link { color: var(--role-deep); font-weight: 700; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
-.link:hover { text-decoration: underline; color: var(--ink); }
+.link:hover { color: var(--ink); }
 
 /* Photos */
 .photo { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: var(--r-photo); aspect-ratio: 1 / 1; }
@@ -36,11 +36,15 @@
 .filter[aria-pressed="true"] { background: var(--role); }
 
 /* Orders: big code field */
-.codeCard { text-align: center; }
+.codeCard { display: flex; flex-direction: column; align-items: center; gap: var(--sp-4); text-align: center; }
+.codeCard > * { margin: 0; }
+.twoCol { display: grid; gap: var(--sp-6); grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 900px) { .twoCol { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.listCol { min-width: 0; }
+.listCol > :first-child { margin-top: 0; }
 .codeLabel { display: block; font-size: 1.25rem; font-weight: 700; margin-bottom: var(--sp-2); }
-input.codeInput { width: 100%; max-width: 360px; margin: var(--sp-3) auto; min-height: 72px; text-align: center; font-family: ui-monospace, Consolas, monospace; font-size: 2.25rem; font-weight: 700; letter-spacing: 0.3em; padding: var(--sp-3) 0 var(--sp-3) 0.3em; text-transform: uppercase; }
+input.codeInput { width: 100%; max-width: 360px; margin: 0; min-height: 72px; text-align: center; font-family: ui-monospace, Consolas, monospace; font-size: 2.25rem; font-weight: 700; letter-spacing: 0.3em; padding: var(--sp-3) 0 var(--sp-3) 0.3em; text-transform: uppercase; }
 input.codeInput::placeholder { letter-spacing: 0.3em; color: var(--line); }
-.codeCard button { max-width: 360px; margin: 0 auto; }
 .success { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); padding: var(--sp-4) 0; }
 .success h2 { margin: 0; }
 
@@ -97,7 +101,7 @@ input.codeInput::placeholder { letter-spacing: 0.3em; color: var(--line); }
 
 /* Confirmation sheets */
 .sheetText { margin: 0 0 var(--sp-4); }
-.sheetActions { display: grid; gap: var(--sp-2); }
+.sheetActions { display: grid; gap: var(--sp-3); justify-items: center; }
 .pair { display: grid; gap: 0 var(--sp-3); grid-template-columns: 1fr 1fr; }
 
 /* Listing cards: 2 columns on phones, 3 on wider screens (the store pages are narrower than the shopper pages) */

@@ -58,6 +58,7 @@ export default function StoreOrders() {
 
   return (
     <StorePage title="Orders">
+      <div className={styles.twoCol}>
       <Card as="section">
         <form className={styles.codeCard} onSubmit={submit} noValidate>
           {picked ? (
@@ -87,12 +88,13 @@ export default function StoreOrders() {
                 aria-describedby={codeError ? "code-error" : undefined}
               />
               {codeError && <p id="code-error" className="field-error" role="alert">{codeError}</p>}
-              <Button type="submit" block disabled={busy || code.length !== 6}>{busy ? "Checking…" : "Mark picked up"}</Button>
+              <Button type="submit" disabled={busy || code.length !== 6}>{busy ? "Checking…" : "Mark picked up"}</Button>
             </>
           )}
         </form>
       </Card>
 
+      <div className={styles.listCol}>
       <div className={styles.sectionHead}>
         <h2>Waiting for pickup{!loading && !error ? ` (${waiting.length})` : ""}</h2>
       </div>
@@ -135,6 +137,8 @@ export default function StoreOrders() {
           </ul>
         </>
       )}
+      </div>
+      </div>
     </StorePage>
   );
 }

@@ -225,7 +225,7 @@ function ForecastView({ storeId }: { storeId: number }) {
       <BottomSheet open={open !== null} onClose={close} title={open?.item_name ?? ""}>
         <div data-role="store">
           {open && <Detail it={open} />}
-          <Button block variant="secondary" onClick={close}>Close</Button>
+          <div style={{ display: "flex", justifyContent: "center" }}><Button variant="secondary" onClick={close}>Close</Button></div>
         </div>
       </BottomSheet>
     </div>

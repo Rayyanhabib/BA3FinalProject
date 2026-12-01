@@ -53,8 +53,8 @@ function EditSheet({ s, busy, onClose, onSave }: { s: Suggestion; busy: boolean;
         </div>
         {error && <ErrorMessage message={error} />}
         <div className={styles.sheetActions}>
-          <Button type="submit" block disabled={busy}>{busy ? "Saving..." : "Approve with changes"}</Button>
-          <Button variant="ghost" block onClick={onClose}>Cancel</Button>
+          <Button type="submit" disabled={busy}>{busy ? "Saving..." : "Approve with changes"}</Button>
+          <Button variant="ghost" onClick={onClose}>Cancel</Button>
         </div>
       </form>
     </BottomSheet>

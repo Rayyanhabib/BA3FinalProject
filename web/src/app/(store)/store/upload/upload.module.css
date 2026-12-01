@@ -18,7 +18,7 @@
 .file small { display: block; }
 .file svg { flex: none; }
 .fileInfo { flex: 1; min-width: 0; }
-.actions { display: grid; gap: var(--sp-2); }
+.actions { display: grid; gap: var(--sp-3); justify-items: center; }
 
 .checking { display: grid; justify-items: center; gap: var(--sp-2); padding: var(--sp-8) var(--sp-4); text-align: center; border: var(--outline); border-radius: var(--r-card); background: var(--paper); }
 .checking h2 { margin: 0; }

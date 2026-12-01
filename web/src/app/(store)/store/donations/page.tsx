@@ -87,7 +87,7 @@ function OfferSheet({ open, onClose, onOffered }: { open: boolean; onClose: () =
           <input id="d-end" type="time" value={end} onChange={(e) => setEnd(e.target.value)} />
         </div>
       </div>
-      <Button block onClick={submit} disabled={busy}>{busy ? "Sending…" : "Offer to charities"}</Button>
+      <div style={{ display: "flex", justifyContent: "center" }}><Button onClick={submit} disabled={busy}>{busy ? "Sending…" : "Offer to charities"}</Button></div>
     </BottomSheet>
   );
 }

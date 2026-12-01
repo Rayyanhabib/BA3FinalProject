@@ -163,11 +163,11 @@ function Upload() {
             <div className={styles.actions} style={{ width: "100%", maxWidth: 360 }}>
               {file ? (
                 <>
-                  <Button block onClick={send}>Upload</Button>
-                  <Button block variant="ghost" onClick={() => input.current?.click()}>Choose another file</Button>
+                  <Button onClick={send}>Upload</Button>
+                  <Button variant="ghost" onClick={() => input.current?.click()}>Choose another file</Button>
                 </>
               ) : (
-                <Button block onClick={() => input.current?.click()}>Choose a file</Button>
+                <Button onClick={() => input.current?.click()}>Choose a file</Button>
               )}
             </div>
           </div>
