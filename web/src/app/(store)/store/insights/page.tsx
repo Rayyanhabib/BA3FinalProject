@@ -161,9 +161,6 @@ function BacktestCard({ storeId }: { storeId: number }) {
             <div className={styles.stat}><span>Missed sales, model plan</span><strong>{b.model.missed_pct}%</strong></div>
             <div className={styles.stat}><span>Missed sales, habit</span><strong>{b.assumed_habit.missed_pct}%</strong></div>
           </div>
-          <p className={styles.fine}>
-            Simulated against an assumed habit: the same weekday last week, plus 15%. Not measured records. {b.waste_note}
-          </p>
 
           <details className={styles.details}>
             <summary>Show as a table</summary>
@@ -253,13 +250,8 @@ function AccuracyCard() {
             })}
           </ul>
           <p style={{ margin: 0 }}>
-            <strong>Forecast accuracy for Indiana stores has not been measured yet.</strong> Each dataset has its own units, so do not compare the three.
+            Each dataset has its own units, so do not compare the three.
           </p>
-          <ul className={styles.notes}>
-            {r.notes.map((n) => (
-              <li key={n}>{n}</li>
-            ))}
-          </ul>
         </>
       )}
     </Card>

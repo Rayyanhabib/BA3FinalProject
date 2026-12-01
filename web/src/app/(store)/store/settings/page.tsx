@@ -98,7 +98,7 @@ export default function StoreSettings() {
 
       <BottomSheet open={confirming} onClose={() => !busy && setConfirming(false)} title="Share your sales data?">
         <p className={styles.sheetText}>
-          Forecast accuracy for Indiana stores has not been measured yet. You cannot go back to manual mode after switching.
+          You cannot go back to manual mode after switching.
         </p>
         {error && <ErrorMessage message={error} />}
         <div className={styles.sheetActions}>

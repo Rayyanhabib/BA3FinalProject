@@ -117,7 +117,7 @@ export default function StoreHome() {
       {!connected && (
         <div style={{ marginTop: "var(--sp-8)" }}>
           <Card tone="soft" title="Forecast your leftovers" footer={<Button variant="secondary" href="/store/settings">See how</Button>}>
-            <p>Share your sales to see what is likely to be left over. Forecast accuracy for Indiana stores has not been measured yet.</p>
+            <p>Share your sales to see what is likely to be left over.</p>
           </Card>
         </div>
       )}

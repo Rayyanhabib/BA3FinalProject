@@ -94,7 +94,7 @@ function Detail({ it }: { it: ForecastItem }) {
             ? `This plan makes ${plural(-fewer, "item")} more, to avoid running out.`
             : "This plan makes the same amount as the habit."}
       </p>
-      <p className={styles.foot}>The range covers 8 days out of 10. It is a forecast, not a promise.</p>
+      <p className={styles.foot}>The range covers 8 days out of 10.</p>
     </>
   );
 }
