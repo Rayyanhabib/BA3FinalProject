@@ -3,32 +3,44 @@
 import { useState } from "react";
 import { api, errorMessage } from "@/lib/api";
 import { formatDate, formatTime, formatWindow } from "@/lib/format";
-import { Button, Card, EmptyState, ErrorMessage, StatusChip } from "@/components/ui";
-import { StorePage } from "../_components/StoreNav";
+import { BottomSheet, Button, EmptyState, ErrorMessage, Skeleton, Stepper, StepHeader, StatusChip, useToast } from "@/components/ui";
+import { ItemPhoto } from "../_components/ItemPhoto";
+import { photoFor } from "../_components/pickPhoto";
+import { StorePage } from "../_components/StorePage";
 import { toIso, todayAt, useLoad } from "../_components/useLoad";
 import styles from "../_components/store.module.css";
 import type { Donation } from "@/lib/types";
 
-function OfferForm({ onOffered }: { onOffered: (d: Donation) => void }) {
+const PROGRESS = ["Offered", "Accepted", "Picked up"];
+const STEP_OF: Record<string, number> = { offered: 0, accepted: 1, picked_up: 2 };
+const WINDOWS = [
+  { start: "21:00", end: "22:30" },
+  { start: "20:30", end: "22:00" },
+  { start: "21:30", end: "23:00" },
+];
+
+function OfferSheet({ open, onClose, onOffered }: { open: boolean; onClose: () => void; onOffered: (d: Donation) => void }) {
+  const toast = useToast();
   const items = useLoad(() => api.store.items({}));
   const [itemId, setItemId] = useState("");
-  const [quantity, setQuantity] = useState("1");
-  const [start, setStart] = useState(todayAt("21:00"));
-  const [end, setEnd] = useState(todayAt("22:30"));
+  const [quantity, setQuantity] = useState(1);
+  const [start, setStart] = useState("21:00");
+  const [end, setEnd] = useState("22:30");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    const q = Number(quantity);
-    if (!itemId) return setError("Pick the item you want to offer.");
-    if (!Number.isInteger(q) || q < 1) return setError("Quantity must be a whole number, 1 or more.");
+  async function submit() {
+    if (!itemId) return setError("Tap the item you want to offer.");
     if (!start || !end || end <= start) return setError("The offer must end after it starts.");
     setBusy(true);
     setError(null);
     try {
-      onOffered(await api.store.offerDonation({ item_id: Number(itemId), quantity: q, offer_start: toIso(start), offer_end: toIso(end) }));
-      setQuantity("1");
+      const d = await api.store.offerDonation({ item_id: Number(itemId), quantity, offer_start: toIso(todayAt(start)), offer_end: toIso(todayAt(end)) });
+      onOffered(d);
+      toast.show("Offer sent to charities");
+      setQuantity(1);
+      setItemId("");
+      onClose();
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -37,55 +49,70 @@ function OfferForm({ onOffered }: { onOffered: (d: Donation) => void }) {
   }
 
   return (
-    <Card title="Offer unsold items to charities">
-      <form onSubmit={submit} noValidate>
-        {error && <ErrorMessage message={error} />}
-        {items.error && <ErrorMessage message={items.error} onRetry={items.reload} />}
+    <BottomSheet open={open} onClose={() => !busy && onClose()} title="Offer a donation">
+      {error && <ErrorMessage message={error} />}
+      {items.error && <ErrorMessage message={items.error} onRetry={items.reload} />}
+      <p style={{ fontWeight: 700, margin: "0 0 var(--sp-2)" }}>Which item?</p>
+      {items.loading ? (
+        <Skeleton height={120} radius={24} />
+      ) : (
+        <div className={styles.pick}>
+          {items.data?.items.map((i) => (
+            <button key={i.id} type="button" className={styles.pickBtn} aria-pressed={itemId === String(i.id)} onClick={() => setItemId(String(i.id))}>
+              <span className={styles.pickPhoto}><ItemPhoto image={photoFor(i.name, i.category, i.id)} /></span>
+              <span className={styles.pickName}>{i.name}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      <div className={styles.qtyRow} style={{ marginTop: "var(--sp-5)" }}>
+        <span style={{ fontWeight: 700 }}>How many?</span>
+        <Stepper value={quantity} onChange={setQuantity} min={1} max={200} label="Quantity" />
+      </div>
+      <p style={{ fontWeight: 700, margin: 0 }}>Charity pickup time</p>
+      <div className={styles.chips}>
+        {WINDOWS.map((w) => (
+          <Button key={w.start} size="sm" variant={start === w.start && end === w.end ? "primary" : "secondary"} onClick={() => { setStart(w.start); setEnd(w.end); }}>
+            {w.start} to {w.end}
+          </Button>
+        ))}
+      </div>
+      <div className={styles.pair}>
         <div className="field">
-          <label htmlFor="d-item">Item</label>
-          <select id="d-item" value={itemId} onChange={(e) => setItemId(e.target.value)}>
-            <option value="">{items.loading ? "Loading items…" : "Choose an item"}</option>
-            {items.data?.items.map((i) => (
-              <option key={i.id} value={i.id}>{i.name}</option>
-            ))}
-          </select>
+          <label htmlFor="d-start">From</label>
+          <input id="d-start" type="time" value={start} onChange={(e) => setStart(e.target.value)} />
         </div>
-        <div className={styles.cols}>
-          <div className="field">
-            <label htmlFor="d-qty">Quantity</label>
-            <input id="d-qty" type="number" inputMode="numeric" min={1} value={quantity} onChange={(e) => setQuantity(e.target.value)} />
-          </div>
-          <div />
-          <div className="field">
-            <label htmlFor="d-start">Charity pickup from</label>
-            <input id="d-start" type="datetime-local" value={start} onChange={(e) => setStart(e.target.value)} />
-          </div>
-          <div className="field">
-            <label htmlFor="d-end">Charity pickup until</label>
-            <input id="d-end" type="datetime-local" value={end} onChange={(e) => setEnd(e.target.value)} />
-          </div>
+        <div className="field">
+          <label htmlFor="d-end">Until</label>
+          <input id="d-end" type="time" value={end} onChange={(e) => setEnd(e.target.value)} />
         </div>
-        <Button type="submit" disabled={busy}>{busy ? "Sending…" : "Offer to charities"}</Button>
-      </form>
-    </Card>
+      </div>
+      <Button block onClick={submit} disabled={busy}>{busy ? "Sending…" : "Offer to charities"}</Button>
+    </BottomSheet>
   );
 }
 
 export default function StoreDonations() {
+  const toast = useToast();
   const { data, error, loading, reload, setData } = useLoad(() => api.store.donations({}));
-  const [busyId, setBusyId] = useState<number | null>(null);
+  const [offering, setOffering] = useState(false);
+  const [asking, setAsking] = useState<Donation | null>(null);
+  const [busy, setBusy] = useState(false);
   const [rowError, setRowError] = useState<string | null>(null);
 
-  async function cancel(id: number) {
-    setBusyId(id);
+  async function cancel() {
+    if (!asking) return;
+    setBusy(true);
     setRowError(null);
     try {
-      const updated = await api.store.cancelDonation(id);
-      setData((d) => (d ? { ...d, items: d.items.map((x) => (x.id === id ? updated : x)) } : d));
+      const updated = await api.store.cancelDonation(asking.id);
+      setData((d) => (d ? { ...d, items: d.items.map((x) => (x.id === updated.id ? updated : x)) } : d));
+      toast.show("Offer cancelled");
+      setAsking(null);
     } catch (e) {
       setRowError(errorMessage(e));
     } finally {
-      setBusyId(null);
+      setBusy(false);
     }
   }
 
@@ -94,42 +121,65 @@ export default function StoreDonations() {
   }
 
   return (
-    <StorePage title="Donations" intro="Offer food that did not sell to charities instead of throwing it away. Demo data.">
-      <div className={styles.stack}>
-        <OfferForm onOffered={added} />
-        <Card title="Your offers">
-          {rowError && <ErrorMessage message={rowError} />}
-          {error ? (
-            <ErrorMessage message={error} onRetry={reload} />
-          ) : loading ? (
-            <p className="muted">Loading donations…</p>
-          ) : !data?.items.length ? (
-            <EmptyState title="No donations yet">Offered items show here with their status: offered, accepted, then picked up.</EmptyState>
-          ) : (
-            <ul className={styles.rows}>
-              {data.items.map((d) => (
-                <li key={d.id} className={styles.row}>
-                  <div className={styles.rowMain}>
-                    <p className={styles.rowTitle}>
-                      {d.quantity} × {d.item_name} <StatusChip status={d.status} />
-                    </p>
+    <StorePage
+      title="Donations"
+      subtitle="Offer unsold food to charities."
+      actions={<Button size="sm" onClick={() => setOffering(true)}>Offer a donation</Button>}
+    >
+      {error ? (
+        <ErrorMessage message={error} onRetry={reload} />
+      ) : loading ? (
+        <div className={styles.cards}>
+          <Skeleton height={140} radius={24} />
+          <Skeleton height={140} radius={24} />
+        </div>
+      ) : !data?.items.length ? (
+        <EmptyState title="No donations yet" action={<Button onClick={() => setOffering(true)}>Offer a donation</Button>}>
+          Pick an item, a number and a time. Charities see it right away.
+        </EmptyState>
+      ) : (
+        <ul className={`${styles.cards} stagger`}>
+          {data.items.map((d, idx) => {
+            const step = STEP_OF[d.status];
+            return (
+              <li key={`${d.id}-${idx}`} className={styles.offer}>
+                <div className={styles.offerTop}>
+                  <div className={styles.thumb}><ItemPhoto image={photoFor(d.item_name, "other", d.item_id)} /></div>
+                  <div style={{ minWidth: 0 }}>
+                    <p className={styles.listingTitle}>{d.quantity} × {d.item_name} <StatusChip status={d.status} /></p>
                     <p className={styles.meta}>
-                      Offered for {formatDate(d.offer_start)}, {formatWindow(d.offer_start, d.offer_end)}
+                      {formatDate(d.offer_start)}, {formatWindow(d.offer_start, d.offer_end)}
                       {d.charity_name ? ` · Accepted by ${d.charity_name}` : ""}
                       {d.pickup_at ? ` · Pickup at ${formatTime(d.pickup_at)}` : ""}
                     </p>
                   </div>
-                  {d.status === "offered" && (
-                    <Button variant="secondary" disabled={busyId === d.id} onClick={() => cancel(d.id)}>
-                      Cancel offer
-                    </Button>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-      </div>
+                </div>
+                {step !== undefined && <StepHeader steps={PROGRESS} current={step} />}
+                {d.status === "offered" && (
+                  <div style={{ marginTop: "var(--sp-2)" }}>
+                    <Button size="sm" variant="ghost" onClick={() => { setRowError(null); setAsking(d); }}>Cancel offer</Button>
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      <OfferSheet open={offering} onClose={() => setOffering(false)} onOffered={added} />
+
+      <BottomSheet open={!!asking} onClose={() => !busy && setAsking(null)} title="Cancel this offer?">
+        {asking && (
+          <>
+            <p className={styles.sheetText}>Charities will no longer see {asking.quantity} × {asking.item_name}.</p>
+            {rowError && <ErrorMessage message={rowError} />}
+            <div className={styles.sheetActions}>
+              <Button variant="danger" onClick={cancel} disabled={busy}>{busy ? "Cancelling…" : "Yes, cancel offer"}</Button>
+              <Button variant="secondary" onClick={() => setAsking(null)} disabled={busy}>Keep it</Button>
+            </div>
+          </>
+        )}
+      </BottomSheet>
     </StorePage>
   );
 }
