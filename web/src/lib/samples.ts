@@ -178,7 +178,7 @@ export const sampleShopListing: ShopListing = {
   item_name: "Banh mi thit",
   category: "bread",
   image: "bread",
-  store: { id: 4, name: "Tiem Banh Vi Du", district: "Quan 1", rating_avg: 4.6, rating_count: 12 },
+  store: { id: 4, name: "Sample Bakery 1", district: "Quan 1", rating_avg: 4.6, rating_count: 12 },
   regular_price_vnd: 25000,
   price_vnd: 15000,
   discount_pct: 40,
@@ -191,7 +191,7 @@ export const sampleCategories: Category[] = [{ key: "bread", label: "Bread and p
 
 export const sampleShopStore: ShopStore = {
   id: 4,
-  name: "Tiem Banh Vi Du",
+  name: "Sample Bakery 1",
   district: "Quan 1",
   category: "bakery",
   closing_time: "21:00",
@@ -208,7 +208,7 @@ export const sampleCart: Cart = {
       listing_id: 88,
       item_name: "Banh mi thit",
       store_id: 4,
-      store_name: "Tiem Banh Vi Du",
+      store_name: "Sample Bakery 1",
       quantity: 2,
       price_vnd: 15000,
       line_total_vnd: 30000,
@@ -221,7 +221,7 @@ export const sampleCart: Cart = {
 
 export const sampleShopOrder: ShopOrder = {
   id: 501,
-  store: { id: 4, name: "Tiem Banh Vi Du" },
+    store: { id: 4, name: "Sample Bakery 1" },
   pickup_code: "K7M2QX",
   status: "reserved",
   total_vnd: 30000,
@@ -254,7 +254,7 @@ export const sampleReviewList: ReviewList = {
 
 export const sampleCharityRequest: CharityRequest = {
   id: 70,
-  store: { id: 4, name: "Tiem Banh Vi Du", district: "Quan 1" },
+  store: { id: 4, name: "Sample Bakery 1", district: "Quan 1" },
   item_name: "Banh mi thit",
   quantity: 4,
   offer_start: "2026-12-02T21:00:00+07:00",
@@ -267,7 +267,7 @@ export const sampleNotifications: NotificationList = {
     {
       id: 301,
       kind: "donation_offer",
-      body: "Tiem Banh Vi Du offers 4 Banh mi thit for pickup tonight.",
+  body: "Sample Bakery 1 offers 4 Banh mi thit for pickup tonight.",
       ref_id: 70,
       read: false,
       created_at: "2026-12-02T21:00:00+07:00",

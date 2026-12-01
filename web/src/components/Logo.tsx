@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { BRAND_NAME } from "@/lib/brand";
 
-/** Logo placeholder: a plate with a leaf, drawn for this project. Replace once the name is chosen. */
+/** Brand mark: a plate with a leaf, drawn for this project. */
 export function Logo({ href = "/" }: { href?: string }) {
   return (
     <Link href={href} className="logo" aria-label={`${BRAND_NAME} home`}>

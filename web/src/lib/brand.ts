@@ -1,5 +1,4 @@
-// Company name is still a placeholder (see the open decisions in the project notes).
-export const BRAND_NAME = "[Company name]";
+export const BRAND_NAME = "Make That Two!";
 
 export type Role = "shopper" | "store" | "charity";
 

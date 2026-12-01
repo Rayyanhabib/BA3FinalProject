@@ -8,11 +8,11 @@ const END = "2026-12-02T21:30:00+07:00";
 const END_LATE = "2026-12-02T22:00:00+07:00";
 
 const stores = {
-  4: { id: 4, name: "Tiem Banh Vi Du", district: "Quan 1", rating_avg: 4.6, rating_count: 12 },
-  5: { id: 5, name: "Bep Com Mau", district: "Quan 3", rating_avg: 4.3, rating_count: 9 },
-  6: { id: 6, name: "Che Xoi Mau", district: "Quan 5", rating_avg: 4.8, rating_count: 21 },
-  7: { id: 7, name: "Salad Mau", district: "Quan 7", rating_avg: 4.1, rating_count: 6 },
-  8: { id: 8, name: "Pho Vi Du", district: "Phu Nhuan", rating_avg: 4.5, rating_count: 15 },
+  4: { id: 4, name: "Sample Bakery 1", district: "Quan 1", rating_avg: 4.6, rating_count: 12 },
+  5: { id: 5, name: "Sample Kitchen 2", district: "Quan 3", rating_avg: 4.3, rating_count: 9 },
+  6: { id: 6, name: "Sample Dessert Shop 3", district: "Quan 5", rating_avg: 4.8, rating_count: 21 },
+  7: { id: 7, name: "Sample Salad Shop 4", district: "Quan 7", rating_avg: 4.1, rating_count: 6 },
+  8: { id: 8, name: "Sample Noodle Shop 5", district: "Phu Nhuan", rating_avg: 4.5, rating_count: 15 },
 };
 
 function listing(
@@ -64,18 +64,18 @@ const CATEGORIES: Omit<Category, "count">[] = [
 
 type StoreBase = Omit<ShopStore, "is_favorite" | "active_listings">;
 const STORES: StoreBase[] = [
-  { id: 4, name: "Tiem Banh Vi Du", district: "Quan 1", category: "bakery", closing_time: "21:00", rating_avg: 4.6, rating_count: 12, is_demo: true },
-  { id: 5, name: "Bep Com Mau", district: "Quan 3", category: "rice", closing_time: "21:30", rating_avg: 4.3, rating_count: 9, is_demo: true },
-  { id: 6, name: "Che Xoi Mau", district: "Quan 5", category: "dessert", closing_time: "22:00", rating_avg: 4.8, rating_count: 21, is_demo: true },
-  { id: 7, name: "Salad Mau", district: "Quan 7", category: "salad", closing_time: "20:30", rating_avg: 4.1, rating_count: 6, is_demo: true },
-  { id: 8, name: "Pho Vi Du", district: "Phu Nhuan", category: "noodle", closing_time: "21:00", rating_avg: 4.5, rating_count: 15, is_demo: true },
+  { id: 4, name: "Sample Bakery 1", district: "Quan 1", category: "bakery", closing_time: "21:00", rating_avg: 4.6, rating_count: 12, is_demo: true },
+  { id: 5, name: "Sample Kitchen 2", district: "Quan 3", category: "rice", closing_time: "21:30", rating_avg: 4.3, rating_count: 9, is_demo: true },
+  { id: 6, name: "Sample Dessert Shop 3", district: "Quan 5", category: "dessert", closing_time: "22:00", rating_avg: 4.8, rating_count: 21, is_demo: true },
+  { id: 7, name: "Sample Salad Shop 4", district: "Quan 7", category: "salad", closing_time: "20:30", rating_avg: 4.1, rating_count: 6, is_demo: true },
+  { id: 8, name: "Sample Noodle Shop 5", district: "Phu Nhuan", category: "noodle", closing_time: "21:00", rating_avg: 4.5, rating_count: 15, is_demo: true },
 ];
 
 const SAMPLE_REVIEWS: Record<number, ReviewList> = {
   4: {
     items: [
       { id: 21, rating: 5, comment: "Still warm, good price.", author: "Shopper 2", created_at: "2026-12-01T21:10:00+07:00" },
-      { id: 22, rating: 4, comment: "Pickup was quick. Bread was fresh.", author: "Minh P.", created_at: "2026-11-29T20:40:00+07:00" },
+      { id: 22, rating: 4, comment: "Pickup was quick. Bread was fresh.", author: "Shopper 2", created_at: "2026-11-29T20:40:00+07:00" },
     ],
     total: 12,
     rating_avg: 4.6,
