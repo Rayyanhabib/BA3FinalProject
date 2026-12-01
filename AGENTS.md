@@ -30,7 +30,7 @@ Instructions for AI assistants working on this project. Read this before draftin
 - **Product:** a mobile app that helps retailers (convenience stores, grocery delis, bakeries) forecast daily demand for freshly prepared food so they waste less and sell out less often.
 - **Shopper side:** shoppers find discounted surplus food from nearby stores, reserve and pay in the app, and collect it before closing. Similar in features to Too Good To Go.
 - **Donation:** food that still does not sell can be offered to partner charities and food banks. Order of priority: prevent waste (forecast), then sell surplus, then donate.
-- **Launch market: Ho Chi Minh City, Vietnam.** Three of the four founders are based in Vietnam. Reasons: many convenience stores and local food businesses already sell fresh food daily, and students and workers seek affordable food late in the evening. These reasons must be backed by sources in the Market Assessment.
+- **Launch market: Ho Chi Minh City, Vietnam.** Three of the four founders are from Vietnam, and the team has family and friends in Ho Chi Minh City. The team studies in the United States and has no one in Vietnam, so local presence has to come from personal contacts and a local hire. Reasons: many convenience stores and local food businesses already sell fresh food daily, and students and workers seek affordable food late in the evening. These reasons must be backed by sources in the Market Assessment.
 - **The model is developed and tested on public data from several countries** (U.S., Germany, Ecuador). The claim is that the *method* carries over to Vietnam once comparable local store data is collected. **It does not claim that Vietnamese accuracy is already proven.**
 - **No store interviews or pilot diaries** (dropped by the team). Store-specific numbers are assumptions with sources and low/base/high cases, not measurements.
 - **Prediction is on the seller side.** The shopper side is a marketplace and does not depend on the model.
@@ -138,8 +138,8 @@ The template was written for agricultural businesses. Handle these questions bri
 ## 9. Repository rules (from the team's Git guide)
 
 - **Every change must be reviewed in a pull request before it reaches `main`.** No exceptions, including small edits to this file, documentation and data.
-- Never work directly on `main`, and never push to `main`. Create a branch for each task, push the branch, and open a pull request with a clear title and description.
-- **Always create a new branch when working independently**, meaning any task done on your own or in a separate session, and before making the first edit. Start from an up-to-date `main` and name it `yourname-short-description` (lowercase, hyphens). Check with `git branch` that you are not on `main` before editing.
+- Never work directly on `main`, and never push to `main`. Work on a branch, push the branch, and open a pull request with a clear title and description.
+- **Always work on a branch, never on `main`.** Before creating a new branch, check `git branch` for an open branch with the same goal, and use it. Bundle related changes into one branch and one pull request, with each logical change as its own commit. Create a new branch only for unrelated work, or when the work needs a different base. Start from an up-to-date `main`, and name the branch using the standard in section 10.
 - A teammate other than the author must review and approve the pull request. Assistants never approve or merge a pull request, and never merge on the author's behalf.
 - Do not commit, push or open pull requests unless the user asks.
 - If review requests changes, add new commits to the same branch. Do not force-push or open a replacement pull request.
@@ -148,3 +148,35 @@ The template was written for agricultural businesses. Handle these questions bri
 - Never commit passwords, API keys or personal data.
 - Do not rename or move shared files without telling the team.
 - Never run `git push --force` or `git reset --hard` unless the user explicitly asks.
+
+## 10. Git naming standard
+
+### Branches
+
+Name every branch `<type>/<description>`.
+
+| Type | Use it for |
+|---|---|
+| `feat` | A new feature, model or analysis |
+| `fix` | A bug fix |
+| `docs` | Documentation only (README, data dictionary, this file) |
+| `refactor` | Restructuring code or folders without changing behavior |
+| `test` | Adding or changing tests |
+| `chore` | Maintenance: cleanup, configuration, dependencies, handling of data files |
+
+- **Description:** a few lowercase words joined by hyphens. Keep it short and specific.
+- **Do not** put a personal name (yours or a teammate's) or a tool name in a branch name.
+- Use one branch per goal, with related changes bundled together, created from an up-to-date `main`.
+- Good: `fix/csv-table-reader`, `chore/untrack-data-files`, `docs/data-dictionary`
+- Bad: `may-convert-processed-to-csv`, `my-changes`, `fix`, `new_branch_2`
+- Branches created before this standard, or already open in a pull request, keep their names. Do not rename a branch that is on GitHub.
+
+### Commits and pull requests
+
+Write commit messages as `<type>: <description>`, with the same types as branches.
+
+- Write the description in lowercase and in the imperative mood ("add", "fix", "remove"), under 72 characters.
+- Make one logical change per commit.
+- Good: `fix: read processed tables from csv with parquet fallback`, `docs: add data dictionary`
+- Bad: `stuff`, `update`, `asdf`, `final final v2`
+- Give a pull request a title in the same format, for example `chore: stop tracking raw and processed data`.
