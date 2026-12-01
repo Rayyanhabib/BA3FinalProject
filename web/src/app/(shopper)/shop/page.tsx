@@ -1,19 +1,34 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/icons";
-import { Button, Drawer, EmptyState, ErrorMessage } from "@/components/ui";
+import { Button, CategoryTile, Carousel, Drawer, EmptyState, ErrorMessage, type CarouselControls } from "@/components/ui";
 import { useLocation } from "@/lib/location";
 import type { ShopListing } from "@/lib/types";
-import { Carousel } from "./_home/Carousel";
+import { TagIcon } from "./_home/icons";
 import { LocationDrawer } from "./_home/LocationDrawer";
 import { categoryWords, tagsFor } from "./_home/tags";
 import s from "./_home/home.module.css";
 import { loadListings, loadStores } from "./browse/_data";
-import { ListingGrid, ListingTile, SkeletonTiles, StoreTile, useAsync } from "./browse/_parts";
+import { ListingGrid, ListingTile, SkeletonTiles, StoreGrid, StoreTile, useAsync } from "./browse/_parts";
 
 type Sort = "newest" | "discount";
+
+/** Round previous and next buttons that drive a Carousel. */
+function Arrows({ label, controls }: { label: string; controls: React.RefObject<CarouselControls | null> }) {
+  return (
+    <div className="section-arrows">
+      <button type="button" className="round-arrow" aria-label={`Previous ${label}`} onClick={() => controls.current?.prev()}>
+        <Icon name="back" size={18} />
+      </button>
+      <button type="button" className="round-arrow" aria-label={`Next ${label}`} onClick={() => controls.current?.next()}>
+        <span style={{ display: "grid", transform: "scaleX(-1)" }}>
+          <Icon name="back" size={18} />
+        </span>
+      </button>
+    </div>
+  );
+}
 
 export default function ShopHomePage() {
   const { region, ready } = useLocation();
@@ -29,6 +44,9 @@ export default function ShopHomePage() {
   const [draftSort, setDraftSort] = useState<Sort>("newest");
   const [draftCategory, setDraftCategory] = useState("");
   const [lane, setLane] = useState<"popular" | "new">("popular");
+  const [expanded, setExpanded] = useState<"" | "lane" | "stores">("");
+  const laneRef = useRef<CarouselControls>(null);
+  const storesRef = useRef<CarouselControls>(null);
 
   // First visit: ask where to look.
   useEffect(() => {
@@ -107,11 +125,9 @@ export default function ShopHomePage() {
       </div>
 
       {tags.length > 0 && (
-        <div className={s.chips} role="group" aria-label="Quick filters">
-          {[{ id: "all", label: "All" }, ...tags].map((t) => (
-            <button key={t.id} type="button" className={s.chip} aria-pressed={tag === t.id} onClick={() => setTag(t.id)}>
-              {t.label}
-            </button>
+        <div className="category-row" role="group" aria-label="Quick filters">
+          {[{ id: "all", label: "All" }, ...tags].map((tg) => (
+            <CategoryTile key={tg.id} label={tg.label} icon={<TagIcon id={tg.id} />} active={tag === tg.id} onClick={() => setTag(tg.id)} />
           ))}
         </div>
       )}
@@ -145,48 +161,57 @@ export default function ShopHomePage() {
 
       {region && listings.data && !searching && (
         <>
-          <section aria-labelledby="lane-h">
-            <div className={s.head}>
-              <h2 id="lane-h" className="sr-only">
-                Food listed near you
-              </h2>
-              <div className={s.segment} role="group" aria-label="Order">
-                <button type="button" aria-pressed={lane === "popular"} onClick={() => setLane("popular")}>
-                  Popular
-                </button>
-                <button type="button" aria-pressed={lane === "new"} onClick={() => setLane("new")}>
-                  Just listed
+          <section aria-labelledby="lane-h" className={s.lane}>
+            <div className="section-header">
+              <div className="section-header-main">
+                <h2 id="lane-h">{lane === "popular" ? "Popular tonight" : "Just listed"}</h2>
+                <div className={s.segment} role="group" aria-label="Order">
+                  <button type="button" aria-pressed={lane === "popular"} onClick={() => setLane("popular")}>
+                    Popular
+                  </button>
+                  <button type="button" aria-pressed={lane === "new"} onClick={() => setLane("new")}>
+                    Just listed
+                  </button>
+                </div>
+                <button type="button" className="section-see-all" onClick={() => setExpanded(expanded === "lane" ? "" : "lane")}>
+                  {expanded === "lane" ? "Show less" : "See all"}
                 </button>
               </div>
+              {expanded !== "lane" && <Arrows label="listings" controls={laneRef} />}
             </div>
             {filtered.length === 0 ? (
               <EmptyState title="Nothing listed yet">{null}</EmptyState>
+            ) : expanded === "lane" ? (
+              <ListingGrid listings={lane === "popular" ? popular : newest} />
             ) : (
-              <Carousel label={lane === "popular" ? "Popular tonight" : "Just listed"}>
+              <Carousel ariaLabel={lane === "popular" ? "Popular tonight" : "Just listed"} controlsRef={laneRef}>
                 {(lane === "popular" ? popular : newest).map((l) => (
-                  <li key={l.id} className={s.slide}>
-                    <ListingTile listing={l} />
-                  </li>
+                  <ListingTile key={l.id} listing={l} />
                 ))}
               </Carousel>
             )}
           </section>
 
           {stores.data && stores.data.length > 0 && (
-            <section aria-labelledby="stores-h" className={s.section}>
-              <div className={s.head}>
-                <h2 id="stores-h">Stores near you</h2>
-                <Link href="/shop/stores" className={s.seeAll}>
-                  See all
-                </Link>
+            <section aria-labelledby="stores-h" className={`${s.section} ${s.lane}`}>
+              <div className="section-header">
+                <div className="section-header-main">
+                  <h2 id="stores-h">Stores near you</h2>
+                  <button type="button" className="section-see-all" onClick={() => setExpanded(expanded === "stores" ? "" : "stores")}>
+                    {expanded === "stores" ? "Show less" : "See all"}
+                  </button>
+                </div>
+                {expanded !== "stores" && <Arrows label="stores" controls={storesRef} />}
               </div>
-              <Carousel label="Stores near you">
-                {stores.data.map((st) => (
-                  <li key={st.id} className={s.slide}>
-                    <StoreTile store={st} />
-                  </li>
-                ))}
-              </Carousel>
+              {expanded === "stores" ? (
+                <StoreGrid stores={stores.data} />
+              ) : (
+                <Carousel ariaLabel="Stores near you" controlsRef={storesRef}>
+                  {stores.data.map((st) => (
+                    <StoreTile key={st.id} store={st} />
+                  ))}
+                </Carousel>
+              )}
             </section>
           )}
         </>
