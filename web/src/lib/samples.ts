@@ -59,6 +59,8 @@ export const sampleStoreListing: StoreListing = {
   status: "active",
   from_suggestion: false,
   reserved_units: 2,
+  region: "greencastle",
+  currency: "USD",
 };
 
 export const sampleModeResponse: ModeResponse = {
@@ -139,7 +141,6 @@ export const sampleResults: ForecastResults = {
   baseline: "same day last week",
   notes: [
     "Each dataset was trained and tested separately. No transfer test was run.",
-    "Accuracy for Indiana stores has not been measured.",
     "Waste figures are simulated against an assumed habit (last week x 1.15).",
   ],
 };
@@ -178,7 +179,7 @@ export const sampleShopListing: ShopListing = {
   item_name: "Butter croissant",
   category: "bread",
   image: "bread",
-  store: { id: 4, name: "Maple Street Bakery", district: "Greencastle", rating_avg: 4.6, rating_count: 12 },
+  store: { id: 4, name: "Maple Street Bakery", district: "Greencastle", region: "greencastle", currency: "USD", rating_avg: 4.6, rating_count: 12 },
   regular_price_vnd: 350,
   price_vnd: 175,
   discount_pct: 50,
@@ -200,6 +201,8 @@ export const sampleShopStore: ShopStore = {
   is_favorite: true,
   active_listings: 3,
   is_demo: true,
+  region: "greencastle",
+  currency: "USD",
 };
 
 export const sampleCart: Cart = {
@@ -217,6 +220,7 @@ export const sampleCart: Cart = {
     },
   ],
   total_vnd: 350,
+  currency: "USD",
 };
 
 export const sampleShopOrder: ShopOrder = {

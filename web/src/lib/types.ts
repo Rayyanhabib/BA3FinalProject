@@ -87,6 +87,8 @@ export interface StoreListing {
   status: ListingStatus;
   from_suggestion: boolean;
   reserved_units: number;
+  region?: string;
+  currency?: "USD" | "VND";
 }
 export interface ListingInput {
   item_id: number;
@@ -241,6 +243,8 @@ export interface StoreSummary {
   id: number;
   name: string;
   district: string;
+  region?: string;
+  currency?: "USD" | "VND";
   rating_avg: number;
   rating_count: number;
 }
@@ -257,12 +261,16 @@ export interface ShopListing {
   pickup_start: string;
   pickup_end: string;
   in_cart?: number;
+  region?: string;
+  currency?: "USD" | "VND";
 }
 export interface ShopListingParams extends ListParams {
   q?: string;
   category?: string;
   store_id?: number;
   sort?: "newest" | "discount";
+  /** Region id, for example "greencastle". Omitted means all regions. */
+  region?: string;
 }
 export interface Category {
   key: string;
@@ -280,11 +288,14 @@ export interface ShopStore {
   is_favorite: boolean;
   active_listings: number;
   is_demo: boolean;
+  region?: string;
+  currency?: "USD" | "VND";
 }
 export interface ShopStoreParams {
   q?: string;
   favorites?: boolean;
   sort?: "rating" | "name";
+  region?: string;
 }
 export interface CartLine {
   listing_id: number;
@@ -296,10 +307,12 @@ export interface CartLine {
   line_total_vnd: number;
   available: boolean;
   pickup_end: string;
+  currency?: "USD" | "VND";
 }
 export interface Cart {
   lines: CartLine[];
   total_vnd: number;
+  currency?: "USD" | "VND";
 }
 export interface CheckoutBody {
   payment: "demo_paid";

@@ -5,6 +5,7 @@
 //  - sample: NEXT_PUBLIC_API_URL is empty, or NEXT_PUBLIC_USE_SAMPLES=true. Calls return the fixed
 //    sample responses from samples.ts and never touch the network.
 import * as S from "./samples";
+import { SAMPLE_LISTINGS, filterSampleListings, filterSampleStores } from "./sampleShop";
 import type * as T from "./types";
 
 const BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
@@ -253,14 +254,14 @@ export const api = {
 
   shop: {
     listings: (params?: T.ShopListingParams) =>
-      call<T.List<T.ShopListing>>("GET", "/shop/listings", { query: params, sample: () => list([S.sampleShopListing]) }),
+      call<T.List<T.ShopListing>>("GET", "/shop/listings", { query: params, sample: () => list(filterSampleListings(params)) }),
     listing: (id: number) =>
-      call<T.ShopListing>("GET", `/shop/listings/${id}`, { sample: () => ({ ...S.sampleShopListing, id, in_cart: 0 }) }),
+      call<T.ShopListing>("GET", `/shop/listings/${id}`, { sample: () => ({ ...(SAMPLE_LISTINGS.find((l) => l.id === id) ?? S.sampleShopListing), id, in_cart: 0 }) }),
     categories: () => call<T.List<T.Category>>("GET", "/shop/categories", { sample: () => list(S.sampleCategories) }),
     stores: (params?: T.ShopStoreParams) =>
-      call<T.List<T.ShopStore>>("GET", "/shop/stores", { query: params, sample: () => list([S.sampleShopStore]) }),
-    store: (id: number) => call<T.ShopStore>("GET", `/shop/stores/${id}`, { sample: () => ({ ...S.sampleShopStore, id }) }),
-    favorites: () => call<T.List<T.ShopStore>>("GET", "/shop/favorites", { sample: () => list([S.sampleShopStore]) }),
+      call<T.List<T.ShopStore>>("GET", "/shop/stores", { query: params, sample: () => list(filterSampleStores(params, [4])) }),
+    store: (id: number) => call<T.ShopStore>("GET", `/shop/stores/${id}`, { sample: () => filterSampleStores({}, [4]).find((x) => x.id === id) ?? { ...S.sampleShopStore, id } }),
+    favorites: () => call<T.List<T.ShopStore>>("GET", "/shop/favorites", { sample: () => list(filterSampleStores({ favorites: true }, [4])) }),
     addFavorite: (storeId: number) => call<void>("PUT", `/shop/favorites/${storeId}`, { sample: () => undefined }),
     removeFavorite: (storeId: number) => call<void>("DELETE", `/shop/favorites/${storeId}`, { sample: () => undefined }),
     cart: () => call<T.Cart>("GET", "/shop/cart", { sample: sampleCartNow }),
