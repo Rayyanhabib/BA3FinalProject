@@ -1,50 +1,79 @@
 "use client";
 
 import { useState } from "react";
-import { Button, EmptyState, ErrorMessage } from "@/components/ui";
+import { Icon } from "@/components/icons";
+import { Button, EmptyState, ErrorMessage, PageHeader } from "@/components/ui";
 import { loadStores } from "../browse/_data";
-import { SkeletonGrid, StoreGrid, SubNav, useAsync } from "../browse/_parts";
+import { SectionPills, SkeletonTiles, StoreGrid, styles, useAsync } from "../browse/_parts";
+import { StoreMap } from "./_map";
 
 export default function StoresPage() {
   const [text, setText] = useState("");
   const [q, setQ] = useState("");
-  const [sort, setSort] = useState<"rating" | "name">("rating");
-  const stores = useAsync(() => loadStores({ q, sort }), [q, sort]);
+  const [view, setView] = useState<"list" | "map">("list");
+  const [selected, setSelected] = useState<number | null>(null);
+  const stores = useAsync(() => loadStores({ q, sort: "rating" }), [q]);
 
   return (
     <>
-      <SubNav />
-      <h1>Stores</h1>
-      <p className="muted">Demo stores only. None of these are real businesses.</p>
-      <form
-        role="search"
-        onSubmit={(e) => {
-          e.preventDefault();
-          setQ(text.trim());
-        }}
-      >
-        <div className="sb-filters">
-          <div>
-            <label htmlFor="stores-q">Search stores or districts</label>
-            <input id="stores-q" type="text" value={text} onChange={(e) => setText(e.target.value)} />
-          </div>
-          <div>
-            <label htmlFor="stores-sort">Sort by</label>
-            <select id="stores-sort" value={sort} onChange={(e) => setSort(e.target.value as "rating" | "name")}>
-              <option value="rating">Highest rated</option>
-              <option value="name">Name</option>
-            </select>
-          </div>
+      <SectionPills />
+      <PageHeader title="Stores" subtitle="Shops with food left at closing." />
+
+      <div className={styles.searchRow}>
+        <form
+          className={styles.search}
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setQ(text.trim());
+          }}
+        >
+          <Icon name="search" size={20} />
+          <label htmlFor="stores-q" className="sr-only">
+            Search stores or districts
+          </label>
+          <input id="stores-q" type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Store or district" />
+          <Button type="submit" size="sm">
+            Search
+          </Button>
+        </form>
+        <div className={styles.pills} role="group" aria-label="View" style={{ margin: 0 }}>
+          <button type="button" className={styles.pill} aria-pressed={view === "list"} onClick={() => setView("list")}>
+            List
+          </button>
+          <button type="button" className={styles.pill} aria-pressed={view === "map"} onClick={() => setView("map")}>
+            Map
+          </button>
         </div>
-        <Button type="submit" variant="secondary">
-          Search
-        </Button>
-      </form>
-      <div className="sb-section" aria-live="polite">
-        {stores.loading && <SkeletonGrid count={4} />}
+      </div>
+
+      <div aria-live="polite">
+        {stores.loading && <SkeletonTiles count={4} />}
         {stores.error && <ErrorMessage message={stores.error} onRetry={stores.reload} />}
-        {stores.data && stores.data.length === 0 && <EmptyState title="No stores found">Try a different name or district.</EmptyState>}
-        {stores.data && stores.data.length > 0 && <StoreGrid stores={stores.data} />}
+        {stores.data && stores.data.length === 0 && (
+          <EmptyState
+            title={q ? "No store with that name" : "No stores yet"}
+            action={
+              q ? (
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setText("");
+                    setQ("");
+                  }}
+                >
+                  Show all stores
+                </Button>
+              ) : undefined
+            }
+          >
+            {q ? "Try a shorter name, or a district like Quan 1." : "Stores will appear here once they join."}
+          </EmptyState>
+        )}
+        {stores.data && stores.data.length > 0 && view === "list" && <StoreGrid stores={stores.data} />}
+        {stores.data && stores.data.length > 0 && view === "map" && (
+          <StoreMap stores={stores.data} selected={selected} onSelect={setSelected} />
+        )}
       </div>
     </>
   );

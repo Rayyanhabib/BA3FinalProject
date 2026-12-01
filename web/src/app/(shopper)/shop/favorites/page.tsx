@@ -1,24 +1,30 @@
 "use client";
 
-import { Button, EmptyState, ErrorMessage } from "@/components/ui";
+import { useEffect, useState } from "react";
+import { Button, EmptyState, ErrorMessage, PageHeader } from "@/components/ui";
 import { loadFavorites } from "../browse/_data";
-import { SkeletonGrid, StoreGrid, SubNav, useAsync } from "../browse/_parts";
+import { SectionPills, SkeletonTiles, StoreGrid, useAsync } from "../browse/_parts";
+import type { ShopStore } from "@/lib/types";
 
 export default function FavoritesPage() {
   const favs = useAsync(loadFavorites, []);
+  const [stores, setStores] = useState<ShopStore[] | null>(null);
+  useEffect(() => setStores(favs.data), [favs.data]);
+
   return (
     <>
-      <SubNav />
-      <h1>Favorites</h1>
-      <p className="muted">Stores you liked. Demo data.</p>
-      {favs.loading && <SkeletonGrid count={3} />}
+      <SectionPills />
+      <PageHeader title="Favorites" subtitle="Stores you hearted, all in one place." />
+      {favs.loading && <SkeletonTiles count={4} />}
       {favs.error && <ErrorMessage message={favs.error} onRetry={favs.reload} />}
-      {favs.data && favs.data.length === 0 && (
+      {stores && stores.length === 0 && (
         <EmptyState title="No favorite stores yet" action={<Button href="/shop/stores">Find stores</Button>}>
-          Open a store and choose &quot;Like this store&quot; to keep it here.
+          Tap the heart on a store and it will wait for you here.
         </EmptyState>
       )}
-      {favs.data && favs.data.length > 0 && <StoreGrid stores={favs.data} />}
+      {stores && stores.length > 0 && (
+        <StoreGrid stores={stores} onFavoriteChange={(id, on) => !on && setStores((list) => list?.filter((s) => s.id !== id) ?? list)} />
+      )}
     </>
   );
 }
