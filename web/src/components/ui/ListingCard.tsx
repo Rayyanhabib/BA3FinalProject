@@ -1,0 +1,90 @@
+import Link from "next/link";
+import { DiscountSticker } from "./DiscountSticker";
+
+/**
+ * The one card for food listings (shopper, store and charity pages). Slots never move:
+ * photo (4:3), name, shop, warning row (reserved height), then price left and round add button right.
+ * Every card is paper with an ink outline; the background turns `--role-2` on hover, focus and `selected`.
+ * Put cards in `<div className="listing-grid">` so they share one height.
+ * Strings are shown as given; format money before passing it (for example "$4.50").
+ */
+export function ListingCard({
+  photo,
+  photoAlt = "",
+  name,
+  shop,
+  warning,
+  price,
+  comparePrice,
+  discountLabel,
+  onAdd,
+  addLabel,
+  href,
+  meta,
+  selected,
+}: {
+  /** Photo URL. Without one the frame shows its role color. */
+  photo?: string;
+  photoAlt?: string;
+  name: string;
+  shop: string;
+  /** Red heads-up such as "Only 2 left". Leave empty to keep the row blank but reserved. */
+  warning?: string;
+  /** Current price, already formatted. */
+  price: string;
+  /** Original price, already formatted. Shown struck through. */
+  comparePrice?: string;
+  /** Sticker text such as "-50%". */
+  discountLabel?: string;
+  /** Shows the round + button when set. */
+  onAdd?: () => void;
+  /** Accessible name for the + button. Defaults to "Add NAME". */
+  addLabel?: string;
+  /** Makes the whole card a link (the + button stays separate). */
+  href?: string;
+  /** Small role-colored line in the warning row when there is no warning (for example "Pickup 5 to 6 pm"). */
+  meta?: string;
+  /** Marks the card as chosen: it takes the role-colored background like hover does. */
+  selected?: boolean;
+}) {
+  return (
+    <article className="lcard" data-selected={selected ? "true" : undefined}>
+      <div className="lcard-photo">
+        {photo && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={photo} alt={photoAlt} loading="lazy" />
+        )}
+        {discountLabel && <DiscountSticker label={discountLabel} />}
+      </div>
+      <h3 className="lcard-name" title={name}>
+        {href ? <Link href={href}>{name}</Link> : name}
+      </h3>
+      <p className="lcard-shop" title={shop}>
+        {shop}
+      </p>
+      {warning ? (
+        <p className="lcard-warn">{warning}</p>
+      ) : meta ? (
+        <p className="lcard-meta">{meta}</p>
+      ) : (
+        <p className="lcard-warn" aria-hidden="true" />
+      )}
+      <div className="lcard-bottom">
+        <p className="lcard-price" style={{ margin: 0 }}>
+          <b>{price}</b>
+          {comparePrice && (
+            <s>
+              <span className="sr-only">Was </span>
+              {comparePrice}
+            </s>
+          )}
+        </p>
+        {onAdd && (
+          <button type="button" className="lcard-add" onClick={onAdd} aria-label={addLabel ?? `Add ${name}`}>
+            +
+          </button>
+        )}
+      </div>
+    </article>
+  );
+}

@@ -1,14 +1,17 @@
 # Web app API contract
 
-This file is the single source of truth for the backend (FastAPI) and the frontend (Next.js). Change it only through issue #4. All data is **demo data**: the stores, items, sales, listings, orders, reviews and donations are made up, payment is a demo label, and the register feed is a prototype.
+This file is the single source of truth for the backend (FastAPI) and the frontend (Next.js). Change it only through issue #4. Its sample responses use fictional stores, people, items, sales, listings, orders, reviews and donations. Payment and the register feed are prototypes.
+
+Launch market: Indiana, United States (USD, English, Eastern time). Sample stores, people, charities, prices and numbers are fictional, and nothing here has been measured for Indiana.
 
 Database: `web/db/schema.sql`.
 
 ## 1. Conventions
 
 - **Base path.** The browser calls `/api/...` on the frontend origin. The frontend rewrites `/api/*` to the backend, so the session cookie is same-origin. Paths below are written without the `/api` prefix.
-- **Format.** JSON in and out, `snake_case` keys, UTF-8. Timestamps are ISO 8601 with offset (`2026-12-02T17:30:00+07:00`), dates are `YYYY-MM-DD`. Times shown to users are Ho Chi Minh City time (UTC+7).
-- **Money.** Whole VND as integers. `discount_pct` is `round((1 - price_vnd / regular_price_vnd) * 100)`.
+- **Format.** JSON in and out, `snake_case` keys, UTF-8. Timestamps are ISO 8601 with offset (`2026-12-02T17:30:00-05:00`), dates are `YYYY-MM-DD`. Times shown to users are Eastern time (America/Indiana/Indianapolis; UTC-5 in winter, UTC-4 in summer).
+- **Currency.** Listings, stores, carts and orders may carry an optional `currency` (`USD` or `VND`) and `region` (region id). When `currency` is absent it is `USD`. Amounts are always whole minor units: US cents for `USD`, whole dong for `VND` (so `45000` with `VND` is 45,000 dong). Ho Chi Minh City is an expansion preview.
+- **Money.** US dollars stored as whole cents (integers), so `350` means `$3.50`. The `_vnd` suffix on field names is a legacy name that is kept so the contract does not change; every value is in US cents. `discount_pct` is `round((1 - price_vnd / regular_price_vnd) * 100)`.
 - **Session.** `POST /auth/login` and `POST /auth/signup` set an HTTP-only, signed cookie named `session`. Every endpoint except those marked *public* needs it.
 - **Roles.** `shopper`, `store`, `charity`. A call with the wrong role returns 403. A user can only read or change their own records; another user's record returns 404.
 - **Lists.** `GET` lists accept `limit` (default 20, max 100) and `offset`. They return `{ "items": [...], "total": 42 }`.
@@ -54,7 +57,7 @@ Not built. Fields that may later carry delivery are absent. The frontend shows "
 
 ### `GET /health` *(public)*
 ```json
-{ "status": "ok", "model": "surplusiq_v1", "model_loaded": true, "db": "ok", "time": "2026-12-02T09:00:00+07:00" }
+{ "status": "ok", "model": "surplusiq_v1", "model_loaded": true, "db": "ok", "time": "2026-12-02T09:00:00-05:00" }
 ```
 `db` is `ok`, `error` or `not_configured`. If the model did not load, `status` is `degraded` and `model_error` says why.
 
@@ -64,23 +67,23 @@ Not built. Fields that may later carry delivery are absent. The frontend shows "
 Creates an account and signs in. No email or phone is collected.
 ```json
 // shopper
-{ "role": "shopper", "display_name": "Linh T.", "passcode": "demo1234" }
+{ "role": "shopper", "display_name": "Avery Collins", "passcode": "demo1234" }
 // store (starts in manual mode)
-{ "role": "store", "display_name": "Anh Duong", "passcode": "demo1234",
-  "store": { "name": "Tiem Banh Sao Mai", "district": "Quan 1", "category": "bakery", "closing_time": "21:00" } }
+{ "role": "store", "display_name": "Dana Whitfield", "passcode": "demo1234",
+  "store": { "name": "Maple Street Bakery", "district": "Greencastle", "category": "bakery", "closing_time": "19:00" } }
 // charity
-{ "role": "charity", "display_name": "Mai Am Demo", "passcode": "demo1234",
-  "charity": { "name": "Mai Am Demo", "district": "Quan 3", "needs": "bread, cooked meals" } }
+{ "role": "charity", "display_name": "Heartland Pantry team", "passcode": "demo1234",
+  "charity": { "name": "Heartland Pantry Network", "district": "Indianapolis", "needs": "bread, cooked meals" } }
 ```
 Response `201`:
 ```json
-{ "user": { "id": 12, "role": "store", "display_name": "Anh Duong", "store_id": 4, "store_mode": "manual", "charity_id": null } }
+{ "user": { "id": 12, "role": "store", "display_name": "Dana Whitfield", "store_id": 4, "store_mode": "manual", "charity_id": null } }
 ```
 Errors: 409 `conflict` (name taken in that role), 422 (passcode shorter than 6 characters, missing fields).
 
 ### `POST /auth/login` *(public)*
 ```json
-{ "role": "store", "display_name": "Anh Duong", "passcode": "demo1234" }
+{ "role": "store", "display_name": "Dana Whitfield", "passcode": "demo1234" }
 ```
 Response `200`: same body as `GET /auth/me`. Errors: 401 `unauthenticated` (wrong name or passcode, one message for both).
 
@@ -89,7 +92,7 @@ Response `200`: same body as `GET /auth/me`. Errors: 401 `unauthenticated` (wron
 
 ### `GET /auth/me`
 ```json
-{ "user": { "id": 12, "role": "store", "display_name": "Anh Duong", "store_id": 4, "store_mode": "connected", "charity_id": null } }
+{ "user": { "id": 12, "role": "store", "display_name": "Dana Whitfield", "store_id": 4, "store_mode": "connected", "charity_id": null } }
 ```
 
 ## 4. Store (role: store)
@@ -97,24 +100,24 @@ Response `200`: same body as `GET /auth/me`. Errors: 401 `unauthenticated` (wron
 ### `GET /store/items` / `POST /store/items` / `PATCH /store/items/{id}`
 ```json
 // POST
-{ "name": "Banh mi thit", "category": "bread", "regular_price_vnd": 25000 }
+{ "name": "Butter croissant", "category": "bread", "regular_price_vnd": 350 }
 // response 201 and list item
-{ "id": 31, "name": "Banh mi thit", "category": "bread", "regular_price_vnd": 25000, "active": true }
+{ "id": 31, "name": "Butter croissant", "category": "bread", "regular_price_vnd": 350, "active": true }
 ```
 `PATCH` accepts any of `name`, `category`, `regular_price_vnd`, `active`.
 
 ### `GET /store/listings`
 Query: `status`. Response item (see also shopper listing):
 ```json
-{ "id": 88, "item_id": 31, "item_name": "Banh mi thit", "quantity": 6, "regular_price_vnd": 25000, "price_vnd": 15000,
-  "discount_pct": 40, "pickup_start": "2026-12-02T19:30:00+07:00", "pickup_end": "2026-12-02T21:00:00+07:00",
+{ "id": 88, "item_id": 31, "item_name": "Butter croissant", "quantity": 6, "regular_price_vnd": 350, "price_vnd": 175,
+  "discount_pct": 50, "pickup_start": "2026-12-02T17:30:00-05:00", "pickup_end": "2026-12-02T19:00:00-05:00",
   "status": "active", "from_suggestion": false, "reserved_units": 2 }
 ```
 Expired listings are marked `expired` when read.
 
 ### `POST /store/listings`
 ```json
-{ "item_id": 31, "quantity": 6, "price_vnd": 15000, "pickup_start": "2026-12-02T19:30:00+07:00", "pickup_end": "2026-12-02T21:00:00+07:00" }
+{ "item_id": 31, "quantity": 6, "price_vnd": 175, "pickup_start": "2026-12-02T17:30:00-05:00", "pickup_end": "2026-12-02T19:00:00-05:00" }
 ```
 Rules: `price_vnd` below the item's regular price; `quantity` 1 to 200; `pickup_end` after `pickup_start`, in the future, and not after the store's closing time that day. Response `201`: the listing object above. Errors: 422.
 
@@ -127,16 +130,16 @@ Body: any of `quantity` (not below units already reserved), `price_vnd`, `pickup
 ### `POST /store/mode`
 Upgrades manual to connected. Body: `{ "mode": "connected" }`. Response `200`:
 ```json
-{ "store_mode": "connected", "feed_key": "fk_live_demo_9d2c...", "note": "Shown once. Only a hash is stored." }
+{ "store_mode": "connected", "feed_key": "fk_9d2c...", "note": "Shown once. Only a hash is stored." }
 ```
 Calling it again on a connected store returns 409 `conflict` and never shows the key again. Downgrade is not offered.
 
 ### `GET /store/orders`
 Query: `status`. Response item:
 ```json
-{ "id": 501, "pickup_code": "K7M2QX", "status": "reserved", "shopper_name": "Linh T.", "total_vnd": 30000,
-  "pickup_start": "2026-12-02T19:30:00+07:00", "pickup_end": "2026-12-02T21:00:00+07:00",
-  "lines": [ { "item_name": "Banh mi thit", "quantity": 2, "unit_price_vnd": 15000 } ] }
+{ "id": 501, "pickup_code": "K7M2QX", "status": "reserved", "shopper_name": "Avery Collins", "total_vnd": 350,
+  "pickup_start": "2026-12-02T17:30:00-05:00", "pickup_end": "2026-12-02T19:00:00-05:00",
+  "lines": [ { "item_name": "Butter croissant", "quantity": 2, "unit_price_vnd": 175 } ] }
 ```
 
 ### `POST /store/orders/{id}/pickup`
@@ -148,12 +151,12 @@ Response `200`: the order with `status: "picked_up"`. Errors: 422 wrong code, 40
 ### `POST /store/donations`
 Offers unsold items to charities and notifies them.
 ```json
-{ "item_id": 31, "quantity": 4, "offer_start": "2026-12-02T21:00:00+07:00", "offer_end": "2026-12-02T22:30:00+07:00" }
+{ "item_id": 31, "quantity": 4, "offer_start": "2026-12-02T19:00:00-05:00", "offer_end": "2026-12-02T20:30:00-05:00" }
 ```
 Response `201`:
 ```json
-{ "id": 70, "item_id": 31, "item_name": "Banh mi thit", "quantity": 4, "status": "offered", "charity_name": null,
-  "offer_start": "2026-12-02T21:00:00+07:00", "offer_end": "2026-12-02T22:30:00+07:00", "pickup_at": null }
+{ "id": 70, "item_id": 31, "item_name": "Butter croissant", "quantity": 4, "status": "offered", "charity_name": null,
+  "offer_start": "2026-12-02T19:00:00-05:00", "offer_end": "2026-12-02T20:30:00-05:00", "pickup_at": null }
 ```
 
 ### `GET /store/donations`
@@ -172,9 +175,9 @@ Field names come from `surplusiq.recommend.forecast`; the backend adds `item_id`
 ```json
 {
   "store_id": 4, "date": "2026-12-02", "service": 0.8, "history_days": 150, "last_sale_date": "2026-12-01",
-  "data_label": "demo",
+  "data_label": "synthetic",
   "items": [
-    { "item_id": 31, "item_name": "Banh mi thit", "forecast_median": 38, "low_10": 29, "high_90": 49,
+    { "item_id": 31, "item_name": "Butter croissant", "forecast_median": 38, "low_10": 29, "high_90": 49,
       "recommended_make": 45, "expected_leftover": 6, "chance_sell_out": 0.18,
       "habit_make": 49, "habit_expected_leftover": 11.2, "habit_chance_sell_out": 0.05,
       "surplus_to_list": 6, "history_days": 26, "confidence": "high" }
@@ -187,7 +190,7 @@ Field names come from `surplusiq.recommend.forecast`; the backend adds `item_id`
 Walk-forward replay of the last 28 days (`recommend.walk_forward` and `recommend.summarize`): for each day only earlier data is used, the plan is compared with what sold. Days when the item sold out are skipped, because true demand is unknown.
 ```json
 {
-  "store_id": 4, "days": 28, "service": 0.8, "data_label": "demo", "usable_rows": 152,
+  "store_id": 4, "days": 28, "service": 0.8, "data_label": "synthetic", "usable_rows": 152,
   "model": { "waste_pct": 9.4, "missed_pct": 6.1 },
   "assumed_habit": { "waste_pct": 17.8, "missed_pct": 5.9 },
   "waste_note": "Waste figures are simulated against an assumed habit (last week x 1.15). Public data has no production records.",
@@ -197,7 +200,7 @@ Walk-forward replay of the last 28 days (`recommend.walk_forward` and `recommend
 `waste_pct` is units made but not sold, as a percent of units sold; `missed_pct` is units demanded but not made. Both come from `summarize`. The panel shows them as simulated, never as measured production records.
 
 ### `GET /forecast/results`
-Benchmark numbers for the accuracy panel (static, from `results/benchmark_report_final.md`, "quick" profile). Any signed-in role. Register this route before `/forecast/{store_id}` so `results` is not read as a store id.
+Benchmark numbers for the results panel (static, from `results/benchmark_report_final.md`, "quick" profile). Any signed-in role. Register this route before `/forecast/{store_id}` so `results` is not read as a store id.
 ```json
 {
   "profile": "quick",
@@ -209,7 +212,6 @@ Benchmark numbers for the accuracy panel (static, from `results/benchmark_report
   "baseline": "same day last week",
   "notes": [
     "Each dataset was trained and tested separately. No transfer test was run.",
-    "Vietnamese accuracy is not proven.",
     "Waste figures are simulated against an assumed habit (last week x 1.15)."
   ]
 }
@@ -218,14 +220,14 @@ Benchmark numbers for the accuracy panel (static, from `results/benchmark_report
 ## 6. Sales feed (role: store, connected mode, except `/feed/sales`)
 
 ### `POST /feed/sales`
-Authenticated by the store's feed key, not the cookie: header `X-Feed-Key: fk_live_demo_...`. A prototype register (or any system) calls it.
+Authenticated by the store's feed key, not the cookie: header `X-Feed-Key: fk_...`. A prototype register (or any system) calls it.
 Optional header `Idempotency-Key`: the same key sent twice is counted once.
 ```json
-{ "sales": [ { "item": "Banh mi thit", "units": 2, "sold_at": "2026-12-02T10:12:00+07:00" } ] }
+{ "sales": [ { "item": "Butter croissant", "units": 2, "sold_at": "2026-12-02T10:12:00-05:00" } ] }
 ```
 Response `200`:
 ```json
-{ "accepted": 1, "duplicate": false, "last_sale_at": "2026-12-02T10:12:00+07:00" }
+{ "accepted": 1, "duplicate": false, "last_sale_at": "2026-12-02T10:12:00-05:00" }
 ```
 Rules: up to 500 lines per request; `item` matches a catalogue name exactly (case-insensitive); units 1 to 1000. Unknown item: 422 with `fields.item`. Bad key or manual-mode store: 401. Units are added to that day's total (`source = feed`).
 
@@ -242,7 +244,7 @@ Error 422 carries the plain-English `UploadError` message.
 
 ### `GET /feed/status`
 ```json
-{ "last_sale_at": "2026-12-02T10:12:00+07:00", "sales_today": 17, "source": "feed" }
+{ "last_sale_at": "2026-12-02T10:12:00-05:00", "sales_today": 17, "source": "feed" }
 ```
 
 ## 7. Suggested listings (role: store, connected mode)
@@ -253,9 +255,9 @@ A suggestion is built from the forecast (`surplus_to_list`). The discount rule i
 Query: `date` (default today).
 ```json
 { "items": [
-  { "id": 9001, "item_id": 31, "item_name": "Banh mi thit", "for_date": "2026-12-02", "quantity": 6,
-    "regular_price_vnd": 25000, "price_vnd": 15000, "discount_pct": 40,
-    "pickup_start": "2026-12-02T19:30:00+07:00", "pickup_end": "2026-12-02T21:00:00+07:00",
+  { "id": 9001, "item_id": 31, "item_name": "Butter croissant", "for_date": "2026-12-02", "quantity": 6,
+    "regular_price_vnd": 350, "price_vnd": 175, "discount_pct": 50,
+    "pickup_start": "2026-12-02T17:30:00-05:00", "pickup_end": "2026-12-02T19:00:00-05:00",
     "reason": "About 6 are expected to be left over at closing.", "status": "open" } ],
   "total": 1 }
 ```
@@ -263,7 +265,7 @@ Query: `date` (default today).
 ### `POST /suggestions/{id}/approve`
 Body is optional; any field sent overrides the suggestion (status becomes `edited`).
 ```json
-{ "quantity": 5, "price_vnd": 14000, "pickup_end": "2026-12-02T20:45:00+07:00" }
+{ "quantity": 5, "price_vnd": 200, "pickup_end": "2026-12-02T18:45:00-05:00" }
 ```
 Response `201`: the new listing (`from_suggestion: true`) plus `suggestion_status`. Approving twice: 409 `conflict`.
 
@@ -278,13 +280,13 @@ Response `200`: `{ "id": 9001, "status": "skipped" }`.
 ## 8. Shopper (role: shopper)
 
 ### `GET /shop/listings`
-Query: `q` (search item or store name), `category`, `store_id`, `sort` (`newest` | `discount`), `limit`, `offset`. Only `active` listings with pickup end in the future.
+Query: `region` (optional region id such as `greencastle`, `indianapolis`, `bloomington`, `west-lafayette`, `fort-wayne` or `ho-chi-minh-city`; omitted means all), `q` (search item or store name), `category`, `store_id`, `sort` (`newest` | `discount`), `limit`, `offset`. Only `active` listings with pickup end in the future.
 ```json
 { "items": [
-  { "id": 88, "item_name": "Banh mi thit", "category": "bread", "image": "bread",
-    "store": { "id": 4, "name": "Tiem Banh Sao Mai", "district": "Quan 1", "rating_avg": 4.6, "rating_count": 12 },
-    "regular_price_vnd": 25000, "price_vnd": 15000, "discount_pct": 40, "quantity": 6,
-    "pickup_start": "2026-12-02T19:30:00+07:00", "pickup_end": "2026-12-02T21:00:00+07:00" } ],
+  { "id": 88, "item_name": "Butter croissant", "category": "bread", "image": "bread",
+    "store": { "id": 4, "name": "Maple Street Bakery", "district": "Greencastle", "rating_avg": 4.6, "rating_count": 12 },
+    "regular_price_vnd": 350, "price_vnd": 175, "discount_pct": 50, "quantity": 6,
+    "pickup_start": "2026-12-02T17:30:00-05:00", "pickup_end": "2026-12-02T19:00:00-05:00" } ],
   "total": 1 }
 ```
 `image` is a key for our own illustration set (not a URL).
@@ -298,9 +300,11 @@ The same object, plus `"in_cart": 0`.
 ```
 
 ### `GET /shop/stores` / `GET /shop/stores/{id}`
+Query for the list: `region` (optional, same ids as listings), `q`, `favorites`, `sort`. `region` and `currency` are optional in responses.
 ```json
-{ "id": 4, "name": "Tiem Banh Sao Mai", "district": "Quan 1", "category": "bakery", "closing_time": "21:00",
-  "rating_avg": 4.6, "rating_count": 12, "is_favorite": true, "active_listings": 3, "is_demo": true }
+{ "id": 4, "name": "Maple Street Bakery", "district": "Greencastle", "category": "bakery", "closing_time": "19:00",
+  "rating_avg": 4.6, "rating_count": 12, "is_favorite": true, "active_listings": 3, "is_demo": true,
+  "region": "greencastle", "currency": "USD" }
 ```
 List query: `q`, `favorites=true`, `sort` (`rating` | `name`).
 
@@ -312,25 +316,25 @@ List query: `q`, `favorites=true`, `sort` (`rating` | `name`).
 ### Cart
 - `GET /shop/cart`
 ```json
-{ "lines": [ { "listing_id": 88, "item_name": "Banh mi thit", "store_id": 4, "store_name": "Tiem Banh Sao Mai",
-               "quantity": 2, "price_vnd": 15000, "line_total_vnd": 30000, "available": true, "pickup_end": "2026-12-02T21:00:00+07:00" } ],
-  "total_vnd": 30000 }
+{ "lines": [ { "listing_id": 88, "item_name": "Butter croissant", "store_id": 4, "store_name": "Maple Street Bakery",
+               "quantity": 2, "price_vnd": 175, "line_total_vnd": 350, "available": true, "pickup_end": "2026-12-02T19:00:00-05:00" } ],
+  "total_vnd": 350 }
 ```
 - `PUT /shop/cart/{listing_id}` body `{ "quantity": 2 }` (0 removes). Quantity above stock: 409 `sold_out`.
 - `DELETE /shop/cart/{listing_id}`: `204`.
 
 ### `POST /shop/checkout`
-Demo payment. No card or wallet data is accepted. Atomic: all lines succeed or none; stock is decremented in one `UPDATE ... WHERE quantity >= n` per line. Creates one order per store.
+Payments are not live yet. No card or wallet data is accepted. Atomic: all lines succeed or none; stock is decremented in one `UPDATE ... WHERE quantity >= n` per line. Creates one order per store.
 ```json
-{ "payment": "demo_paid", "pickup_time_by_store": { "4": "2026-12-02T20:00:00+07:00" } }
+{ "payment": "demo_paid", "pickup_time_by_store": { "4": "2026-12-02T17:30:00-05:00" } }
 ```
 `pickup_time_by_store` is optional and must be inside each listing's window.
 Response `201`:
 ```json
-{ "orders": [ { "id": 501, "store": { "id": 4, "name": "Tiem Banh Sao Mai" }, "pickup_code": "K7M2QX", "status": "reserved",
-                "total_vnd": 30000, "pickup_start": "2026-12-02T19:30:00+07:00", "pickup_end": "2026-12-02T21:00:00+07:00",
-                "lines": [ { "item_name": "Banh mi thit", "quantity": 2, "unit_price_vnd": 15000 } ] } ],
-  "payment_note": "Demo payment. No money was charged." }
+{ "orders": [ { "id": 501, "store": { "id": 4, "name": "Maple Street Bakery" }, "pickup_code": "K7M2QX", "status": "reserved",
+                "total_vnd": 350, "pickup_start": "2026-12-02T17:30:00-05:00", "pickup_end": "2026-12-02T19:00:00-05:00",
+                "lines": [ { "item_name": "Butter croissant", "quantity": 2, "unit_price_vnd": 175 } ] } ],
+  "payment_note": "Payments are not live yet. No money was charged." }
 ```
 Errors: 409 `sold_out` or `expired` with `fields.listing_id` and the item name in `message`; the cart keeps the other lines.
 
@@ -347,14 +351,14 @@ Errors: 409 `sold_out` or `expired` with `fields.listing_id` and the item name i
 ```
 Only the shopper who owns the order, only when it is `picked_up`, once per order. `comment` up to 500 characters. Response `201`:
 ```json
-{ "id": 21, "order_id": 501, "store_id": 4, "rating": 5, "comment": "Still warm, good price.", "created_at": "2026-12-02T21:10:00+07:00" }
+{ "id": 21, "order_id": 501, "store_id": 4, "rating": 5, "comment": "Still warm, good price.", "created_at": "2026-12-02T19:10:00-05:00" }
 ```
 Errors: 409 `conflict` (already reviewed or not picked up), 422.
 
 ### `GET /reviews?store_id=4`
 Any signed-in role.
 ```json
-{ "items": [ { "id": 21, "rating": 5, "comment": "Still warm, good price.", "author": "Linh T.", "created_at": "2026-12-02T21:10:00+07:00" } ],
+{ "items": [ { "id": 21, "rating": 5, "comment": "Still warm, good price.", "author": "Sam Rivera", "created_at": "2026-12-02T19:10:00-05:00" } ],
   "total": 12, "rating_avg": 4.6 }
 ```
 
@@ -363,14 +367,14 @@ Any signed-in role.
 ### `GET /charity/requests`
 Open offers not yet declined by this charity, pickup window still ahead.
 ```json
-{ "items": [ { "id": 70, "store": { "id": 4, "name": "Tiem Banh Sao Mai", "district": "Quan 1" },
-               "item_name": "Banh mi thit", "quantity": 4, "offer_start": "2026-12-02T21:00:00+07:00",
-               "offer_end": "2026-12-02T22:30:00+07:00", "status": "offered" } ], "total": 1 }
+{ "items": [ { "id": 70, "store": { "id": 4, "name": "Maple Street Bakery", "district": "Greencastle" },
+               "item_name": "Butter croissant", "quantity": 4, "offer_start": "2026-12-02T19:00:00-05:00",
+               "offer_end": "2026-12-02T20:30:00-05:00", "status": "offered" } ], "total": 1 }
 ```
 
 ### `POST /charity/requests/{id}/accept`
 ```json
-{ "pickup_at": "2026-12-02T21:30:00+07:00" }
+{ "pickup_at": "2026-12-02T19:30:00-05:00" }
 ```
 `pickup_at` must be inside the offered window. The first charity to accept wins; a second gets 409 `conflict` ("Another charity already accepted this offer."). Notifies the store. Response `200`: the donation with `status: "accepted"`, `charity_name` and `pickup_at`.
 
@@ -388,8 +392,8 @@ Accepted (not yet picked up, in pickup order) / picked up or expired. Same donat
 ### `GET /notifications`
 Query: `unread=true`.
 ```json
-{ "items": [ { "id": 301, "kind": "donation_offer", "body": "Tiem Banh Sao Mai offers 4 Banh mi thit for pickup tonight.",
-               "ref_id": 70, "read": false, "created_at": "2026-12-02T21:00:00+07:00" } ],
+{ "items": [ { "id": 301, "kind": "donation_offer", "body": "Maple Street Bakery offers 4 butter croissants for pickup tonight.",
+               "ref_id": 70, "read": false, "created_at": "2026-12-02T19:00:00-05:00" } ],
   "total": 1, "unread_count": 1 }
 ```
 Kinds: `donation_offer`, `donation_accepted`, `donation_declined`, `donation_picked_up`, `order_reserved`, `order_picked_up`, `order_cancelled`.
@@ -419,5 +423,5 @@ Kinds: `donation_offer`, `donation_accepted`, `donation_declined`, `donation_pic
 ## 13. Notes for the frontend
 
 - Until the backend is ready, `web/src/lib/api.ts` can return the sample responses in this file.
-- Every page shows the "Demo data" banner. Never present forecast numbers as Vietnamese results.
+- Sample content is fictional: stores, people, charities, prices and numbers are made up and are not measurements. The launch market is Indiana (USD, English, Eastern time).
 - Wording: say "tested", not "validated".

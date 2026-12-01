@@ -1,0 +1,90 @@
+/* Shopper browsing pages. Shared tokens only; ink text on every colored fill. */
+
+/* ---------- Search and filters ---------- */
+.searchRow { display: flex; gap: var(--sp-3); align-items: center; margin-bottom: var(--sp-4); }
+.search { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--sp-2); background: var(--paper); border: var(--outline); border-radius: var(--r-pill); padding: 0 var(--sp-4); min-height: 48px; }
+.search:focus-within { background: var(--role-2); }
+.search input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 1rem; min-height: 44px; color: var(--ink); padding: 0; box-shadow: none; outline: none; }
+.search input::placeholder { color: var(--ink-soft); }
+
+/* ---------- Pills (categories, view switch) ---------- */
+.pills { display: flex; gap: var(--sp-2); overflow-x: auto; scrollbar-width: none; padding: 2px 2px var(--sp-1); margin: 0 -2px var(--sp-4); }
+.pills::-webkit-scrollbar { display: none; }
+.pill { flex: none; min-height: 44px; display: inline-flex; align-items: center; padding: 0 var(--sp-4); border-radius: var(--r-pill); border: 2px solid var(--ink); background: var(--paper); color: var(--ink); font: inherit; font-weight: 600; white-space: nowrap; text-decoration: none; cursor: pointer; transition: transform var(--dur-fast) var(--ease); }
+.pill:active { transform: scale(0.96); }
+.pill[aria-pressed="true"], .pill[aria-current="page"] { background: var(--role); }
+.optionRow { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+
+
+/* ---------- Sections ---------- */
+.section { margin: var(--sp-8) 0 0; }
+.sectionHead { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-4); }
+.sectionHead h2 { margin: 0; font-size: 1.25rem; }
+
+/* ---------- Store cards (same frame as listing cards) ---------- */
+.storeCard { position: relative; display: flex; flex-direction: column; gap: 2px; padding: var(--sp-3); background: var(--paper); border: 1px solid var(--line); box-shadow: 0 4px 14px rgba(27, 23, 20, 0.08); transition: transform var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease); border-radius: var(--r-card); min-width: 0; }
+.storeCard:hover, .storeCard:focus-within { background: var(--role-2); transform: translateY(-2px); }
+.storePic { position: relative; aspect-ratio: 4 / 3; border-radius: var(--r-photo); background: var(--role-2); overflow: hidden; margin-bottom: var(--sp-2); }
+.storePic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.heartSlot { position: absolute; top: var(--sp-2); right: var(--sp-2); z-index: 2; }
+.storeName { margin: 0; font-size: 1.02rem; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.storeName a { color: inherit; text-decoration: none; }
+.storeName a::after { content: ""; position: absolute; inset: 0; border-radius: var(--r-card); }
+.storeLine, .storeMeta { margin: 0; font-size: 0.84rem; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.storeMeta { min-height: 1.3em; }
+.storeCard[aria-current="true"] { background: var(--role-2); }
+
+.heart { width: 44px; height: 44px; border-radius: 50%; border: var(--outline); display: inline-flex; align-items: center; justify-content: center; background: var(--paper); color: var(--ink); cursor: pointer; transition: transform var(--dur-fast) var(--ease); }
+.heart:active { transform: scale(0.9); }
+.heart svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.heart[aria-pressed="true"] { background: var(--role); }
+.heart[aria-pressed="true"] svg { fill: currentColor; }
+
+/* ---------- Listing detail ---------- */
+.detailWide { display: grid; gap: var(--sp-5); }
+.heroPhoto { position: relative; aspect-ratio: 4 / 3; border: var(--outline); border-radius: var(--r-card); background: var(--role-2); overflow: hidden; }
+.heroPhoto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.detailBody { display: grid; gap: var(--sp-4); align-content: start; }
+.detailLine { margin: 0; color: var(--ink-soft); }
+.detailLine a { color: var(--role-deep); font-weight: 700; }
+.storeLink { font-weight: 700; color: var(--role-deep); display: inline-flex; align-items: center; min-height: 44px; }
+.facts { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
+.fact { display: inline-flex; align-items: center; min-height: 32px; padding: 0 var(--sp-3); border-radius: var(--r-pill); border: 2px solid var(--ink); background: var(--role-2); font-weight: 600; font-size: 0.9rem; }
+.factWarn { color: var(--alert); border-color: var(--alert); background: var(--paper); font-weight: 500; }
+.qtyRow { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); }
+.qtyRow strong { font-size: 1.05rem; }
+.cartLink { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--role-deep); }
+@media (min-width: 768px) {
+  .detailWide { grid-template-columns: 1fr 1fr; gap: var(--sp-8); align-items: start; }
+}
+
+/* ---------- Reviews ---------- */
+.review { padding: var(--sp-3) 0; border-top: 2px solid var(--line); }
+.review:first-child { border-top: 0; padding-top: 0; }
+.review:last-child { padding-bottom: 0; }
+.review p { margin: 0; }
+.small { color: var(--ink-soft); font-size: 0.9rem; }
+
+/* ---------- Store page ---------- */
+.storePhoto { aspect-ratio: 16 / 9; max-height: 320px; width: 100%; border: var(--outline); border-radius: var(--r-card); overflow: hidden; background: var(--role-2); margin-bottom: var(--sp-4); }
+.storePhoto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* ---------- Map (stylized, drawn in SVG) ---------- */
+.mapWrap { position: relative; border: var(--outline); border-radius: var(--r-card); overflow: hidden; background: var(--cream); }
+.map { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; max-height: 52dvh; }
+.mapPin { cursor: pointer; }
+.mapPin:focus-visible { outline: none; }
+.mapPin:focus-visible .pinBody { stroke-width: 4; }
+.pinBody { fill: var(--role); stroke: var(--ink); stroke-width: 2; transition: transform var(--dur-fast) var(--ease); transform-box: fill-box; transform-origin: 50% 100%; }
+.mapPin[aria-pressed="true"] .pinBody { fill: var(--butter); transform: scale(1.3); }
+.mapLabel { font-family: var(--font); font-size: 13px; font-weight: 700; fill: var(--ink); paint-order: stroke; stroke: var(--cream); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+.mapNote { position: absolute; top: var(--sp-3); left: var(--sp-3); background: var(--paper); border: 2px solid var(--ink); font-size: 0.75rem; font-weight: 600; padding: 2px var(--sp-3); border-radius: var(--r-pill); }
+.carousel { list-style: none; display: flex; gap: var(--sp-3); margin: var(--sp-4) calc(var(--sp-4) * -1) 0; padding: 2px var(--sp-4) var(--sp-3); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.carousel::-webkit-scrollbar { display: none; }
+.carousel > li { flex: 0 0 min(240px, 70%); scroll-snap-align: center; }
+
+/* ---------- Place picker ---------- */
+
+/* Discount sticker in the header row of the item page, beside the title and clear of the photo */
+.stickerSlot { position: relative; flex: none; width: 76px; height: 76px; display: grid; place-items: center; margin-left: var(--sp-2); }
+.stickerSlot :global(.sticker) { position: static; }

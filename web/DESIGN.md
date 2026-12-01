@@ -1,0 +1,77 @@
+# Design guide: Make That Two!
+
+Words: **Playful, Approachable, Warmhearted.** Slogan: "Good for your wallet, great for the planet." (`SLOGAN` in `src/lib/brand.ts`). Launch market: Indiana, USD, English.
+
+Role names: Shopper, Store and Community partner (the code id, routes and tokens stay `charity`).
+
+Look: chic and simple. Cream page, white cards with| `Card` | `title`, `footer`, `tone` plain | soft | accent, `as`, `interactive` |shadows, ink text and 2 px ink outlines, round shapes, lots of space, big tap targets (44 px minimum). The role color appears on buttons, the active tab and one accent shape. Light theme only. Shared files (`globals.css`, `components/`, `lib/brand.ts`) belong to the design system; pages add `page.tsx` and their own `*.module.css`.
+
+## Tokens (`src/app/globals.css`)
+
+| Group | Tokens |
+|---|---|
+| Neutrals | `--page` / `--cream` #FBF6EE (page and main area), `--paper` #FFFFFF (cards, top bar, side rail, tab bar, drawers, sheets, menus; separated by 1px `--line` borders), `--panel` #F5F4F2 and `--panel-2` #ECEAE6 (small fills only: skeletons, hovered rows, input wells, chips), `--ink` #1B1714 (text, outlines), `--ink-soft` #6B625A, `--line` #E6DCCD, `--alert` #D92D20 |
+| Short names | `--surface` = paper, `--muted` = ink-soft |
+| Role (active) | `--role` fill, `--role-2` photo frames and tags, `--role-deep` text on cream |
+| All roles | `--shopper` #FF7A45 / `--shopper-2` #FFB8C8 / `--shopper-deep` #B93A14; `--store` #3CC47C / `--store-2` #FFDE7A / `--store-deep` #176B43; `--charity` #9D82FF / `--charity-2` #E2D8FF / `--charity-deep` #4F36A8 |
+| Logo pill | `--butter` #FFDE7A |
+| Spacing | `--sp-1` 4 ... `--sp-16` 64 (4 px base) |
+| Radius | `--r-card` 22, `--r-photo` 14, `--r-md` 14, `--r-sm` 10, `--r-pill` 999 |
+| Outline | `--outline` = `2px solid var(--ink)` (buttons, chips, inputs, logo, sticker only). Cards use `1px solid var(--line)` plus `--shadow-1`; hover uses `--shadow-lift`. |
+| Type | `--font` Playpen Sans (300 to 800), `--font-script` Playwrite US Modern |
+| Layout | `--tap` 48, `--topbar-h`, `--bottom-h`, `--safe-top`, `--safe-bottom` |
+
+`AppShell` sets `data-role="shopper|store|charity"`, which switches `--role`, `--role-2`, `--role-deep`. Outside a shell the role is shopper. To show another role's colors in place, set `data-role` on any element.
+
+Rules: **Ink text on every colored fill, never white.** Use `--role-deep` for colored text on white. `--alert` red only for "Only N left" style warnings and errors, same in every role. Do not add colors. Old names (`--accent*`, `--green-*`, `--shopper-accent`, `--red-700`, ...) still work as aliases onto the new tokens, but use the new ones in new code.
+
+Type: Playpen Sans for nearly everything (headings 700 to 800, body 400, labels 500 to 600). Playwrite US Modern (`.script` or `var(--font-script)`) only for short taglines and notes, never for buttons or prices.
+
+## Components (`@/components/ui`, plus `Logo`)
+
+| Component | Props | Notes |
+|---|---|---|
+| `Logo` (`@/components/Logo`) | `href` (default "/", `null` for no link), `size` (wordmark font px, default 40), `variant` "cream" \| "orange" \| "ink", `mark`, `responsive`, `role` | Stacked wordmark. `mark` shows the round icon only. Also exports `Wordmark` and `LogoMark` (`role`, `size`). |
+| `Star` | `kind` "burst8" \| "star9", `color`, `size`, `className` | Decorative, ink outline. A few per screen, never a pattern wall. |
+| `DiscountSticker` | `label` ("-50%"), `size` | Tilted 8-point sticker in `--role`, sitting 14px outside the top right corner of a `position: relative` parent (do not clip it). |
+| `ListingCard` | `photo`, `photoAlt`, `name`, `shop`, `warning`, `price`, `comparePrice`, `discountLabel`, `onAdd`, `addLabel`, `href`, `meta`, `selected` | Fixed slots: photo 4:3, name, shop, warning row (30 px reserved), price and round + button. Strings are pre-formatted. All cards are paper with an ink outline; the background turns `--role-2` on hover, focus and `selected`. Wrap in `<div className="listing-grid">` (2, 3 or 4 columns). |
+| `Button` | `variant` primary \| secondary \| ghost \| danger, `block`, `size` md \| sm, `href` | Round, ink outline, fixed width (md 12rem, sm 8rem, max 100%), label centered on one line. `block` centers the button on its own row; it never stretches. Primary is filled with `--role`. |
+| `Card` | `title`, `footer`, `tone` plain \| soft \| accent, `as`, `interactive` | Paper, 1px `--line` border, soft shadow, 22px radius. `interactive` adds the hover lift and role tint. |
+| `Tile` | `title`, `href`, `role`, `image`, `imageAlt`, children | Outlined block; `role` fills it with that role color. |
+| `Price` | `price`, `regular` | Uses `formatMoney`; struck regular price and a discount pill. |
+| `SectionHeader` | `title`, `seeAllHref?`, `onPrev?`, `onNext?`, `canPrev?`, `canNext?` | Title (700), small "See all" link in `--role-deep`, and two 36px round arrows (shown when `onPrev` or `onNext` is set). |
+| `Carousel` | `children`, `ariaLabel`, `title?`, `seeAllHref?`, `controlsRef?` | Scroll-snap track, hidden scrollbar, 16px gap and top padding (stickers are not clipped), swipe on phones. With `title` it renders a `SectionHeader` whose arrows scroll one card and enable from scroll position. `controlsRef` gives `{ prev, next }` for custom buttons. Each child is one ~220px slide. |
+| `CategoryTile` | `label`, `icon` (ReactNode), `active`, `onClick` | 76 x 96px tall tile; active = `--role` fill with 2px ink outline. Wrap in `<div className="category-row">`. |
+| `Drawer` | `open`, `onClose`, `title`, `footer?`, children | Right-side panel (420 px on desktop, full screen on phones) with scrim; Escape, scrim and Close button close it; traps focus and locks page scroll. Header and optional `footer` (sticky bottom slot) stay fixed; the body scrolls on its own with no horizontal scroll. Layers: scrim and drawer 115, toasts 130. Short slide, off under reduced motion. |
+| `StatusChip` | `status`, `label` | Text plus fill; red is only for bad states. |
+| `EmptyState`, `ErrorMessage`, `Skeleton` | as before | Skeleton is a static block. |
+| `ToastProvider`, `useToast()` | `show(message, { tone, ms })` | Top right below the top bar (full width on phones), stacks down, above the drawer. |
+| `BottomSheet` | `open`, `onClose`, `title`, children | White sheet, ink outline. |
+| `StepHeader`, `Stepper`, `StickyActionBar`, `PageHeader`, `SuccessCheck` | as before | Stepper buttons use `--role`. |
+
+Layout parts (do not re-implement): `AppShell`, `AuthShell`, `TopBar`, `TabNav` (bottom bar on phones, left rail from 768 px; active tab is a `--role` pill with an ink outline), `Footer` (logo, slogan, sign-out links). The top bar has the logo, a cart icon (shopper) or bell (charity) and the profile menu; there is no search field in it.
+
+Cart drawer (`@/components/CartDrawer`, provider already mounted in `Providers`): `useCartDrawer()` returns `{ isOpen, show, hide }`. On the shopper side the top bar cart icon and the Cart tab call `show()` (their links to `/shop/cart` are the fallback). `CartDrawerProvider` holds state only; the shopper layout mounts `<Drawer open={isOpen} onClose={hide} title="Cart">` with the cart contents.
+
+Notifications drawer (`@/components/NotificationDrawer`, provider mounted in `Providers`): `useNotificationDrawer()` returns `{ isOpen, show, hide }`. The top bar bell (every role) calls `show()`. Each role layout mounts `<Drawer open={isOpen} onClose={hide} title="Notifications">` with its own content.
+
+Active tab: a tab is active on its exact route or a nested route; the first (home) tab only on its exact path. A tab can list extra prefixes in `match` (store Forecast also covers suggestions, insights and upload). The shopper nav is Home, Stores, Favorites, Orders (no Cart or Browse tab); the top bar cart icon opens the drawer.
+
+Icons: `Icon` from `@/components/icons` (`name`, `size`); includes `plus`, `close`, `back`, `bell`, `user`.
+
+Cards: paper white until hover; on hover, focus or `selected` they lift 4px, get a larger shadow and the `--role-2` background (selected also gets a 2px ink outline). Applies to `ListingCard`, `Tile` links and `Card interactive`. No lift under reduced motion. Grey `--panel` tokens are for small fills only. Use `<div className="panel">` for an optional grouped section.
+
+## Motion
+
+Only press states (buttons, tabs, add button) and the sticker tilt on card hover. No page transitions, nothing animates on load. Everything is off under `prefers-reduced-motion`.
+
+## Rules
+
+- No underlines on links, ever (a global rule). Links are `--role-deep`, weight 600; add class `link-more` for a chevron. Struck-through original prices stay.
+- Content uses the full main area; only long paragraphs (`.lead`) are width-limited.
+- One `h1` per page (`PageHeader`). Tap targets at least 44 px, inputs 16 px or larger.
+- Use `ListingCard` for every food listing so cards look identical across roles.
+- Check pages at 375 px and desktop; no horizontal scroll.
+- Short text, few buttons, one primary action per screen.
+- No placeholder-data wording in the interface. Do not hard-code another market or currency.
+- Photos: `@/lib/images` (`imageFor`, `imageByKey`, `altFor`). Use a fixed aspect ratio, `loading="lazy"` and alt text.

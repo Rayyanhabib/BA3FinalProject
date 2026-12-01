@@ -1,0 +1,22 @@
+.main { width: 100%; max-width: 520px; margin: 0 auto; padding: calc(var(--sp-8) + var(--safe-top)) var(--sp-4) var(--sp-10); display: flex; flex-direction: column; align-items: center; }
+.top { display: flex; align-items: center; justify-content: center; gap: var(--sp-4); }
+.starLeft { transform: rotate(-12deg); }
+.starRight { transform: rotate(10deg); }
+.slogan { margin: var(--sp-3) 0 var(--sp-6); font-size: 0.8125rem; color: var(--ink-soft); text-align: center; }
+.title { font-size: clamp(1.75rem, 5vw, 2.25rem); margin: 0 0 var(--sp-5); text-align: center; }
+.stack { display: flex; flex-direction: column; gap: var(--sp-4); width: 100%; }
+
+.card {
+  display: flex; align-items: center; gap: var(--sp-3); width: 100%; min-height: 96px;
+  padding: var(--sp-4) var(--sp-5); background: var(--role); color: var(--ink);
+  border: var(--outline); border-radius: var(--r-card); box-shadow: 0 4px 0 var(--ink);
+  text-decoration: none; text-align: left;
+}
+.card:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.card:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.text { flex: 1; min-width: 0; }
+.name { display: block; font-size: 1.5rem; font-weight: 800; line-height: 1.15; }
+.desc { display: block; margin-top: var(--sp-1); font-size: 0.85rem; font-weight: 500; color: var(--ink); }
+.go { flex: none; display: grid; place-items: center; width: 44px; height: 44px; }
+.go svg { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .card:active { transform: none; } }

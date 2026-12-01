@@ -50,7 +50,7 @@ def forecast_demo(request: Request):
 
     return {
         "data_label": "demo",
-        "note": "Synthetic demo bakery. Shows that the real model runs on this host; not Vietnamese results.",
+        "note": "Synthetic bakery. Shows that the real model runs on this host; not results for any real store.",
         "target_date": str(out.attrs["target"].date()),
         "timings_seconds": {"prepare_history": round(t1 - t0, 3), "forecast": round(t2 - t1, 3),
                             "model_load_at_startup": request.app.state.model_load_seconds},

@@ -1,0 +1,64 @@
+/* Charity pages. Colors come from the role tokens (purple for charities, lilac second). */
+.page { padding-bottom: var(--sp-8); }
+.stack { display: flex; flex-direction: column; gap: var(--sp-6); }
+.meta { color: var(--muted); font-size: 0.9375rem; margin: var(--sp-1) 0 0; }
+.sectionHead { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); margin: 0 0 var(--sp-3); }
+.sectionHead h2 { margin: 0; font-size: 1.25rem; }
+.photo { display: block; width: 100%; height: 100%; object-fit: cover; }
+.grid { list-style: none; margin: 0; padding: 0; }
+.gridItem { min-width: 0; }
+.gridItem > :global(.lcard) { height: 100%; }
+/* Keep a tall photo from stretching the card: the frame is a 4:3 box and the image fills it. */
+.gridItem :global(.lcard-photo) { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); min-width: 0; }
+.gridItem :global(.lcard-photo) img { position: absolute; inset: 0; }
+.highlight > :global(.lcard) { outline: 3px solid var(--role); outline-offset: 3px; }
+
+/* Notifications panel */
+.notif { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+.notifBtn { display: flex; width: 100%; gap: var(--sp-3); align-items: flex-start; text-align: left; background: var(--paper); border: var(--outline); border-radius: var(--r-card); padding: var(--sp-3) var(--sp-4); min-height: 56px; cursor: pointer; font: inherit; color: inherit; transition: transform var(--dur-fast) var(--ease); }
+.notifBtn:active { transform: scale(0.98); }
+.dot { flex: none; width: 12px; height: 12px; margin-top: 6px; border-radius: 50%; background: var(--role); border: 2px solid var(--ink); }
+.dotRead { background: transparent; border-color: var(--line); }
+.notifTop { display: flex; justify-content: flex-end; margin-bottom: var(--sp-3); }
+
+/* Sheet content */
+.sheetFood { display: flex; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-4); }
+.sheetThumb { flex: none; width: 64px; height: 64px; border-radius: var(--r-photo); overflow: hidden; border: var(--outline); }
+.sheetFood p { margin: 0; }
+.quick { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-2) 0 var(--sp-3); }
+.quickBtn { min-height: 44px; padding: 0 var(--sp-4); border-radius: var(--r-pill); border: var(--outline); background: var(--paper); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; transition: transform var(--dur-fast) var(--ease); }
+.quickBtn:active { transform: scale(0.96); }
+.quickBtn[aria-pressed="true"] { background: var(--role); }
+.sheetActions { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); margin-top: var(--sp-4); }
+.success { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--sp-2); padding: var(--sp-4) 0 var(--sp-2); }
+.success h3 { margin: var(--sp-2) 0 0; }
+.success p { margin: 0 0 var(--sp-3); color: var(--muted); max-width: 36ch; }
+
+/* Rows: accepted pickups, history and schedule slots */
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-3); }
+.row { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: var(--sp-3); align-items: center; padding: var(--sp-3); background: var(--paper); border: var(--outline); border-radius: var(--r-card); }
+.rowThumb { width: 72px; height: 72px; border-radius: var(--r-photo); overflow: hidden; }
+.rowBody { min-width: 0; }
+.rowBody p { margin: 0; overflow-wrap: anywhere; }
+.rowTitle { font-weight: 700; }
+.rowAction { grid-column: 1 / -1; display: flex; justify-content: center; }
+@media (min-width: 560px) { .rowAction { grid-column: auto; } .rowWithAction { grid-template-columns: 72px minmax(0, 1fr) auto; } }
+.pickup { color: var(--role-deep); font-weight: 600; }
+
+/* History: one total, then the list */
+.hero { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); padding: var(--sp-5); border-radius: var(--r-card); background: var(--role); border: var(--outline); color: var(--ink); margin-bottom: var(--sp-6); }
+.heroNum { font-weight: 800; font-size: 3.5rem; line-height: 1; }
+.heroLabel { font-size: 1.125rem; font-weight: 600; }
+
+/* Schedule: week strip, then the chosen day */
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--sp-1); margin: 0 0 var(--sp-5); padding: 0; list-style: none; }
+.dayBtn { width: 100%; min-height: 72px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: var(--sp-2) 0; border-radius: var(--r-md); border: var(--outline); background: var(--paper); color: var(--ink); font: inherit; cursor: pointer; transition: transform var(--dur-fast) var(--ease); }
+.dayBtn:active { transform: scale(0.95); }
+.dayBtn[aria-pressed="true"] { background: var(--role); }
+.dayName { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; }
+.dayNum { font-weight: 800; font-size: 1.25rem; line-height: 1.1; }
+.dayDot { width: 8px; height: 8px; border-radius: 50%; background: transparent; }
+.dayBtn[data-has="true"] .dayDot { background: var(--ink); }
+@media (min-width: 560px) { .dayBtn { min-height: 88px; } .dayName { font-size: 0.8125rem; } .dayNum { font-size: 1.5rem; } }
+.slotTime { font-weight: 800; font-size: 1.0625rem; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.groupTitle { margin: var(--sp-6) 0 var(--sp-3); font-size: 1.125rem; }

@@ -1,0 +1,19 @@
+import { TabNav } from "./TabNav";
+import { TopBar } from "./TopBar";
+import { ROLE_LABEL } from "@/lib/brand";
+import type { Role } from "@/lib/types";
+
+/** Shared layout for the three systems: top bar, left tabs (bottom bar on phones) and the page. */
+export function AppShell({ role, children }: { role: Role; children: React.ReactNode }) {
+  return (
+    <div className={`shell shell-${role}`} data-role={role}>
+      <TopBar role={role} />
+      <div className="shell-body">
+        <TabNav role={role} label={ROLE_LABEL[role]} />
+        <main id="main" className="main" tabIndex={-1}>
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}
