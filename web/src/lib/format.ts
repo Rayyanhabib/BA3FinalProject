@@ -6,8 +6,22 @@ export function formatVnd(amount: number): string {
   return usd.format(amount / 100);
 }
 
-/** Same as formatVnd, with a name that matches the currency. Prefer this in new code. */
-export const formatMoney = formatVnd;
+const MONEY_CURRENCIES = { USD: 2, VND: 0 } as const;
+export type Currency = keyof typeof MONEY_CURRENCIES;
+const formatters = new Map<Currency, Intl.NumberFormat>();
+
+/**
+ * Formats an amount in the smallest unit of a currency: US cents for USD (350 becomes "$3.50") and whole
+ * dong for VND (45000 becomes "₫45,000"). The currency defaults to USD.
+ */
+export function formatMoney(amountMinor: number, currency: Currency = "USD"): string {
+  let fmt = formatters.get(currency);
+  if (!fmt) {
+    fmt = new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: MONEY_CURRENCIES[currency], minimumFractionDigits: MONEY_CURRENCIES[currency] });
+    formatters.set(currency, fmt);
+  }
+  return fmt.format(amountMinor / 10 ** MONEY_CURRENCIES[currency]);
+}
 
 /** Converts a dollar amount typed by a person (for example 3.5) into whole cents. */
 export function dollarsToCents(dollars: number): number {
