@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Logo } from "./Logo";
-import { LIMITS_PATH, SLOGAN } from "@/lib/brand";
+import { SLOGAN } from "@/lib/brand";
 import { useSession } from "@/lib/session";
 
 /** Site footer, rendered once by the root layout. On phones it keeps clear of the fixed tab bar (see globals.css). */
@@ -31,9 +31,6 @@ export function Footer() {
           <p className="footer-tag">{SLOGAN}</p>
         </div>
         <ul className="footer-links">
-          <li>
-            <Link href={LIMITS_PATH}>Limits and honesty</Link>
-          </li>
           {user && (
             <>
               <li>

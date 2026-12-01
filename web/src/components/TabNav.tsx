@@ -2,18 +2,22 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useCartDrawer } from "./CartDrawer";
 import { Icon } from "./icons";
 import { tabsFor, type NavTab } from "@/lib/brand";
 import { useSession } from "@/lib/session";
 import type { Role } from "@/lib/types";
 
+// Exact match for the first (home) tab; the others also match their nested routes.
 function isActive(pathname: string, tab: NavTab, tabs: NavTab[]): boolean {
   if (pathname === tab.href) return true;
-  // A deeper path belongs to the tab with the longest matching prefix.
-  const match = tabs
-    .filter((t) => pathname.startsWith(t.href + "/"))
-    .sort((a, b) => b.href.length - a.href.length)[0];
-  return match?.href === tab.href;
+  if (tab === tabs[0]) return false;
+  return pathname.startsWith(tab.href + "/");
+}
+
+// On the shopper side the Cart tab opens the cart drawer (the link is the fallback).
+function opensCart(role: Role, tab: NavTab): boolean {
+  return role === "shopper" && tab.href === "/shop/cart";
 }
 
 /**
@@ -22,6 +26,7 @@ function isActive(pathname: string, tab: NavTab, tabs: NavTab[]): boolean {
  */
 export function TabNav({ role, label }: { role: Role; label: string }) {
   const pathname = usePathname();
+  const cart = useCartDrawer();
   const { user } = useSession();
   const tabs = tabsFor(role, user?.role === "store" ? user.store_mode : null);
   return (
@@ -30,7 +35,12 @@ export function TabNav({ role, label }: { role: Role; label: string }) {
         <ul>
           {tabs.map((tab) => (
             <li key={tab.href}>
-              <Link href={tab.href} className="tab" aria-current={isActive(pathname, tab, tabs) ? "page" : undefined}>
+              <Link
+                href={tab.href}
+                className="tab"
+                aria-current={isActive(pathname, tab, tabs) ? "page" : undefined}
+                onClick={opensCart(role, tab) ? (e) => { e.preventDefault(); cart.show(); } : undefined}
+              >
                 <Icon name={tab.icon} />
                 <span>{tab.label}</span>
               </Link>
@@ -42,7 +52,12 @@ export function TabNav({ role, label }: { role: Role; label: string }) {
         <ul>
           {tabs.map((tab) => (
             <li key={tab.href}>
-              <Link href={tab.href} className="tab" aria-current={isActive(pathname, tab, tabs) ? "page" : undefined}>
+              <Link
+                href={tab.href}
+                className="tab"
+                aria-current={isActive(pathname, tab, tabs) ? "page" : undefined}
+                onClick={opensCart(role, tab) ? (e) => { e.preventDefault(); cart.show(); } : undefined}
+              >
                 <Icon name={tab.icon} size={22} />
                 <span>{tab.label}</span>
               </Link>

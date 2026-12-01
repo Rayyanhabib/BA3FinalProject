@@ -4,6 +4,7 @@ import { DiscountSticker } from "./DiscountSticker";
 /**
  * The one card for food listings (shopper, store and charity pages). Slots never move:
  * photo (4:3), name, shop, warning row (reserved height), then price left and round add button right.
+ * Every card is paper with an ink outline; the background turns `--role-2` on hover, focus and `selected`.
  * Put cards in `<div className="listing-grid">` so they share one height.
  * Strings are shown as given; format money before passing it (for example "$4.50").
  */
@@ -20,6 +21,7 @@ export function ListingCard({
   addLabel,
   href,
   meta,
+  selected,
 }: {
   /** Photo URL. Without one the frame shows its role color. */
   photo?: string;
@@ -42,9 +44,11 @@ export function ListingCard({
   href?: string;
   /** Small role-colored line in the warning row when there is no warning (for example "Pickup 5 to 6 pm"). */
   meta?: string;
+  /** Marks the card as chosen: it takes the role-colored background like hover does. */
+  selected?: boolean;
 }) {
   return (
-    <article className="lcard">
+    <article className="lcard" data-selected={selected ? "true" : undefined}>
       <div className="lcard-photo">
         {photo && (
           // eslint-disable-next-line @next/next/no-img-element

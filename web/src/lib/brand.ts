@@ -87,4 +87,3 @@ export const SEARCH_PATH: Record<Role, string> = {
 
 export const LOGIN_PATH = "/login";
 export const SIGNUP_PATH = "/signup";
-export const LIMITS_PATH = "/limits";

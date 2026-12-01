@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "./icons";
 import { Logo } from "./Logo";
-import { LIMITS_PATH, LOGIN_PATH, ROLE_LABEL, SEARCH_PATH, SIGNUP_PATH, NAV_TABS } from "@/lib/brand";
+import { useCartDrawer } from "./CartDrawer";
+import { LOGIN_PATH, ROLE_LABEL, SIGNUP_PATH, NAV_TABS } from "@/lib/brand";
 import { useBadgeCount, useSession } from "@/lib/session";
 import type { Role } from "@/lib/types";
 
@@ -13,7 +14,7 @@ export function TopBar({ role }: { role: Role }) {
   const router = useRouter();
   const { user, loading, signOut } = useSession();
   const badge = useBadgeCount(role);
-  const [query, setQuery] = useState("");
+  const cart = useCartDrawer();
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -31,12 +32,6 @@ export function TopBar({ role }: { role: Role }) {
     };
   }, [open]);
 
-  function onSearch(e: React.FormEvent) {
-    e.preventDefault();
-    const q = query.trim();
-    router.push(q ? `${SEARCH_PATH[role]}?q=${encodeURIComponent(q)}` : SEARCH_PATH[role]);
-  }
-
   async function onSignOut() {
     setOpen(false);
     await signOut();
@@ -52,7 +47,6 @@ export function TopBar({ role }: { role: Role }) {
   }
 
   const homeHref = NAV_TABS[role][0].href;
-  const searchLabel = role === "shopper" ? "Search items or stores" : role === "store" ? "Search your listings" : "Search offers";
   // Cart (shopper) or notification bell (charity). Stores get neither.
   const action =
     role === "shopper"
@@ -63,24 +57,22 @@ export function TopBar({ role }: { role: Role }) {
 
   return (
     <header className="topbar">
-      <Logo href={homeHref} responsive size={26} role={role} />
-      <form className="search" role="search" onSubmit={onSearch}>
-        <label htmlFor="global-search" className="sr-only">
-          {searchLabel}
-        </label>
-        <Icon name="search" size={18} />
-        <input
-          id="global-search"
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={searchLabel}
-          autoComplete="off"
-        />
-      </form>
+      <Logo href={homeHref} responsive size={20} role={role} />
       <div className="topbar-actions">
         {action && (
-          <Link href={action.href} className="icon-btn" aria-label={badge > 0 ? `${action.label}, ${badge}` : action.label}>
+          <Link
+            href={action.href}
+            className="icon-btn"
+            aria-label={badge > 0 ? `${action.label}, ${badge}` : action.label}
+            onClick={
+              role === "shopper"
+                ? (e) => {
+                    e.preventDefault();
+                    cart.show();
+                  }
+                : undefined
+            }
+          >
             <Icon name={action.icon} />
             {badge > 0 && <span className="badge">{badge}</span>}
           </Link>
@@ -116,9 +108,6 @@ export function TopBar({ role }: { role: Role }) {
                   </Link>
                 </>
               )}
-              <Link href={LIMITS_PATH} role="menuitem">
-                Limits and honesty
-              </Link>
               <Link href="/" role="menuitem" onClick={onSwitchRole}>
                 Change role
               </Link>

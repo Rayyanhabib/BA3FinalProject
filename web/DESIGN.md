@@ -32,20 +32,25 @@ Type: Playpen Sans for nearly everything (headings 700 to 800, body 400, labels 
 | `Logo` (`@/components/Logo`) | `href` (default "/", `null` for no link), `size` (wordmark font px, default 40), `variant` "cream" \| "orange" \| "ink", `mark`, `responsive`, `role` | Stacked wordmark. `mark` shows the round icon only. Also exports `Wordmark` and `LogoMark` (`role`, `size`). |
 | `Star` | `kind` "burst8" \| "star9", `color`, `size`, `className` | Decorative, ink outline. A few per screen, never a pattern wall. |
 | `DiscountSticker` | `label` ("-50%"), `size` | Tilted 8-point sticker in `--role`, top right of a `position: relative` parent. |
-| `ListingCard` | `photo`, `photoAlt`, `name`, `shop`, `warning`, `price`, `comparePrice`, `discountLabel`, `onAdd`, `addLabel`, `href`, `meta` | Fixed slots: photo 4:3, name, shop, warning row (30 px reserved), price and round + button. Strings are pre-formatted. Wrap in `<div className="listing-grid">` (2, 3 or 4 columns). |
+| `ListingCard` | `photo`, `photoAlt`, `name`, `shop`, `warning`, `price`, `comparePrice`, `discountLabel`, `onAdd`, `addLabel`, `href`, `meta`, `selected` | Fixed slots: photo 4:3, name, shop, warning row (30 px reserved), price and round + button. Strings are pre-formatted. All cards are paper with an ink outline; the background turns `--role-2` on hover, focus and `selected`. Wrap in `<div className="listing-grid">` (2, 3 or 4 columns). |
 | `Button` | `variant` primary \| secondary \| ghost \| danger, `block`, `size` md \| sm, `href` | Round, ink outline. Primary is filled with `--role`. |
 | `Card` | `title`, `footer`, `tone` plain \| soft \| accent, `as` | Paper, 2 px outline, 22 px radius. |
 | `Tile` | `title`, `href`, `role`, `image`, `imageAlt`, children | Outlined block; `role` fills it with that role color. |
 | `Price` | `price`, `regular` | Uses `formatMoney`; struck regular price and a discount pill. |
+| `Drawer` | `open`, `onClose`, `title`, children | Right-side panel (420 px on desktop, full screen on phones) with scrim; Escape, scrim and Close button close it; traps focus and locks page scroll. Short slide, off under reduced motion. |
 | `StatusChip` | `status`, `label` | Text plus fill; red is only for bad states. |
 | `EmptyState`, `ErrorMessage`, `Skeleton` | as before | Skeleton is a static block. |
 | `ToastProvider`, `useToast()` | `show(message, { tone, ms })` | Mounted in the root layout. |
 | `BottomSheet` | `open`, `onClose`, `title`, children | Cream sheet, ink outline. |
 | `StepHeader`, `Stepper`, `StickyActionBar`, `PageHeader`, `SuccessCheck` | as before | Stepper buttons use `--role`. |
 
-Layout parts (do not re-implement): `AppShell`, `AuthShell`, `TopBar`, `TabNav` (bottom bar on phones, left rail from 768 px; active tab is a `--role` pill with an ink outline), `Footer` (logo, slogan, links).
+Layout parts (do not re-implement): `AppShell`, `AuthShell`, `TopBar`, `TabNav` (bottom bar on phones, left rail from 768 px; active tab is a `--role` pill with an ink outline), `Footer` (logo, slogan, sign-out links). The top bar has the logo, a cart icon (shopper) or bell (charity) and the profile menu; there is no search field in it.
 
-Icons: `Icon` from `@/components/icons` (`name`, `size`); includes `plus`, `back`, `bell`, `user`.
+Cart drawer (`@/components/CartDrawer`, provider already mounted in `Providers`): `useCartDrawer()` returns `{ isOpen, show, hide }`. On the shopper side the top bar cart icon and the Cart tab call `show()` (their links to `/shop/cart` are the fallback). `CartDrawerProvider` holds state only; the shopper layout mounts `<Drawer open={isOpen} onClose={hide} title="Cart">` with the cart contents.
+
+Active tab: a tab is active on its exact route or a nested route; the first (home) tab only on its exact path.
+
+Icons: `Icon` from `@/components/icons` (`name`, `size`); includes `plus`, `close`, `back`, `bell`, `user`.
 
 ## Motion
 
