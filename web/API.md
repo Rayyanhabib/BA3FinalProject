@@ -54,8 +54,9 @@ Not built. Fields that may later carry delivery are absent. The frontend shows "
 
 ### `GET /health` *(public)*
 ```json
-{ "status": "ok", "model": "surplusiq_v1", "model_loaded": true, "time": "2026-12-02T09:00:00+07:00" }
+{ "status": "ok", "model": "surplusiq_v1", "model_loaded": true, "db": "ok", "time": "2026-12-02T09:00:00+07:00" }
 ```
+`db` is `ok`, `error` or `not_configured`. If the model did not load, `status` is `degraded` and `model_error` says why.
 
 ## 3. Auth
 
