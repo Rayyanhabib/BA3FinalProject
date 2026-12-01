@@ -2,15 +2,44 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { Button, EmptyState, ErrorMessage, PageHeader, Skeleton, StatusChip } from "@/components/ui";
+import { Button, Drawer, EmptyState, ErrorMessage, PageHeader, Skeleton, StatusChip, useToast } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
 import { formatDate, formatMoney, formatWindow } from "@/lib/format";
 import type { ShopOrder } from "@/lib/types";
 import { Thumb, itemsSummary } from "../cart/_components/parts";
-import { loadOrders } from "../cart/_shared";
+import { loadOrders, photoFor } from "../cart/_shared";
+import { ReviewForm } from "../review/_ReviewForm";
 import s from "../cart/shop.module.css";
 
-function OrderCard({ o, past }: { o: ShopOrder; past?: boolean }) {
+function PastCard({ o, onReview }: { o: ShopOrder; onReview: (id: number) => void }) {
+  const photo = photoFor(o.lines[0]?.item_name ?? o.store.name, o.store.id);
+  return (
+    <article className={s.pastCard}>
+      <div className={s.pastPic}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={photo.src} alt="" loading="lazy" />
+      </div>
+      <h3 className={s.pastName}>
+        <Link href={`/shop/orders/${o.id}`}>{o.store.name}</Link>
+      </h3>
+      <p className={s.pastLine}>{itemsSummary(o)}</p>
+      <p className={s.pastLine}>
+        {formatDate(o.pickup_start)} · <b>{formatMoney(o.total_vnd)}</b>
+      </p>
+      <div className={s.pastAction}>
+        {o.status === "picked_up" && o.can_review ? (
+          <Button size="sm" variant="secondary" onClick={() => onReview(o.id)}>
+            Leave a review
+          </Button>
+        ) : (
+          <StatusChip status={o.status} />
+        )}
+      </div>
+    </article>
+  );
+}
+
+function OrderCard({ o }: { o: ShopOrder }) {
   return (
     <li>
       <Link href={`/shop/orders/${o.id}`} className={s.order} aria-label={`Order from ${o.store.name}`}>
@@ -30,9 +59,7 @@ function OrderCard({ o, past }: { o: ShopOrder; past?: boolean }) {
               <span>
                 Code <span className={s.codeSmall}>{o.pickup_code}</span>
               </span>
-            ) : (
-              past && o.status === "picked_up" && o.can_review && <span className="chip chip-info">Leave a review</span>
-            )}
+            ) : null}
           </div>
         </div>
       </Link>
@@ -43,6 +70,8 @@ function OrderCard({ o, past }: { o: ShopOrder; past?: boolean }) {
 export default function OrdersPage() {
   const [orders, setOrders] = useState<ShopOrder[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [reviewing, setReviewing] = useState<number | null>(null);
+  const toast = useToast();
 
   const load = useCallback(() => {
     setError(null);
@@ -86,7 +115,7 @@ export default function OrdersPage() {
           {upcoming.length === 0 ? (
             <p className="muted">No upcoming pickups.</p>
           ) : (
-            <ul className={`${s.list}`}>
+            <ul className={s.list}>
               {upcoming.map((o) => (
                 <OrderCard key={o.id} o={o} />
               ))}
@@ -97,13 +126,26 @@ export default function OrdersPage() {
           {past.length === 0 ? (
             <p className="muted">No past orders.</p>
           ) : (
-            <ul className={`${s.list}`}>
+            <div className={s.pastGrid}>
               {past.map((o) => (
-                <OrderCard key={o.id} o={o} past />
+                <PastCard key={o.id} o={o} onReview={setReviewing} />
               ))}
-            </ul>
+            </div>
           )}
         </>
+      )}
+
+      {reviewing !== null && (
+        <Drawer open onClose={() => setReviewing(null)} title="Leave a review">
+          <ReviewForm
+            orderId={reviewing}
+            onDone={() => {
+              setReviewing(null);
+              toast.show("Thanks for your review", { tone: "success" });
+              load();
+            }}
+          />
+        </Drawer>
       )}
     </>
   );
