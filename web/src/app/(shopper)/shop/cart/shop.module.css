@@ -146,3 +146,5 @@
   .slot span { min-width: 72px; padding: 0 var(--sp-3); }
   .star .glyph { width: 44px; height: 44px; font-size: 2.1rem; }
 }
+.similar :global(.lcard-photo) { grid-template-columns: minmax(0, 1fr); }
+.similar :global(.lcard-photo img) { position: absolute; inset: 0; }
