@@ -33,7 +33,7 @@ export function LocationDrawer({ open, onClose }: { open: boolean; onClose: () =
   }
 
   return (
-    <Drawer open={open} onClose={onClose} title="Where should we look?">
+    <Drawer open={open} onClose={onClose} title="Choose a location">
       <div className={s.whereBody}>
         <div className={s.center}>
           <Button variant="secondary" onClick={here} disabled={busy}>
@@ -67,7 +67,7 @@ export function LocationDrawer({ open, onClose }: { open: boolean; onClose: () =
                 }}
               >
                 <span>{r.label}</span>
-                {loc.region?.id === r.id && <span className={s.here}>Current</span>}
+                {loc.region?.id === r.id && <span className={s.here}>✓ Current</span>}
               </button>
             </li>
           ))}

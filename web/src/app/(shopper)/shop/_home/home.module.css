@@ -33,21 +33,25 @@
 .lane :global(.lcard-photo img) { position: absolute; inset: 0; }
 
 /* ---------- Location drawer ---------- */
-.whereBody { display: grid; gap: var(--sp-4); }
+.whereBody { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); width: 100%; min-width: 0; box-sizing: border-box; }
+.whereBody > * { min-width: 0; }
 .center { display: flex; justify-content: center; }
-.whereForm { display: flex; gap: var(--sp-3); }
-.input { flex: 1; min-width: 0; min-height: 48px; padding: 0 var(--sp-4); border: var(--outline); border-radius: var(--r-pill); background: var(--paper); color: var(--ink); font: inherit; font-size: 1rem; }
-.places { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
-.place { width: 100%; min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: 0 var(--sp-4); border: var(--outline); border-radius: var(--r-md); background: var(--paper); color: var(--ink); font: inherit; font-weight: 600; text-align: left; cursor: pointer; transition: transform var(--dur-fast) var(--ease); }
+.whereForm { display: flex; gap: var(--sp-2); width: 100%; min-width: 0; box-sizing: border-box; }
+.whereForm > :global(.btn) { flex: none; min-width: 0; padding-left: var(--sp-4); padding-right: var(--sp-4); }
+.input { flex: 1; width: 100%; box-sizing: border-box; min-width: 0; min-height: 48px; padding: 0 var(--sp-4); border: var(--outline); border-radius: var(--r-pill); background: var(--paper); color: var(--ink); font: inherit; font-size: 1rem; }
+.places { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); width: 100%; min-width: 0; }
+.places > li { min-width: 0; }
+.place { width: 100%; box-sizing: border-box; min-width: 0; min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: 0 var(--sp-4); border: var(--outline); border-radius: var(--r-md); background: var(--paper); color: var(--ink); font: inherit; font-weight: 600; text-align: left; cursor: pointer; transition: transform var(--dur-fast) var(--ease); }
 .place:active { transform: scale(0.98); }
 .place[aria-current="true"] { background: var(--role-2); }
+.place span:first-child { min-width: 0; overflow-wrap: anywhere; }
 .here { font-size: 0.8rem; font-weight: 700; color: var(--role-deep); }
 
 /* ---------- Filters drawer ---------- */
-.group { border: 0; margin: 0 0 var(--sp-5); padding: 0; min-width: 0; }
+.group { box-sizing: border-box; width: 100%;border: 0; margin: 0 0 var(--sp-5); padding: 0; min-width: 0; }
 .group legend { font-weight: 700; margin-bottom: var(--sp-2); padding: 0; }
 .options { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
-.footBtns { display: flex; justify-content: center; gap: var(--sp-3); }
+.footBtns { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--sp-3); min-width: 0; }
 
 /* Photos never set the card width. */
 .slide :global(.lcard-photo) { grid-template-columns: minmax(0, 1fr); }
