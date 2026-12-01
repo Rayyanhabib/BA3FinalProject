@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Make That Two! design system. Tokens, base, layout, components, motion.
+   Make It Two! design system. Tokens, base, layout, components, motion.
    Guide for page authors: web/DESIGN.md. Light theme only (cream paper and ink).
    ========================================================================== */
 
@@ -189,7 +189,7 @@ main:focus { outline: none; }
   color: var(--logo-ink, var(--ink)); font-size: var(--logo-size, 40px); position: relative;
 }
 .logo .make { display: block; }
-.logo .that {
+.logo .pill {
   display: block; font-size: 0.42em; line-height: 1; padding: 0.16em 0.55em 0.2em; margin: 0.1em 0 0.06em;
   background: var(--logo-pill, var(--butter)); color: var(--ink); border-radius: 999px; transform: rotate(-4deg); letter-spacing: 0;
 }

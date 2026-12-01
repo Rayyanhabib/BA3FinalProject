@@ -1,4 +1,4 @@
-# Design guide: Make That Two!
+# Design guide: Make It Two!
 
 Words: **Playful, Approachable, Warmhearted.** Slogan: "Good for your wallet, great for the planet." (`SLOGAN` in `src/lib/brand.ts`). Launch market: Indiana, USD, English.
 

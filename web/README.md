@@ -49,5 +49,5 @@ Each of `(shopper)`, `(store)` and `(charity)` already has a `layout.tsx` that w
 
 - The shopper home asks for an address (town, ZIP code or city) and shows stores in that region, with prices in that region's currency. Indiana towns use US dollars; Ho Chi Minh City (expansion preview) uses Vietnamese dong.
 - In sample mode, sign-in remembers the role in the browser (`localStorage`), so `api.auth.me()` works without a backend.
-- The company name is Make That Two! (`BRAND_NAME` in `src/lib/brand.ts`).
+- The company name is Make It Two! (`BRAND_NAME` in `src/lib/brand.ts`).
 - Wording rules: say "tested", not "validated". Payments and the register feed are prototypes.
