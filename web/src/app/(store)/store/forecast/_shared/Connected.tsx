@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Button, EmptyState, PageHeader, Skeleton, StatusChip } from "@/components/ui";
+import { Button, EmptyState, PageHeader, Skeleton } from "@/components/ui";
 import { useSession } from "@/lib/session";
 import styles from "./connected.module.css";
 
@@ -32,23 +32,23 @@ export function ConnectedOnly({
   if (loading) {
     return (
       <div className={styles.stack} role="status" aria-label="Loading">
-        <Skeleton height={44} radius={22} />
+        <Skeleton height={44} radius={999} />
         <Skeleton height={36} width="60%" />
-        <Skeleton height={140} radius={24} />
+        <Skeleton height={140} radius={22} />
       </div>
     );
   }
   if (!user || user.role !== "store" || user.store_id === null) {
     return (
       <EmptyState title="Sign in as a store" action={<Button href="/login">Sign in</Button>}>
-        These pages are for store accounts.
+        This page is for store accounts.
       </EmptyState>
     );
   }
   if (user.store_mode !== "connected") {
     return (
-      <EmptyState title="Upgrade to connected mode" action={<Button href="/store">Back to Today</Button>}>
-        Forecasts, suggested listings, insights and upload are available to connected stores. Your store is in manual mode.
+      <EmptyState title="Connected mode only" action={<Button href="/store/settings">Switch in settings</Button>}>
+        This page is for connected stores.
       </EmptyState>
     );
   }
@@ -65,7 +65,7 @@ export function ConnectedOnly({
           ))}
         </ul>
       </nav>
-      <PageHeader title={title} subtitle={subtitle} actions={<StatusChip status="connected" />} />
+      <PageHeader title={title} subtitle={subtitle} />
       {children(user.store_id)}
     </div>
   );

@@ -1,4 +1,4 @@
-// Fictional menu and sales for the prototype register. Prices are in US cents.
+// Starter menu and sales for the sample register. Prices are in US cents.
 import type { Item } from "@/lib/types";
 
 export const SAMPLE_ITEMS: Item[] = [
@@ -17,7 +17,7 @@ export interface SaleLine {
 }
 const at = (i: number, units: number): SaleLine => ({ name: SAMPLE_ITEMS[i].name, units, price: SAMPLE_ITEMS[i].regular_price_vnd });
 
-/** Five fixed sales, so every video take looks the same. */
+/** Five fixed sales, so every run looks the same. */
 export const SAMPLE_SALES: SaleLine[][] = [
   [at(0, 2), at(4, 1)],
   [at(1, 1)],

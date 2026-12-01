@@ -8,7 +8,7 @@ import type { FeedUploadResponse } from "@/lib/types";
 import { ConnectedOnly } from "../forecast/_shared/Connected";
 import styles from "./upload.module.css";
 
-const TEMPLATE = "date,item,units_sold,made,sold_out,discount,event,price\n2026-12-01,Example item,12,14,0,0,0,25000\n";
+const TEMPLATE = "date,item,units_sold,made,sold_out,discount,event,price\n2026-12-01,Butter croissant,12,14,0,0,0,3.50\n";
 const MAX_BYTES = 25 * 1024 * 1024;
 const STEPS = ["Choose file", "Check", "Results"];
 
@@ -66,7 +66,7 @@ function Upload() {
     }
     if (f.size === 0) {
       setFile(null);
-      setProblem({ title: "That file is empty", message: "The file has nothing in it. Open it, check your sales are there, and save it again." });
+      setProblem({ title: "That file is empty", message: "The file is empty. Check your sales are in it and save it again." });
       return;
     }
     if (f.size > MAX_BYTES) {
@@ -108,18 +108,18 @@ function Upload() {
 
       {current === 0 && (
         <>
-          <Card title="Start with the template" tone="soft">
+          <Card title="Use the template" tone="soft">
             <div className={styles.tpl}>
-              <p>Use one row for each item on each day. Only the three green columns are required. The others make the forecast better.</p>
+              <p>One row per item per day. The three filled columns are required.</p>
               <ul className={styles.cols} aria-label="Columns">
                 {COLUMNS.map((c) => (
                   <li key={c.name} className={c.req ? styles.req : undefined}>{c.name}</li>
                 ))}
               </ul>
               {USE_SAMPLES ? (
-                <Button variant="secondary" onClick={downloadSample}>Download the CSV template</Button>
+                <Button variant="secondary" onClick={downloadSample}>Download template</Button>
               ) : (
-                <a className="btn btn-secondary" href={api.feed.templateUrl()} download>Download the CSV template</a>
+                <a className="btn btn-secondary" href={api.feed.templateUrl()} download>Download template</a>
               )}
             </div>
           </Card>
@@ -142,10 +142,10 @@ function Upload() {
                 <path d="M12 16V5m0 0-4 4m4-4 4 4M5 15v4h14v-4" />
               </svg>
             </span>
-            <h2>{file ? "Ready to check" : "Add your sales file"}</h2>
+            <h2>{file ? "Ready to upload" : "Add your sales file"}</h2>
             {!file && (
               <p>
-                Tap the button to choose a CSV file<span className={styles.dragOnly}>, or drag it onto this box</span>. Up to 200,000 rows.
+                A CSV file<span className={styles.dragOnly}>, or drag it here</span>. Up to 200,000 rows.
               </p>
             )}
             {file && (
@@ -163,8 +163,8 @@ function Upload() {
             <div className={styles.actions} style={{ width: "100%", maxWidth: 360 }}>
               {file ? (
                 <>
-                  <Button block onClick={send}>Check and upload</Button>
-                  <Button block variant="ghost" onClick={() => input.current?.click()}>Choose a different file</Button>
+                  <Button block onClick={send}>Upload</Button>
+                  <Button block variant="ghost" onClick={() => input.current?.click()}>Choose another file</Button>
                 </>
               ) : (
                 <Button block onClick={() => input.current?.click()}>Choose a file</Button>
@@ -176,9 +176,8 @@ function Upload() {
             <div className={styles.problem} role="alert">
               <ErrorMessage message={`${problem.title}. ${problem.message}`} onRetry={file ? send : () => input.current?.click()} />
               <ul className={styles.tips}>
-                <li>The first row must name the columns: date, item and units_sold at least.</li>
-                <li>Write dates like 2026-12-01 (year, month, day).</li>
-                <li>Still stuck? Download the template above and paste your numbers into it.</li>
+                <li>The first row names the columns: date, item and units_sold at least.</li>
+                <li>Write dates like 2026-12-01.</li>
               </ul>
             </div>
           )}
@@ -187,9 +186,8 @@ function Upload() {
 
       {current === 1 && (
         <div className={styles.checking} role="status">
-          <span className={styles.spin} aria-hidden="true" />
           <h2>Checking your file</h2>
-          <p>We are reading {file?.name}. This takes a few seconds.</p>
+          <p>Reading {file?.name}.</p>
         </div>
       )}
 
@@ -198,18 +196,15 @@ function Upload() {
           <div className={styles.done}>
             <SuccessCheck />
             <h2>Your sales are loaded</h2>
-            <p>
-              We read {plural(result.rows_loaded, "row")} for {plural(result.items, "item")} over {plural(result.days, "day")}. The latest day is {longDate(result.last_sale_date)}.
-            </p>
+            <p>{plural(result.rows_loaded, "row")}, {plural(result.items, "item")}, {plural(result.days, "day")}. Latest day: {longDate(result.last_sale_date)}.</p>
             <div className={styles.stats}>
-              <div className={styles.stat}><span>Rows loaded</span><strong>{result.rows_loaded}</strong></div>
+              <div className={styles.stat}><span>Rows</span><strong>{result.rows_loaded}</strong></div>
               <div className={styles.stat}><span>Items</span><strong>{result.items}</strong></div>
               <div className={styles.stat}><span>Days</span><strong>{result.days}</strong></div>
-              <div className={styles.stat}><span>Last day</span><strong>{result.last_sale_date.slice(5).replace("-", "/")}</strong></div>
             </div>
             {result.notes.length > 0 && (
               <div className={styles.notesBox}>
-                <h3>What we changed to read your file</h3>
+                <h3>Changed to read your file</h3>
                 <ul className={styles.notes}>
                   {result.notes.map((n) => (
                     <li key={n}>{n}</li>
@@ -219,9 +214,8 @@ function Upload() {
             )}
             <div className={styles.next}>
               <Button href="/store/forecast">See the forecast</Button>
-              <Button variant="secondary" onClick={reset}>Upload another file</Button>
+              <Button variant="secondary" onClick={reset}>Upload another</Button>
             </div>
-            <p className={styles.fine} style={{ marginTop: "var(--sp-3)" }}>Forecasts in this build use sample numbers.</p>
           </div>
         </Card>
       )}
@@ -231,7 +225,7 @@ function Upload() {
 
 export default function UploadPage() {
   return (
-    <ConnectedOnly title="Upload sales" subtitle="Add your sales history so the forecast learns your shop.">
+    <ConnectedOnly title="Upload sales">
       {() => <Upload />}
     </ConnectedOnly>
   );

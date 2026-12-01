@@ -13,8 +13,8 @@ type Daily = Backtest["daily"];
 
 const SERIES = [
   { key: "actual_sales", label: "What you sold", color: "var(--ink)", dash: undefined, width: 3 },
-  { key: "model_make", label: "The model's plan", color: "var(--accent)", dash: undefined, width: 3 },
-  { key: "habit_make", label: "Assumed habit", color: "var(--blue-700)", dash: "6 5", width: 2.5 },
+  { key: "model_make", label: "The model's plan", color: "var(--role-deep)", dash: undefined, width: 3 },
+  { key: "habit_make", label: "Assumed habit", color: "var(--ink)", dash: "6 5", width: 2.5 },
 ] as const;
 
 const H = 220;
@@ -89,18 +89,18 @@ function Chart({ daily }: { daily: Daily }) {
             {daily.length > 1 && <text x={W - PAD.r} y={H - 6} fontSize="13" textAnchor="end" style={{ fill: "var(--muted)" }}>{dayMonth(daily[daily.length - 1].date)}</text>}
           </>
         )}
-        <line x1={x(idx)} x2={x(idx)} y1={PAD.t} y2={H - PAD.b} style={{ stroke: "var(--line-strong)" }} strokeWidth="1.5" strokeDasharray="3 3" />
+        <line x1={x(idx)} x2={x(idx)} y1={PAD.t} y2={H - PAD.b} style={{ stroke: "var(--ink)" }} strokeWidth="1.5" strokeDasharray="3 3" />
         {SERIES.map((s) => (
           <g key={s.key}>
             {daily.length > 1 && (
               <polyline fill="none" style={{ stroke: s.color }} strokeWidth={s.width} strokeDasharray={s.dash} strokeLinejoin="round" strokeLinecap="round" points={daily.map((d, i) => `${x(i)},${y(d[s.key])}`).join(" ")} />
             )}
-            <circle cx={x(idx)} cy={y(cur[s.key])} r="5" style={{ fill: s.color }} stroke="#fff" strokeWidth="2" />
+            <circle cx={x(idx)} cy={y(cur[s.key])} r="5" style={{ fill: s.color, stroke: "var(--paper)" }} strokeWidth="2" />
           </g>
         ))}
       </svg>
       </div>
-      <p className={styles.chartHint}>Tap or slide across the chart to see a day.</p>
+      <p className={styles.chartHint}>Tap the chart to see a day.</p>
     </>
   );
 }
@@ -110,19 +110,19 @@ function takeaways(b: Backtest): string[] {
   const sold = avg(d.map((x) => x.actual_sales));
   const plan = avg(d.map((x) => x.model_make));
   const habit = avg(d.map((x) => x.habit_make));
-  const out = [`On a typical day you sold about ${sold}. The model would have planned about ${plan}, and the assumed habit about ${habit}.`];
+  const out = [`A typical day: you sold about ${sold}. The model plans about ${plan}, the habit about ${habit}.`];
   const w = Math.round((b.assumed_habit.waste_pct - b.model.waste_pct) * 10) / 10;
   out.push(
     w > 0
-      ? `In this simulation, the model plan wastes ${w} points less than the habit (${b.model.waste_pct}% against ${b.assumed_habit.waste_pct}%).`
+      ? `The plan wastes ${w} points less than the habit (${b.model.waste_pct}% against ${b.assumed_habit.waste_pct}%).`
       : w < 0
-        ? `In this simulation, the model plan wastes ${-w} points more than the habit (${b.model.waste_pct}% against ${b.assumed_habit.waste_pct}%).`
-        : `In this simulation, the model plan and the habit waste about the same (${b.model.waste_pct}%).`,
+        ? `The plan wastes ${-w} points more than the habit (${b.model.waste_pct}% against ${b.assumed_habit.waste_pct}%).`
+        : `The plan and the habit waste about the same (${b.model.waste_pct}%).`,
   );
   const m = Math.round((b.model.missed_pct - b.assumed_habit.missed_pct) * 10) / 10;
   out.push(
     m > 0.2
-      ? `It misses ${m} points more sales (${b.model.missed_pct}% against ${b.assumed_habit.missed_pct}%), so cutting waste has a small cost.`
+      ? `It misses ${m} points more sales (${b.model.missed_pct}% against ${b.assumed_habit.missed_pct}%).`
       : m < -0.2
         ? `It also misses ${-m} points fewer sales (${b.model.missed_pct}% against ${b.assumed_habit.missed_pct}%).`
         : `Missed sales are about the same for both (${b.model.missed_pct}%).`,
@@ -134,16 +134,16 @@ function BacktestCard({ storeId }: { storeId: number }) {
   const bt = useAsync(() => api.forecast.backtest(storeId), [storeId]);
   const b = bt.data;
   return (
-    <Card title="Last 28 days: sales and plans">
+    <Card title="Last 28 days">
       {bt.error && !b && <ErrorMessage message={bt.error} onRetry={bt.reload} />}
       {bt.loading && !b && (
         <div role="status" aria-label="Loading chart" style={{ display: "grid", gap: 12 }}>
-          <Skeleton height={44} radius={12} />
-          <Skeleton height={220} radius={16} />
+          <Skeleton height={44} radius={14} />
+          <Skeleton height={220} radius={14} />
           <Skeleton lines={3} />
         </div>
       )}
-      {b && b.daily.length === 0 && <p className="muted">There are no days to show yet. Upload your sales to see this chart.</p>}
+      {b && b.daily.length === 0 && <p className="muted">No days to show yet.</p>}
       {b && b.daily.length > 0 && (
         <>
           <ul className={styles.takeaways}>
@@ -162,12 +162,12 @@ function BacktestCard({ storeId }: { storeId: number }) {
             <div className={styles.stat}><span>Missed sales, habit</span><strong>{b.assumed_habit.missed_pct}%</strong></div>
           </div>
           <p className={styles.fine}>
-            These figures are simulated against an assumed habit: the same weekday last week, plus 15%. They are not measured records from a real shop. {b.waste_note}
+            Simulated against an assumed habit: the same weekday last week, plus 15%. Not measured records. {b.waste_note}
           </p>
 
           <details className={styles.details}>
-            <summary>Show the numbers as a table</summary>
-            <table className={styles.table}>
+            <summary>Show as a table</summary>
+            <div className={styles.tableWrap}><table className={styles.table}>
               <caption className="sr-only">Daily sales, model plan and assumed habit</caption>
               <thead>
                 <tr><th scope="col">Day</th><th scope="col">Sold</th><th scope="col">Plan</th><th scope="col">Habit</th></tr>
@@ -182,8 +182,8 @@ function BacktestCard({ storeId }: { storeId: number }) {
                   </tr>
                 ))}
               </tbody>
-            </table>
-            <p className={styles.fine}>Days when an item sold out are left out, because the real demand is unknown. {plural(b.usable_rows, "row")} were usable.</p>
+            </table></div>
+            <p className={styles.fine}>Days when an item sold out are left out. {plural(b.usable_rows, "row")} were usable.</p>
           </details>
         </>
       )}
@@ -197,31 +197,30 @@ function AcceptCard() {
   const kept = s ? s.approved + s.edited : 0;
   const rate = s && s.suggested > 0 ? Math.round((kept / s.suggested) * 100) : null;
   return (
-    <Card title="Your answers to suggestions">
+    <Card title="Suggestions">
       {st.error && !s && <ErrorMessage message={st.error} onRetry={st.reload} />}
       {st.loading && !s && <Skeleton lines={3} />}
       {s && (
         <>
           <p className={styles.lead}>
             {rate === null
-              ? "There were no suggestions in the last 28 days."
+              ? "No suggestions in the last 28 days."
               : `You said yes to ${rate} of every 100 suggestions (${kept} of ${s.suggested}) in the last 28 days.`}
           </p>
           {s.suggested > 0 && (
             <>
               <div className={styles.split} role="img" aria-label={`${s.approved} approved, ${s.edited} edited, ${s.skipped} skipped`}>
-                <span style={{ width: `${(s.approved / s.suggested) * 100}%`, background: "var(--accent)" }} />
-                <span style={{ width: `${(s.edited / s.suggested) * 100}%`, background: "var(--accent-bright)" }} />
-                <span style={{ width: `${(s.skipped / s.suggested) * 100}%`, background: "var(--line-strong)" }} />
+                <span style={{ width: `${(s.approved / s.suggested) * 100}%`, background: "var(--role)" }} />
+                <span style={{ width: `${(s.edited / s.suggested) * 100}%`, background: "var(--role-2)" }} />
+                <span style={{ width: `${(s.skipped / s.suggested) * 100}%`, background: "var(--cream)" }} />
               </div>
               <ul className={styles.keys}>
-                <li><b>{s.approved}</b><i style={{ background: "var(--accent)" }} />Approved</li>
-                <li><b>{s.edited}</b><i style={{ background: "var(--accent-bright)" }} />Edited</li>
-                <li><b>{s.skipped}</b><i style={{ background: "var(--line-strong)" }} />Skipped</li>
+                <li><b>{s.approved}</b><i style={{ background: "var(--role)" }} />Approved</li>
+                <li><b>{s.edited}</b><i style={{ background: "var(--role-2)" }} />Edited</li>
+                <li><b>{s.skipped}</b><i style={{ background: "var(--cream)" }} />Skipped</li>
               </ul>
             </>
           )}
-          <p className={styles.fine}>Approved and edited both count as a yes.</p>
         </>
       )}
     </Card>
@@ -232,13 +231,13 @@ function AccuracyCard() {
   const rs = useAsync(() => api.forecast.results(), []);
   const r = rs.data;
   return (
-    <Card title="How accurate is the model?">
+    <Card title="Model accuracy">
       {rs.error && !r && <ErrorMessage message={rs.error} onRetry={rs.reload} />}
       {rs.loading && !r && <Skeleton lines={4} />}
       {r && (
         <>
           <p className={styles.lead}>
-            We tested the model on three public datasets from other countries. Here is how much smaller its average mistake was than a simple rule: {r.baseline}.
+            Tested on three public datasets from other countries. Its average mistake against {r.baseline}:
           </p>
           <ul className={styles.sets}>
             {r.datasets.map((d) => {
@@ -254,7 +253,7 @@ function AccuracyCard() {
             })}
           </ul>
           <p style={{ margin: 0 }}>
-            <strong>Vietnamese accuracy is not proven.</strong> Each dataset has its own units, so do not compare the three with each other. Dominick&apos;s is counted in US dollars, not items.
+            <strong>Forecast accuracy for Indiana stores has not been measured yet.</strong> Each dataset has its own units, so do not compare the three.
           </p>
           <ul className={styles.notes}>
             {r.notes.map((n) => (
@@ -269,7 +268,7 @@ function AccuracyCard() {
 
 function Insights({ storeId }: { storeId: number }) {
   return (
-    <div className={`${styles.stack} stagger`}>
+    <div className={styles.stack}>
       <BacktestCard storeId={storeId} />
       <AcceptCard />
       <AccuracyCard />
@@ -279,7 +278,7 @@ function Insights({ storeId }: { storeId: number }) {
 
 export default function InsightsPage() {
   return (
-    <ConnectedOnly title="Insights" subtitle="See how the plans did, in plain numbers.">
+    <ConnectedOnly title="Insights">
       {(storeId) => <Insights storeId={storeId} />}
     </ConnectedOnly>
   );

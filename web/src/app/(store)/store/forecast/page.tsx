@@ -7,17 +7,17 @@ import { formatTime } from "@/lib/format";
 import { altFor } from "@/lib/images";
 import type { Confidence, ForecastItem } from "@/lib/types";
 import { ConnectedOnly } from "./_shared/Connected";
-import { addDays, dayMonth, itemPhoto, longDate, plural, weekday } from "./_shared/helpers";
+import { addDays, dayNum, itemPhoto, longDate, plural, weekday } from "./_shared/helpers";
 import { useAsync } from "./_shared/useAsync";
 import styles from "./forecast.module.css";
 
 const POLL_MS = 15000;
 
 const CONF: Record<Confidence, { label: string; tone: string; help: string }> = {
-  high: { label: "Reliable", tone: "good", help: "There is plenty of sales history for this item, so the forecast is steady." },
-  medium: { label: "Fairly sure", tone: "info", help: "There is a fair amount of sales history. Expect some surprises." },
-  low: { label: "Rough guess", tone: "warn", help: "There is little sales history for this item. Treat the numbers as rough." },
-  "cold start": { label: "New item", tone: "muted", help: "This item is new, so the forecast is a starting guess until more sales come in." },
+  high: { label: "Reliable", tone: "good", help: "Plenty of sales history." },
+  medium: { label: "Fairly sure", tone: "info", help: "A fair amount of sales history." },
+  low: { label: "Rough guess", tone: "warn", help: "Little sales history, so treat this as rough." },
+  "cold start": { label: "New item", tone: "muted", help: "A new item, so this is a starting guess." },
 };
 
 function Chip({ c }: { c: Confidence }) {
@@ -39,9 +39,9 @@ function RangeBar({ it }: { it: ForecastItem }) {
 }
 
 function chanceWords(out: number): string {
-  if (out < 8) return "That is less than 1 day in 10.";
+  if (out < 8) return "Less than 1 day in 10.";
   const days = Math.round(out / 10);
-  return `That is about ${days} ${days === 1 ? "day" : "days"} in 10 when you run out before closing.`;
+  return `About ${days} ${days === 1 ? "day" : "days"} in 10.`;
 }
 
 function Detail({ it }: { it: ForecastItem }) {
@@ -60,13 +60,13 @@ function Detail({ it }: { it: ForecastItem }) {
         <Chip c={it.confidence} />
       </div>
       <p className="muted" style={{ marginTop: 0 }}>
-        {CONF[it.confidence].help} Based on {plural(it.history_days, "day")} of sales for this item.
+        {CONF[it.confidence].help} {plural(it.history_days, "day")} of sales.
       </p>
 
       <dl className={styles.facts}>
         <div className={styles.fact}>
           <dt>Typical range of sales</dt>
-          <dd><b>{it.low_10} to {it.high_90}</b>. The most likely number is about {Math.round(it.forecast_median)}.</dd>
+          <dd><b>{it.low_10} to {it.high_90}</b>, most likely about {Math.round(it.forecast_median)}.</dd>
         </div>
         <div className={styles.fact}>
           <dt>Chance of selling out</dt>
@@ -78,7 +78,7 @@ function Detail({ it }: { it: ForecastItem }) {
         </div>
       </dl>
 
-      <h3 style={{ marginBottom: 0, fontSize: "1rem" }}>Compared with &ldquo;last week plus 15%&rdquo;</h3>
+      <h3 style={{ marginBottom: 0, fontSize: "1rem" }}>Compared with last week plus 15%</h3>
       <div className={styles.compare}>
         <span className={styles.head} />
         <span className={styles.head}>This plan</span>
@@ -92,18 +92,9 @@ function Detail({ it }: { it: ForecastItem }) {
           ? `This plan makes ${plural(fewer, "item")} fewer and leaves about ${Math.max(0, leftDiff)} fewer over.`
           : fewer < 0
             ? `This plan makes ${plural(-fewer, "item")} more, to avoid running out.`
-            : "This plan makes the same amount as the habit."}{" "}
-        The habit is an assumed one: the same weekday last week, plus 15%.
+            : "This plan makes the same amount as the habit."}
       </p>
-
-      <div className={styles.explain}>
-        <h3>What does the range mean?</h3>
-        <p>
-          Sales change from day to day. The range is where sales land on 8 days out of 10. On about 1 day in 10 you could sell
-          less than {it.low_10}, and on about 1 day in 10 more than {it.high_90}. It is a forecast, not a promise.
-        </p>
-        <p className={styles.foot}>Forecast numbers in this build are sample numbers.</p>
-      </div>
+      <p className={styles.foot}>The range covers 8 days out of 10. It is a forecast, not a promise.</p>
     </>
   );
 }
@@ -146,10 +137,9 @@ function ForecastView({ storeId }: { storeId: number }) {
   if (!data) {
     return (
       <div role="status" aria-label="Loading forecast" style={{ display: "grid", gap: 16 }}>
-        <Skeleton height={64} radius={16} />
-        <Skeleton height={160} radius={24} />
-        <Skeleton height={220} radius={24} />
-        <Skeleton height={220} radius={24} />
+        <Skeleton height={64} radius={22} />
+        <Skeleton height={160} radius={22} />
+        <Skeleton height={220} radius={22} />
       </div>
     );
   }
@@ -164,18 +154,12 @@ function ForecastView({ storeId }: { storeId: number }) {
 
   return (
     <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "var(--sp-5)" }}>
-      <p className={styles.live} role="status">
-        <span className={styles.dot} aria-hidden="true" />
-        {lastSale ? `Latest sale received at ${formatTime(lastSale)}. Checking for new sales every ${POLL_MS / 1000} seconds.` : "No sale received yet."}
-      </p>
-
       <div>
-        <p className={styles.dayLabel} id="fc-days">Pick a day</p>
-        <div className={styles.days} role="group" aria-labelledby="fc-days">
+        <div className={styles.days} role="group" aria-label="Pick a day">
           {days.map((d) => (
             <button key={d} type="button" className={styles.day} aria-pressed={data.date === d} aria-label={longDate(d)} onClick={() => setDate(d)}>
               <small>{weekday(d)}</small>
-              <strong>{dayMonth(d).split(" ")[0]}</strong>
+              <strong>{dayNum(d)}</strong>
             </button>
           ))}
         </div>
@@ -191,7 +175,7 @@ function ForecastView({ storeId }: { storeId: number }) {
           ) : (
             <>
               <p className={styles.big}>
-                {isFirst ? "Tomorrow" : "That day"}, make about <em>{totalMake}</em> {totalMake === 1 ? "item" : "items"} in total.
+                Make about <em>{totalMake}</em> {totalMake === 1 ? "item" : "items"}
               </p>
               <div className={styles.pair}>
                 <div><b>{totalLeft}</b><span>expected leftovers</span></div>
@@ -200,19 +184,16 @@ function ForecastView({ storeId }: { storeId: number }) {
                   <span>than last week plus 15%</span>
                 </div>
               </div>
-              <p>
-                Planned to cover about {Math.round(data.service * 100)} in every 100 customers, using {plural(data.history_days, "day")} of your sales.
-                Tap an item for the details.
-              </p>
+              <p>Covers about {Math.round(data.service * 100)} in every 100 customers, from {plural(data.history_days, "day")} of sales.</p>
             </>
           )}
         </div>
       </Card>
 
       {data.items.length === 0 ? (
-        <EmptyState title="Nothing to forecast yet">Upload your sales history and the forecast will appear here.</EmptyState>
+        <EmptyState title="Nothing to forecast yet" action={<Button href="/store/upload">Upload sales</Button>} />
       ) : (
-        <ul className={`${styles.grid} stagger ${loading ? styles.dim : ""}`} aria-busy={loading}>
+        <ul className={`${styles.grid} ${loading ? styles.dim : ""}`} aria-busy={loading}>
           {data.items.map((it) => {
             const photo = itemPhoto(it.item_name, it.item_id);
             return (
@@ -239,12 +220,12 @@ function ForecastView({ storeId }: { storeId: number }) {
         </ul>
       )}
 
-      <p className={styles.foot}>Forecasts in this build use sample numbers. They show how the tool works, not your real sales.</p>
+      {lastSale && <p className={styles.foot}>Latest sale at {formatTime(lastSale)}.</p>}
 
       <BottomSheet open={open !== null} onClose={close} title={open?.item_name ?? ""}>
         <div data-role="store">
           {open && <Detail it={open} />}
-          <Button block variant="secondary" onClick={close}>Done</Button>
+          <Button block variant="secondary" onClick={close}>Close</Button>
         </div>
       </BottomSheet>
     </div>
@@ -253,7 +234,7 @@ function ForecastView({ storeId }: { storeId: number }) {
 
 export default function ForecastPage() {
   return (
-    <ConnectedOnly title="Forecast" subtitle="What to make, so you sell more and waste less.">
+    <ConnectedOnly title="Forecast">
       {(storeId) => <ForecastView storeId={storeId} />}
     </ConnectedOnly>
   );
