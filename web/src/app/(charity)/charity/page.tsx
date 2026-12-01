@@ -37,109 +37,6 @@ import type {
   NotificationList,
 } from "@/lib/types";
 
-function Notifications({ onOpen }: { onOpen: (requestId: number) => void }) {
-  const { data, error, loading, reload, setData } = useLoad<NotificationList>(
-    () => api.notifications.list({}),
-  );
-  const [err, setErr] = useState<string | null>(null);
-
-  async function open(n: Notification) {
-    if (n.kind === "donation_offer") onOpen(n.ref_id);
-    if (n.read) return;
-    setData((d) =>
-      d
-        ? {
-            ...d,
-            unread_count: Math.max(0, d.unread_count - 1),
-            items: d.items.map((x) =>
-              x.id === n.id ? { ...x, read: true } : x,
-            ),
-          }
-        : d,
-    );
-    try {
-      await api.notifications.markRead(n.id);
-    } catch (e) {
-      setErr(errorMessage(e));
-      reload();
-    }
-  }
-
-  async function readAll() {
-    try {
-      await api.notifications.markAllRead();
-      setData((d) =>
-        d
-          ? {
-              ...d,
-              unread_count: 0,
-              items: d.items.map((x) => ({ ...x, read: true })),
-            }
-          : d,
-      );
-    } catch (e) {
-      setErr(errorMessage(e));
-    }
-  }
-
-  const unread = data?.unread_count ?? 0;
-  return (
-    <Card as="section">
-      <div className={styles.head}>
-        <h2>
-          Notifications
-          {unread > 0 && (
-            <span className={styles.count}>
-              {unread}
-              <span className="sr-only"> unread</span>
-            </span>
-          )}
-        </h2>
-        {unread > 0 && (
-          <Button variant="ghost" size="sm" onClick={readAll}>
-            Mark all read
-          </Button>
-        )}
-      </div>
-      {err && <ErrorMessage message={err} />}
-      {error ? (
-        <ErrorMessage message={error} onRetry={reload} />
-      ) : loading ? (
-        <Skeleton lines={2} height={18} />
-      ) : !data?.items.length ? (
-        <p className="muted" style={{ margin: 0 }}>
-          No notifications yet.
-        </p>
-      ) : (
-        <ul className={styles.notif}>
-          {data.items.map((n) => (
-            <li key={n.id}>
-              <button
-                type="button"
-                className={styles.notifBtn}
-                onClick={() => open(n)}
-              >
-                <span
-                  className={`${styles.dot} ${n.read ? styles.dotRead : ""}`}
-                  aria-hidden="true"
-                />
-                <span>
-                  <span style={{ fontWeight: n.read ? 400 : 700 }}>
-                    {n.body}
-                  </span>
-                  <span className={styles.meta} style={{ display: "block" }}>
-                    {formatDate(n.created_at)} {formatTime(n.created_at)}
-                  </span>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Card>
-  );
-}
-
 type Action = { kind: "accept" | "decline"; request: CharityRequest };
 
 /** Three quick picks inside the offer window: start, middle, and 30 minutes before the end. */
@@ -263,10 +160,10 @@ function RequestSheet({
           {food}
           {error && <ErrorMessage message={error} />}
           <div className={styles.sheetActions}>
-            <Button variant="danger" block onClick={decline} disabled={busy}>
+            <Button variant="danger" onClick={decline} disabled={busy}>
               {busy ? "Declining…" : "Decline offer"}
             </Button>
-            <Button variant="ghost" block onClick={close} disabled={busy}>
+            <Button variant="ghost" onClick={close} disabled={busy}>
               Keep it
             </Button>
           </div>
@@ -288,7 +185,7 @@ function RequestSheet({
               {formatTime(fromLocalInput(time))}.
             </p>
             <div className={styles.sheetActions}>
-              <Button block href="/charity/accepted">
+              <Button href="/charity/accepted">
                 See my pickups
               </Button>
             </div>
@@ -330,12 +227,11 @@ function RequestSheet({
           />
         </div>
         <div className={styles.sheetActions}>
-          <Button block onClick={accept} disabled={busy}>
+          <Button onClick={accept} disabled={busy}>
             {busy ? "Accepting…" : "Accept"}
           </Button>
           <Button
             variant="ghost"
-            block
             onClick={() => onDecline(r)}
             disabled={busy}
           >
@@ -386,6 +282,15 @@ export default function CharityRequests() {
   const [highlight, setHighlight] = useState<number | null>(null);
   const [action, setAction] = useState<Action | null>(null);
 
+  // A notice can point at one offer: by hash when arriving from another page, by event when already here.
+  useEffect(() => {
+    const fromHash = Number(window.location.hash.replace("#request-", ""));
+    if (fromHash) setHighlight(fromHash);
+    const on = (e: Event) => setHighlight((e as CustomEvent<number>).detail);
+    window.addEventListener("charity:highlight", on);
+    return () => window.removeEventListener("charity:highlight", on);
+  }, []);
+
   useEffect(() => {
     if (highlight === null) return;
     document
@@ -434,8 +339,7 @@ export default function CharityRequests() {
             </ul>
           )}
         </div>
-        <Notifications onOpen={(id) => setHighlight(id)} />
-      </div>
+              </div>
       <RequestSheet
         action={action}
         onClose={() => setAction(null)}

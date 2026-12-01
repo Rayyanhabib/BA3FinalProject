@@ -1,5 +1,5 @@
 /* Charity pages. Colors come from the role tokens (purple for charities, lilac second). */
-.page { max-width: 960px; padding-bottom: var(--sp-8); }
+.page { padding-bottom: var(--sp-8); }
 .stack { display: flex; flex-direction: column; gap: var(--sp-6); }
 .meta { color: var(--muted); font-size: 0.9375rem; margin: var(--sp-1) 0 0; }
 .sectionHead { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); margin: 0 0 var(--sp-3); }
@@ -10,16 +10,13 @@
 .gridItem > :global(.lcard) { height: 100%; }
 .highlight > :global(.lcard) { outline: 3px solid var(--role); outline-offset: 3px; }
 
-/* Notifications */
-.notif { list-style: none; margin: 0; padding: 0; }
-.notif li + li { border-top: 2px solid var(--line); }
-.notifBtn { display: flex; width: 100%; gap: var(--sp-3); align-items: flex-start; text-align: left; background: none; border: 0; padding: var(--sp-3) var(--sp-1); min-height: 48px; cursor: pointer; font: inherit; color: inherit; border-radius: var(--r-sm); }
-.notifBtn:active { background: var(--role-2); }
+/* Notifications panel */
+.notif { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+.notifBtn { display: flex; width: 100%; gap: var(--sp-3); align-items: flex-start; text-align: left; background: var(--paper); border: var(--outline); border-radius: var(--r-card); padding: var(--sp-3) var(--sp-4); min-height: 56px; cursor: pointer; font: inherit; color: inherit; transition: transform var(--dur-fast) var(--ease); }
+.notifBtn:active { transform: scale(0.98); }
 .dot { flex: none; width: 12px; height: 12px; margin-top: 6px; border-radius: 50%; background: var(--role); border: 2px solid var(--ink); }
 .dotRead { background: transparent; border-color: var(--line); }
-.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); margin-bottom: var(--sp-2); }
-.head h2 { margin: 0; font-size: 1.25rem; display: flex; align-items: center; gap: var(--sp-2); }
-.count { background: var(--role); color: var(--ink); border: 2px solid var(--ink); border-radius: var(--r-pill); min-width: 28px; padding: 0 var(--sp-2); font-size: 0.875rem; font-weight: 700; text-align: center; line-height: 24px; }
+.notifTop { display: flex; justify-content: flex-end; margin-bottom: var(--sp-3); }
 
 /* Sheet content */
 .sheetFood { display: flex; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-4); }
@@ -29,11 +26,10 @@
 .quickBtn { min-height: 44px; padding: 0 var(--sp-4); border-radius: var(--r-pill); border: var(--outline); background: var(--paper); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; transition: transform var(--dur-fast) var(--ease); }
 .quickBtn:active { transform: scale(0.96); }
 .quickBtn[aria-pressed="true"] { background: var(--role); }
-.sheetActions { display: flex; flex-direction: column; gap: var(--sp-2); margin-top: var(--sp-4); }
+.sheetActions { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); margin-top: var(--sp-4); }
 .success { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--sp-2); padding: var(--sp-4) 0 var(--sp-2); }
 .success h3 { margin: var(--sp-2) 0 0; }
 .success p { margin: 0 0 var(--sp-3); color: var(--muted); max-width: 36ch; }
-.success .sheetActions { width: 100%; }
 
 /* Rows: accepted pickups, history and schedule slots */
 .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-3); }

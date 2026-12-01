@@ -66,7 +66,7 @@ export default function CharityAccepted() {
                 <StatusChip status={d.status} label="Waiting" />
               </div>
               <div className={styles.rowAction}>
-                <Button block disabled={busyId === d.id} onClick={() => pickedUp(d.id)}>
+                <Button disabled={busyId === d.id} onClick={() => pickedUp(d.id)}>
                   {busyId === d.id ? "Saving…" : "Picked up"}
                 </Button>
               </div>
