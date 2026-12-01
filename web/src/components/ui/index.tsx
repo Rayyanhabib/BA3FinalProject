@@ -1,11 +1,16 @@
 import Link from "next/link";
-import { discountPct, formatVnd } from "@/lib/format";
+import { discountPct, formatMoney } from "@/lib/format";
+import { Star } from "./Star";
 
 export { Toast, ToastProvider, useToast } from "./Toast";
 export { BottomSheet } from "./BottomSheet";
 export { Stepper } from "./Stepper";
 export { StickyActionBar } from "./StickyActionBar";
 export { PageHeader } from "./PageHeader";
+export { Star } from "./Star";
+export type { StarKind } from "./Star";
+export { DiscountSticker } from "./DiscountSticker";
+export { ListingCard } from "./ListingCard";
 
 type ButtonProps = {
   variant?: "primary" | "secondary" | "ghost" | "danger";
@@ -16,7 +21,7 @@ type ButtonProps = {
   href?: string;
 } & React.ButtonHTMLAttributes<HTMLButtonElement>;
 
-/** Pill button, at least 48 px tall, with press feedback. Pass `href` to render a link that looks the same. */
+/** Round button, ink outline, at least 48 px tall (sm is 44 px), with a press state. Primary is filled with the role color. Pass `href` to render a link that looks the same. */
 export function Button({ variant = "primary", block, size = "md", href, children, className = "", type = "button", ...rest }: ButtonProps) {
   const cls = `btn btn-${variant}${block ? " btn-block" : ""}${size === "sm" ? " btn-sm" : ""} ${className}`.trim();
   if (href) {
@@ -33,7 +38,7 @@ export function Button({ variant = "primary", block, size = "md", href, children
   );
 }
 
-/** Rounded card. `tone` colors it with the active role theme. */
+/** Rounded card with a 2 px ink outline. `tone` fills it with the role colors (soft = second color). */
 export function Card({
   title,
   children,
@@ -57,8 +62,7 @@ export function Card({
 }
 
 /**
- * Big colorful tile (like a category tile). Pass `role` to use one role's color, or leave it to use the
- * active theme. `image` is an optional photo URL (see web/src/lib/images.ts); give it empty `alt` as it is decorative.
+ * Big tile with an ink outline. Pass `role` to fill it with one role's color, or leave it paper. `image` is an optional photo URL (see web/src/lib/images.ts); give it empty `alt` as it is decorative.
  */
 export function Tile({
   title,
@@ -97,18 +101,18 @@ export function Tile({
   );
 }
 
-/** Price in VND. With a regular price it shows the old price struck out and a discount badge. */
+/** Price (see `formatMoney`). With a regular price it shows the old price struck out and a discount badge. */
 export function Price({ price, regular }: { price: number; regular?: number }) {
   const hasDiscount = regular !== undefined && regular > price;
   const pct = hasDiscount ? discountPct(regular, price) : 0;
   return (
     <span className="price">
-      <span className="price-now">{formatVnd(price)}</span>
+      <span className="price-now">{formatMoney(price)}</span>
       {hasDiscount && (
         <>
           <del className="price-was">
             <span className="sr-only">Regular price </span>
-            {formatVnd(regular)}
+            {formatMoney(regular)}
           </del>
           <span className="discount-badge">
             <span className="sr-only">Discount </span>-{pct}%
@@ -154,11 +158,7 @@ export function EmptyState({
 }) {
   return (
     <div className="empty">
-      <svg className="empty-art" width="72" height="72" viewBox="0 0 72 72" fill="none" aria-hidden="true" focusable="false">
-        <circle cx="36" cy="36" r="32" stroke="currentColor" strokeWidth="3" />
-        <circle cx="36" cy="36" r="19" stroke="currentColor" strokeWidth="3" strokeDasharray="4 6" />
-        <circle cx="36" cy="36" r="5" fill="currentColor" />
-      </svg>
+      <Star kind="star9" color="var(--role-2)" size={72} />
       <h2>{title}</h2>
       {children && <p>{children}</p>}
       {action}
