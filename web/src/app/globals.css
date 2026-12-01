@@ -179,7 +179,7 @@ main:focus { outline: none; }
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
 }
-.logo { display: inline-flex; align-items: center; gap: var(--sp-2); text-decoration: none; color: var(--ink); font-family: var(--font-display); font-weight: 800; font-size: 1.2rem; flex: none; min-height: 44px; }
+.logo { display: inline-flex; align-items: center; gap: var(--sp-2); text-decoration: none; color: var(--ink); font-family: var(--font-display); font-weight: 800; font-size: 1.2rem; flex: none; min-height: 44px; min-width: 44px; }
 .logo:hover { color: var(--ink); }
 .logo-text { display: none; }
 .search { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--sp-2); background: var(--accent-soft); border: 2px solid transparent; border-radius: var(--r-pill); padding: 0 var(--sp-4); color: var(--accent-ink); transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease); }
@@ -207,7 +207,7 @@ main:focus { outline: none; }
 @media (max-width: 359px) { .tabs-bottom .tab { font-size: 0.62rem; } }
 .tab { display: flex; align-items: center; gap: var(--sp-3); text-decoration: none; color: var(--muted); font-weight: 600; border-radius: var(--r-md); transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease); }
 .tab:active { transform: scale(0.95); }
-.tabs-bottom .tab { flex-direction: column; justify-content: center; gap: 2px; font-size: 0.7rem; height: 100%; padding: var(--sp-1) 2px; margin: 0; position: relative; }
+.tabs-bottom .tab { flex-direction: column; justify-content: center; gap: 2px; font-size: 0.75rem; height: 100%; padding: var(--sp-1) 2px; margin: 0; position: relative; }
 .tabs-bottom .tab span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tabs-bottom .tab[aria-current="page"] { color: var(--accent-strong); }
 .tabs-bottom .tab[aria-current="page"]::before { content: ""; position: absolute; top: 6px; width: 48px; height: 30px; border-radius: var(--r-pill); background: var(--accent-soft); z-index: -1; animation: pop var(--dur) var(--ease); }

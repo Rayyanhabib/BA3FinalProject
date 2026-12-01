@@ -15,6 +15,13 @@ export function Footer() {
     router.push("/");
   }
 
+  // A signed-in user is sent straight back home from "/", so changing role signs out first.
+  async function onChangeRole(e: React.MouseEvent) {
+    if (!user) return;
+    e.preventDefault();
+    await onSignOut();
+  }
+
   return (
     <footer className="footer">
       <div className="footer-inner">
@@ -27,7 +34,9 @@ export function Footer() {
             <Link href={LIMITS_PATH}>Limits and honesty</Link>
           </li>
           <li>
-            <Link href="/">Change role</Link>
+            <Link href="/" onClick={onChangeRole}>
+              Change role
+            </Link>
           </li>
           {user && (
             <li>

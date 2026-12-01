@@ -87,6 +87,7 @@
 
 /* Schedule: week strip, then the chosen day */
 .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--sp-1); margin: 0 0 var(--sp-5); padding: 0; list-style: none; }
+@media (max-width: 359px) { .week { grid-template-columns: repeat(7, 44px); overflow-x: auto; padding-bottom: var(--sp-1); } }
 .dayBtn { width: 100%; min-height: 72px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: var(--sp-2) 0; border-radius: var(--r-md); border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; transition: background var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease); }
 .dayBtn:active { transform: scale(0.95); }
 .dayBtn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }

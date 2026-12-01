@@ -43,6 +43,14 @@ export function TopBar({ role }: { role: Role }) {
     router.push("/");
   }
 
+  // A signed-in user is sent home from "/", so changing role signs out first.
+  async function onSwitchRole(e: React.MouseEvent) {
+    setOpen(false);
+    if (!user) return;
+    e.preventDefault();
+    await onSignOut();
+  }
+
   const homeHref = NAV_TABS[role][0].href;
   const searchLabel = role === "shopper" ? "Search items or stores" : role === "store" ? "Search your listings" : "Search offers";
   // Cart (shopper) or notification bell (charity). Stores get neither.
@@ -111,8 +119,8 @@ export function TopBar({ role }: { role: Role }) {
               <Link href={LIMITS_PATH} role="menuitem">
                 Limits and honesty
               </Link>
-              <Link href="/" role="menuitem">
-                Switch system
+              <Link href="/" role="menuitem" onClick={onSwitchRole}>
+                Change role
               </Link>
             </div>
           )}
