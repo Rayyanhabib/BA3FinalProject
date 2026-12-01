@@ -30,7 +30,7 @@ export function isRole(value: string | null): value is Role {
 
 /** Words and icon for each role, shared by the chooser, sign-in and sign-up. */
 export const ROLE_META: Record<Role, { icon: IconName; label: string; noun: string; line: string }> = {
-  shopper: { icon: "cart", label: "Shopper", noun: "a shopper", line: "Find fresh food at a lower price, near you." },
-  store: { icon: "store", label: "Store", noun: "a store", line: "List what is left and see what will sell." },
-  charity: { icon: "heart", label: "Charity", noun: "a charity", line: "Receive unsold food for people who need it." },
+  shopper: { icon: "cart", label: "Shopper", noun: "a shopper", line: "Fresh local food at friendly prices." },
+  store: { icon: "store", label: "Store", noun: "a store", line: "Turn leftovers into sales and plan tomorrow's batch." },
+  charity: { icon: "heart", label: "Charity", noun: "a charity", line: "Receive surplus food to feed neighbors and cut local waste." },
 };

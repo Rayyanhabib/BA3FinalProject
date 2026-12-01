@@ -1,6 +1,5 @@
 .wrap { display: grid; gap: var(--sp-5); }
 .back { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: 44px; padding-right: var(--sp-3); color: var(--ink); font-weight: 600; text-decoration: none; justify-self: start; }
-.back:hover { text-decoration: underline; }
 
 .head { display: grid; gap: var(--sp-1); }
 .eyebrow { display: inline-block; justify-self: start; margin: 0 0 var(--sp-2); padding: 2px var(--sp-3); background: var(--role); border: var(--outline); border-radius: var(--r-pill); font-weight: 600; font-size: 0.875rem; }
@@ -24,7 +23,7 @@
 .switch { display: grid; gap: var(--sp-1); text-align: center; justify-items: center; }
 .switch p { margin: 0; color: var(--ink-soft); }
 .demo { display: grid; justify-items: center; gap: var(--sp-1); }
-.quiet { background: none; border: 0; padding: 0 var(--sp-3); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.quiet { color: var(--role-deep); background: none; border: 0; padding: 0 var(--sp-3); font: inherit; font-weight: 600; cursor: pointer; }
 .quiet:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .summary { margin: 0 0 var(--sp-4); display: grid; gap: var(--sp-2); }
