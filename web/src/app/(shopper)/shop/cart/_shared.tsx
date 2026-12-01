@@ -94,6 +94,8 @@ export async function loadCart(): Promise<Cart> {
   return api.shop.cart();
 }
 
+export const CURRENCY_MESSAGE = "Your cart has items from another region. Check out or remove them to start a new cart.";
+
 /** Adds or updates a listing in the same sample cart used by the cart and checkout pages. */
 export async function addListingToCart(listing: ShopListing, quantity: number): Promise<Cart> {
   if (!USE_SAMPLES) return notified(await api.shop.setCartQuantity(listing.id, quantity));
@@ -108,7 +110,10 @@ export async function addListingToCart(listing: ShopListing, quantity: number): 
     line_total_vnd: listing.price_vnd * quantity,
     available: listing.quantity > 0,
     pickup_end: listing.pickup_end,
+    currency: listing.currency ?? "USD",
   };
+  const mixed = cart.lines.some((l) => l.available && l.listing_id !== listing.id && (l.currency ?? "USD") !== nextLine.currency);
+  if (mixed) throw new Error(CURRENCY_MESSAGE);
   const found = cart.lines.some((line) => line.listing_id === listing.id);
   const next = withLines(found
     ? cart.lines.map((line) => line.listing_id === listing.id ? nextLine : line)
