@@ -63,7 +63,7 @@ export function TopBar({ role }: { role: Role }) {
 
   return (
     <header className="topbar">
-      <Logo href={homeHref} />
+      <Logo href={homeHref} responsive size={26} role={role} />
       <form className="search" role="search" onSubmit={onSearch}>
         <label htmlFor="global-search" className="sr-only">
           {searchLabel}

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BRAND_NAME, LIMITS_PATH } from "@/lib/brand";
+import { Logo } from "./Logo";
+import { LIMITS_PATH, SLOGAN } from "@/lib/brand";
 import { useSession } from "@/lib/session";
 
 /** Site footer, rendered once by the root layout. On phones it keeps clear of the fixed tab bar (see globals.css). */
@@ -25,9 +26,9 @@ export function Footer() {
   return (
     <footer className="footer">
       <div className="footer-inner">
-        <div>
-          <p className="footer-brand">{BRAND_NAME}</p>
-          <p className="footer-tag">Good food, before closing.</p>
+        <div className="footer-brand">
+          <Logo size={20} />
+          <p className="footer-tag">{SLOGAN}</p>
         </div>
         <ul className="footer-links">
           <li>
@@ -48,7 +49,6 @@ export function Footer() {
             </>
           )}
         </ul>
-        <p className="footer-copy">&copy; 2026 {BRAND_NAME}</p>
       </div>
     </footer>
   );
