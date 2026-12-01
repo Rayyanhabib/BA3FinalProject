@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { api } from "@/lib/api";
+import { api, USE_SAMPLES } from "@/lib/api";
 import { Card, ErrorMessage, Skeleton } from "@/components/ui";
 import type { Backtest } from "@/lib/types";
 import { ConnectedOnly } from "../forecast/_shared/Connected";
 import { dayMonth, plural, weekday } from "../forecast/_shared/helpers";
 import { useAsync } from "../forecast/_shared/useAsync";
+import { spreadDays } from "./_sampleDays";
 import styles from "./insights.module.css";
 
 type Daily = Backtest["daily"];
@@ -132,7 +133,8 @@ function takeaways(b: Backtest): string[] {
 
 function BacktestCard({ storeId }: { storeId: number }) {
   const bt = useAsync(() => api.forecast.backtest(storeId), [storeId]);
-  const b = bt.data;
+  const raw = bt.data;
+  const b = raw && USE_SAMPLES ? { ...raw, daily: spreadDays(raw.daily) } : raw;
   return (
     <Card title="Last 28 days">
       {bt.error && !b && <ErrorMessage message={bt.error} onRetry={bt.reload} />}
