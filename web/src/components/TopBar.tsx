@@ -40,14 +40,6 @@ export function TopBar({ role }: { role: Role }) {
     router.push("/");
   }
 
-  // A signed-in user is sent home from "/", so changing role signs out first.
-  async function onSwitchRole(e: React.MouseEvent) {
-    setOpen(false);
-    if (!user) return;
-    e.preventDefault();
-    await onSignOut();
-  }
-
   const homeHref = NAV_TABS[role][0].href;
   // Shoppers get a cart icon (opens the cart drawer); every role gets the bell (opens the notifications drawer).
   const bellBadge = role === "charity" ? badge : 0;
@@ -105,9 +97,6 @@ export function TopBar({ role }: { role: Role }) {
                   </Link>
                 </>
               )}
-              <Link href="/" role="menuitem" onClick={onSwitchRole}>
-                Change role
-              </Link>
             </div>
           )}
         </div>

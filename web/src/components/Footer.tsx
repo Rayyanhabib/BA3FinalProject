@@ -1,14 +1,14 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Logo } from "./Logo";
-import { SLOGAN } from "@/lib/brand";
+import { LOGIN_PATH, SIGNUP_PATH, SLOGAN } from "@/lib/brand";
 import { useSession } from "@/lib/session";
 
 /** Site footer, rendered once by the root layout. On phones it keeps clear of the fixed tab bar (see globals.css). */
 export function Footer() {
   const router = useRouter();
+  const pathname = usePathname();
   const { user, signOut } = useSession();
 
   async function onSignOut() {
@@ -16,12 +16,8 @@ export function Footer() {
     router.push("/");
   }
 
-  // A signed-in user is sent straight back home from "/", so changing role signs out first.
-  async function onChangeRole(e: React.MouseEvent) {
-    if (!user) return;
-    e.preventDefault();
-    await onSignOut();
-  }
+  // The sign-in pages (role chooser, login, sign up) have no footer.
+  if (pathname === "/" || pathname === LOGIN_PATH || pathname === SIGNUP_PATH) return null;
 
   return (
     <footer className="footer">
@@ -33,11 +29,6 @@ export function Footer() {
         <ul className="footer-links">
           {user && (
             <>
-              <li>
-                <Link href="/" onClick={onChangeRole}>
-                  Change role
-                </Link>
-              </li>
               <li>
                 <button type="button" onClick={onSignOut}>
                   Sign out

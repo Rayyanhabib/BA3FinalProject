@@ -4,14 +4,14 @@ Words: **Playful, Approachable, Warmhearted.** Slogan: "Good for your wallet, gr
 
 Role names: Shopper, Store and Community partner (the code id, routes and tokens stay `charity`).
 
-Look: chic and simple. Cream paper, ink text and 2 px ink outlines, round shapes, lots of space, big tap targets (44 px minimum). The role color appears on buttons, the active tab and one accent shape. Light theme only. Shared files (`globals.css`, `components/`, `lib/brand.ts`) belong to the design system; pages add `page.tsx` and their own `*.module.css`.
+Look: chic and simple. White page, ink text and 2 px ink outlines, round shapes, lots of space, big tap targets (44 px minimum). The role color appears on buttons, the active tab and one accent shape. Light theme only. Shared files (`globals.css`, `components/`, `lib/brand.ts`) belong to the design system; pages add `page.tsx` and their own `*.module.css`.
 
 ## Tokens (`src/app/globals.css`)
 
 | Group | Tokens |
 |---|---|
-| Neutrals | `--cream` #FBF6EE (page), `--paper` #FFFFFF (cards), `--ink` #1B1714 (text, outlines), `--ink-soft` #6B625A, `--line` #E6DCCD, `--alert` #D92D20 |
-| Short names | `--page` = cream, `--surface` = paper, `--muted` = ink-soft |
+| Neutrals | `--page` #FFFFFF (page, top bar, tabs, footer, sheets, drawers), `--paper` #FFFFFF (cards), `--cream` #FBF6EE (soft tint only: muted chips, photo frames, grouped sections, never the page), `--ink` #1B1714 (text, outlines), `--ink-soft` #6B625A, `--line` #E6DCCD, `--alert` #D92D20 |
+| Short names | `--surface` = paper, `--muted` = ink-soft |
 | Role (active) | `--role` fill, `--role-2` photo frames and tags, `--role-deep` text on cream |
 | All roles | `--shopper` #FF7A45 / `--shopper-2` #FFB8C8 / `--shopper-deep` #B93A14; `--store` #3CC47C / `--store-2` #FFDE7A / `--store-deep` #176B43; `--charity` #9D82FF / `--charity-2` #E2D8FF / `--charity-deep` #4F36A8 |
 | Logo pill | `--butter` #FFDE7A |
@@ -23,7 +23,7 @@ Look: chic and simple. Cream paper, ink text and 2 px ink outlines, round shapes
 
 `AppShell` sets `data-role="shopper|store|charity"`, which switches `--role`, `--role-2`, `--role-deep`. Outside a shell the role is shopper. To show another role's colors in place, set `data-role` on any element.
 
-Rules: **Ink text on every colored fill, never white.** Use `--role-deep` for colored text on cream. `--alert` red only for "Only N left" style warnings and errors, same in every role. Do not add colors. Old names (`--accent*`, `--green-*`, `--shopper-accent`, `--red-700`, ...) still work as aliases onto the new tokens, but use the new ones in new code.
+Rules: **Ink text on every colored fill, never white.** Use `--role-deep` for colored text on white. `--alert` red only for "Only N left" style warnings and errors, same in every role. Do not add colors. Old names (`--accent*`, `--green-*`, `--shopper-accent`, `--red-700`, ...) still work as aliases onto the new tokens, but use the new ones in new code.
 
 Type: Playpen Sans for nearly everything (headings 700 to 800, body 400, labels 500 to 600). Playwrite US Modern (`.script` or `var(--font-script)`) only for short taglines and notes, never for buttons or prices.
 
@@ -43,7 +43,7 @@ Type: Playpen Sans for nearly everything (headings 700 to 800, body 400, labels 
 | `StatusChip` | `status`, `label` | Text plus fill; red is only for bad states. |
 | `EmptyState`, `ErrorMessage`, `Skeleton` | as before | Skeleton is a static block. |
 | `ToastProvider`, `useToast()` | `show(message, { tone, ms })` | Top right below the top bar (full width on phones), stacks down, above the drawer. |
-| `BottomSheet` | `open`, `onClose`, `title`, children | Cream sheet, ink outline. |
+| `BottomSheet` | `open`, `onClose`, `title`, children | White sheet, ink outline. |
 | `StepHeader`, `Stepper`, `StickyActionBar`, `PageHeader`, `SuccessCheck` | as before | Stepper buttons use `--role`. |
 
 Layout parts (do not re-implement): `AppShell`, `AuthShell`, `TopBar`, `TabNav` (bottom bar on phones, left rail from 768 px; active tab is a `--role` pill with an ink outline), `Footer` (logo, slogan, sign-out links). The top bar has the logo, a cart icon (shopper) or bell (charity) and the profile menu; there is no search field in it.
