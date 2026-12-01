@@ -197,7 +197,7 @@ Write commit messages as `<type>: <description>`, with the same types as branche
 
 Use these in the web app, the deck and the book's graphics. Do not add other colors.
 
-- **Name:** Make That Two! **Brand words:** Playful, Approachable, Warmhearted. **Slogan:** "Good food, good mood, make it two."
+- **Name:** Make That Two! **Brand words:** Playful, Approachable, Warmhearted. **Slogan:** "Good for your wallet, great for the planet."
 - **Fonts:** Playpen Sans for nearly everything; Playwrite US Modern only for short taglines and notes.
 - **Logo:** stacked wordmark, "Make" over a small tilted yellow "That" sticker over "Two!" with an orange exclamation mark and a wavy pink underline. App icon: two overlapping circles.
 - **Role colors** (two colors plus a deep shade for text; ink text on every colored fill):
