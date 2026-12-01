@@ -44,7 +44,17 @@ export default function ListingPage() {
 
   return (
     <>
-      <PageHeader title={l ? l.item_name : "Listing"} backHref="/shop" />
+      <PageHeader
+        title={l ? l.item_name : "Listing"}
+        backHref="/shop"
+        actions={
+          pct > 0 ? (
+            <span className={styles.stickerSlot}>
+              <DiscountSticker label={`-${pct}%`} size={76} />
+            </span>
+          ) : undefined
+        }
+      />
       {loading && (
         <div aria-busy="true" aria-label="Loading">
           <Skeleton height={260} radius={22} />
@@ -58,7 +68,6 @@ export default function ListingPage() {
           <div className={styles.heroPhoto}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={photo.src} alt={photo.alt} />
-            {pct > 0 && <DiscountSticker label={`-${pct}%`} />}
           </div>
 
           <div className={styles.detailBody}>
