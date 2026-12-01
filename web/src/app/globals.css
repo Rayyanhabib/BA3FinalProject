@@ -231,6 +231,8 @@ main:focus { outline: none; }
 /* Never hidden behind the fixed bottom tab bar. */
 body:has(.tabs-bottom) .footer { padding-bottom: calc(var(--sp-6) + var(--bottom-h)); }
 @media (min-width: 768px) { body:has(.tabs-bottom) .footer { padding-bottom: var(--sp-6); } }
+body:has(.action-bar) .footer { padding-bottom: calc(var(--sp-6) + var(--bottom-h) + 96px); }
+@media (min-width: 768px) { body:has(.action-bar) .footer { padding-bottom: calc(var(--sp-6) + 96px); } }
 .footer-inner { max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-8); align-items: center; justify-content: space-between; }
 .footer-brand { font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; color: var(--ink); margin: 0; }
 .footer-tag { margin: 0; }
