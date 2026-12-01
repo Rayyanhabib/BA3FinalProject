@@ -4,8 +4,9 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Icon } from "@/components/icons";
 import { BottomSheet, Button, EmptyState, ErrorMessage, PageHeader } from "@/components/ui";
+import { useLocation } from "@/lib/location";
 import { loadCategories, loadListings } from "./_data";
-import { ListingGrid, SkeletonTiles, styles, useAsync } from "./_parts";
+import { ListingGrid, LocationCard, PlaceChip, SkeletonTiles, styles, useAsync } from "./_parts";
 
 type Sort = "newest" | "discount";
 const SORTS: { key: Sort; label: string }[] = [
@@ -42,15 +43,28 @@ function Browse() {
     setSheet(true);
   }
 
-  const categories = useAsync(loadCategories, []);
-  const results = useAsync(() => loadListings({ q, category, sort }), [q, category, sort]);
+  const { region, ready } = useLocation();
+  const regionId = region?.id;
+  const categories = useAsync(() => loadCategories(regionId), [regionId]);
+  const results = useAsync(() => (regionId ? loadListings({ q, category, sort, region: regionId }) : Promise.resolve([])), [q, category, sort, regionId]);
   const categoryLabel = categories.data?.find((c) => c.key === category)?.label ?? category;
   const filterCount = (category ? 1 : 0) + (sort !== "newest" ? 1 : 0);
   const anyFilter = Boolean(q || category || sort !== "newest");
 
+  if (!ready) return <SkeletonTiles />;
+  if (!region) {
+    return (
+      <>
+        <PageHeader title="Browse" />
+        <LocationCard />
+      </>
+    );
+  }
+
   return (
     <>
       <PageHeader title="Browse" />
+      <PlaceChip />
 
       <div className={styles.searchRow}>
         <form

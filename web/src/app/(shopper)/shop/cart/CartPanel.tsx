@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, EmptyState, ErrorMessage, ListingCard, Skeleton, Stepper, useToast } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
+import { useLocation } from "@/lib/location";
 import { discountPct, formatMoney, formatTime } from "@/lib/format";
 import type { Cart, CartLine, ShopListing } from "@/lib/types";
 import { loadListing, loadListings, loadStore } from "../browse/_data";
@@ -14,7 +15,7 @@ import s from "./shop.module.css";
 const STORE_CATEGORY: Record<string, string> = { bakery: "bread", rice: "rice", dessert: "dessert", salad: "salad", noodle: "noodle" };
 
 /** Other in-stock listings like the one that went away: same category, else same kind of store. */
-async function findSimilar(line: CartLine): Promise<ShopListing[]> {
+async function findSimilar(line: CartLine, region?: string): Promise<ShopListing[]> {
   let category = "";
   try {
     category = (await loadListing(line.listing_id)).category;
@@ -25,20 +26,22 @@ async function findSimilar(line: CartLine): Promise<ShopListing[]> {
       category = "";
     }
   }
-  const rows = await loadListings({ category: category || undefined, sort: "discount" });
-  return rows.filter((l) => l.id !== line.listing_id && l.quantity > 0).slice(0, 8);
+  const rows = await loadListings({ category: category || undefined, sort: "discount", region });
+  return rows.filter((l) => l.id !== line.listing_id && l.quantity > 0 && (l.currency ?? "USD") === (line.currency ?? "USD")).slice(0, 8);
 }
 
 function SimilarRow({ line, onAdded }: { line: CartLine; onAdded: () => void }) {
   const toast = useToast();
+  const { region } = useLocation();
+  const regionId = region?.id;
   const [items, setItems] = useState<ShopListing[] | null>(null);
   useEffect(() => {
     let cancelled = false;
-    findSimilar(line).then((r) => !cancelled && setItems(r)).catch(() => !cancelled && setItems([]));
+    findSimilar(line, regionId).then((r) => !cancelled && setItems(r)).catch(() => !cancelled && setItems([]));
     return () => {
       cancelled = true;
     };
-  }, [line]);
+  }, [line, regionId]);
 
   async function add(l: ShopListing) {
     try {
@@ -64,8 +67,8 @@ function SimilarRow({ line, onAdded }: { line: CartLine; onAdded: () => void }) 
               photoAlt={photo.alt}
               name={l.item_name}
               shop={l.store.name}
-              price={formatMoney(l.price_vnd)}
-              comparePrice={pct > 0 ? formatMoney(l.regular_price_vnd) : undefined}
+              price={formatMoney(l.price_vnd, l.currency)}
+              comparePrice={pct > 0 ? formatMoney(l.regular_price_vnd, l.currency) : undefined}
               discountLabel={pct > 0 ? `-${pct}%` : undefined}
               onAdd={() => add(l)}
             />
@@ -168,7 +171,7 @@ export function CartPanel({ onCheckout }: { onCheckout?: () => void }) {
                     <div className={s.lineBody}>
                       <h3 className={s.lineTitle}>{l.item_name}</h3>
                       <p className={s.lineMeta}>
-                        {formatMoney(l.price_vnd)} · until {formatTime(l.pickup_end)}
+                        {formatMoney(l.price_vnd, l.currency)} · until {formatTime(l.pickup_end)}
                       </p>
                       <div className={s.lineBottom}>
                         <div className={s.miniStepper}>
@@ -180,7 +183,7 @@ export function CartPanel({ onCheckout }: { onCheckout?: () => void }) {
                             onChange={(q) => run((c) => changeQuantity(c, l.listing_id, q))}
                           />
                         </div>
-                        <span className={s.lineTotal}>{formatMoney(l.line_total_vnd)}</span>
+                        <span className={s.lineTotal}>{formatMoney(l.line_total_vnd, l.currency)}</span>
                         <button type="button" className={s.remove} disabled={busy} aria-label={`Remove ${l.item_name}`} onClick={() => remove(l)}>
                           Remove
                         </button>
@@ -237,7 +240,7 @@ export function CartPanel({ onCheckout }: { onCheckout?: () => void }) {
               <span className={s.footLabel}>
                 Total · {count} {count === 1 ? "item" : "items"}
               </span>
-              <span className={s.footTotal}>{formatMoney(cart.total_vnd)}</span>
+              <span className={s.footTotal}>{formatMoney(cart.total_vnd, available[0]?.currency)}</span>
             </div>
             {available.length > 0 ? (
               <Button block href="/shop/checkout" onClick={onCheckout}>

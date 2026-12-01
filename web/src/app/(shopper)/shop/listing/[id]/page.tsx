@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Button, DiscountSticker, ErrorMessage, PageHeader, Price, Skeleton, Stepper, StickyActionBar, useToast } from "@/components/ui";
+import { Button, DiscountSticker, ErrorMessage, PageHeader, Skeleton, Stepper, StickyActionBar, useToast } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
-import { discountPct, formatWindow } from "@/lib/format";
+import { discountPct, formatMoney, formatWindow } from "@/lib/format";
 import { addListingToCart } from "../../cart/_shared";
 import { loadListing } from "../../browse/_data";
 import { photoForListing, styles, useAsync } from "../../browse/_parts";
@@ -105,7 +105,14 @@ export default function ListingPage() {
       {l && (
         <>
           <div className="action-spacer" />
-          <StickyActionBar price={<Price price={l.price_vnd * qty} regular={pct > 0 ? l.regular_price_vnd * qty : undefined} />}>
+          <StickyActionBar
+            price={
+              <span className="price">
+                <span className="price-now">{formatMoney(l.price_vnd * qty, l.currency)}</span>
+                {pct > 0 && <s className="price-was">{formatMoney(l.regular_price_vnd * qty, l.currency)}</s>}
+              </span>
+            }
+          >
             <Button onClick={addToCart} disabled={busy || soldOut}>
               {soldOut ? "Sold out" : busy ? "Adding..." : added ? "Update cart" : "Add to cart"}
             </Button>

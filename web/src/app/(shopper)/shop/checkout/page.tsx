@@ -159,7 +159,7 @@ export default function CheckoutPage() {
                           <span>
                             {l.quantity} x {l.item_name}
                           </span>
-                          <span>{formatMoney(l.line_total_vnd)}</span>
+                          <span>{formatMoney(l.line_total_vnd, l.currency)}</span>
                         </li>
                       ))}
                     </ul>
@@ -194,7 +194,7 @@ export default function CheckoutPage() {
             </p>
           </div>
           <div className="action-spacer" />
-          <StickyActionBar price={<span className={s.lineTotal}>{formatMoney(total)}</span>} note="Total">
+          <StickyActionBar price={<span className={s.lineTotal}>{formatMoney(total, lines[0]?.currency)}</span>} note="Total">
             <Button disabled={noSlot || busy} onClick={pay}>
               {busy ? "Placing order..." : "Place order"}
             </Button>

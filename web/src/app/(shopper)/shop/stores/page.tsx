@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { Icon } from "@/components/icons";
 import { Button, EmptyState, ErrorMessage, PageHeader } from "@/components/ui";
+import { useLocation } from "@/lib/location";
 import { loadStores } from "../browse/_data";
-import { SkeletonTiles, StoreGrid, styles, useAsync } from "../browse/_parts";
+import { LocationCard, PlaceChip, SkeletonTiles, StoreGrid, styles, useAsync } from "../browse/_parts";
 import { StoreMap } from "./_map";
 
 export default function StoresPage() {
@@ -12,11 +13,24 @@ export default function StoresPage() {
   const [q, setQ] = useState("");
   const [view, setView] = useState<"list" | "map">("list");
   const [selected, setSelected] = useState<number | null>(null);
-  const stores = useAsync(() => loadStores({ q, sort: "rating" }), [q]);
+  const { region, ready } = useLocation();
+  const regionId = region?.id;
+  const stores = useAsync(() => (regionId ? loadStores({ q, sort: "rating", region: regionId }) : Promise.resolve([])), [q, regionId]);
+
+  if (!ready) return <SkeletonTiles count={4} />;
+  if (!region) {
+    return (
+      <>
+        <PageHeader title="Stores" />
+        <LocationCard />
+      </>
+    );
+  }
 
   return (
     <>
       <PageHeader title="Stores" />
+      <PlaceChip />
 
       <div className={styles.searchRow}>
         <form

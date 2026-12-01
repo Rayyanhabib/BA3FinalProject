@@ -3,16 +3,30 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Button, EmptyState, ErrorMessage, PageHeader } from "@/components/ui";
+import { useLocation } from "@/lib/location";
 import { loadCategories, loadListings } from "./browse/_data";
-import { ListingGrid, SkeletonTiles, styles, useAsync } from "./browse/_parts";
+import { ListingGrid, LocationCard, PlaceChip, SkeletonTiles, styles, useAsync } from "./browse/_parts";
 
 function Home() {
-  const categories = useAsync(loadCategories, []);
-  const listings = useAsync(() => loadListings({ sort: "newest", limit: 8 }), []);
+  const { region, ready } = useLocation();
+  const regionId = region?.id;
+  const categories = useAsync(() => (regionId ? loadCategories(regionId) : Promise.resolve([])), [regionId]);
+  const listings = useAsync(() => (regionId ? loadListings({ sort: "newest", limit: 8, region: regionId }) : Promise.resolve([])), [regionId]);
+
+  if (!ready) return <SkeletonTiles count={4} />;
+  if (!region) {
+    return (
+      <>
+        <PageHeader title="Welcome" />
+        <LocationCard />
+      </>
+    );
+  }
 
   return (
     <>
       <PageHeader title="Fresh picks tonight" />
+      <PlaceChip />
 
       <nav className={styles.pills} aria-label="Categories">
         {categories.data?.map((c) => (
