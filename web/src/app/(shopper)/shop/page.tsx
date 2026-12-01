@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Icon } from "@/components/icons";
 import { Button, CategoryTile, Carousel, Drawer, EmptyState, ErrorMessage, type CarouselControls } from "@/components/ui";
 import { useLocation } from "@/lib/location";
@@ -30,16 +31,26 @@ function Arrows({ label, controls }: { label: string; controls: React.RefObject<
   );
 }
 
-export default function ShopHomePage() {
+function Home() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const q = params.get("q") ?? "";
+  const tag = params.get("tag") ?? "all";
   const { region, ready } = useLocation();
   const regionId = region?.id;
   const market = region?.country === "VN" ? "VN" : "US";
 
   const [placeOpen, setPlaceOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [q, setQ] = useState("");
-  const [tag, setTag] = useState("all");
   const [sort, setSort] = useState<Sort>("newest");
+  function setTag(id: string) {
+    const sp = new URLSearchParams(params.toString());
+    if (id === "all") sp.delete("tag");
+    else sp.set("tag", id);
+    const qs = sp.toString();
+    router.replace(qs ? `/shop?${qs}` : "/shop");
+  }
+
   const [category, setCategory] = useState("");
   const [draftSort, setDraftSort] = useState<Sort>("newest");
   const [draftCategory, setDraftCategory] = useState("");
@@ -84,10 +95,9 @@ export default function ShopHomePage() {
   const searching = Boolean(q.trim() || filterCount > 0);
 
   function clearAll() {
-    setQ("");
     setCategory("");
     setSort("newest");
-    setTag("all");
+    router.replace("/shop");
   }
 
   return (
@@ -103,13 +113,6 @@ export default function ShopHomePage() {
             <path d="M6 9l6 6 6-6" />
           </svg>
         </button>
-        <form className={s.search} role="search" onSubmit={(e) => e.preventDefault()}>
-          <Icon name="search" size={20} />
-          <label htmlFor="home-q" className="sr-only">
-            Search food, stores or categories
-          </label>
-          <input id="home-q" type="search" enterKeyHint="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" />
-        </form>
         <Button
           variant="secondary"
           onClick={() => {
@@ -164,7 +167,9 @@ export default function ShopHomePage() {
           <section aria-labelledby="lane-h" className={s.lane}>
             <div className="section-header">
               <div className="section-header-main">
-                <h2 id="lane-h">{lane === "popular" ? "Popular tonight" : "Just listed"}</h2>
+                <h2 id="lane-h" className="sr-only">
+                  Food near you
+                </h2>
                 <div className={s.segment} role="group" aria-label="Order">
                   <button type="button" aria-pressed={lane === "popular"} onClick={() => setLane("popular")}>
                     Popular
@@ -274,5 +279,13 @@ export default function ShopHomePage() {
         </Drawer>
       )}
     </>
+  );
+}
+
+export default function ShopHomePage() {
+  return (
+    <Suspense fallback={<SkeletonTiles count={4} />}>
+      <Home />
+    </Suspense>
   );
 }
