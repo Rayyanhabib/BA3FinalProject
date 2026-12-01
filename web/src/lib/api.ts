@@ -96,32 +96,69 @@ function setSampleRole(role: T.Role | null) {
   else window.localStorage.removeItem(ROLE_KEY);
 }
 
+// Small change events so shared parts of the page (top bar, tabs, redirects) stay in step.
+type AuthListener = (user: T.User | null) => void;
+const authListeners = new Set<AuthListener>();
+const cartListeners = new Set<() => void>();
+export function onAuthChange(fn: AuthListener): () => void {
+  authListeners.add(fn);
+  return () => authListeners.delete(fn);
+}
+export function onCartChange(fn: () => void): () => void {
+  cartListeners.add(fn);
+  return () => cartListeners.delete(fn);
+}
+const emitAuth = (user: T.User | null) => authListeners.forEach((fn) => fn(user));
+const emitCart = () => cartListeners.forEach((fn) => fn());
+function tap<R>(promise: Promise<R>, after: (value: R) => void): Promise<R> {
+  return promise.then((value) => {
+    after(value);
+    return value;
+  });
+}
+
+// Sample mode keeps a small in-memory cart so the cart count changes like the real one.
+const sampleCartQty = new Map<number, number>([[S.sampleCart.lines[0].listing_id, S.sampleCart.lines[0].quantity]]);
+function sampleCartNow(): T.Cart {
+  const base = S.sampleCart.lines[0];
+  const lines = [...sampleCartQty].map(([id, quantity]) => ({
+    ...base,
+    listing_id: id,
+    quantity,
+    line_total_vnd: quantity * base.price_vnd,
+  }));
+  return { lines, total_vnd: lines.reduce((sum, l) => sum + l.line_total_vnd, 0) };
+}
+
 export const api = {
   health: () => call<T.Health>("GET", "/health", { sample: () => S.sampleHealth }),
 
   auth: {
     signup: (body: T.SignupBody) =>
-      call<T.UserResponse>("POST", "/auth/signup", {
+      tap(call<T.UserResponse>("POST", "/auth/signup", {
         body,
         sample: () => {
           setSampleRole(body.role);
           return { user: { ...S.sampleUsers[body.role], display_name: body.display_name } };
         },
-      }),
+      }), (res) => emitAuth(res.user)),
     login: (body: T.LoginBody) =>
-      call<T.UserResponse>("POST", "/auth/login", {
+      tap(call<T.UserResponse>("POST", "/auth/login", {
         body,
         sample: () => {
           setSampleRole(body.role);
           return { user: { ...S.sampleUsers[body.role], display_name: body.display_name } };
         },
-      }),
+      }), (res) => emitAuth(res.user)),
     logout: () =>
-      call<void>("POST", "/auth/logout", {
-        sample: () => {
-          setSampleRole(null);
-        },
-      }),
+      tap(
+        call<void>("POST", "/auth/logout", {
+          sample: () => {
+            setSampleRole(null);
+          },
+        }),
+        () => emitAuth(null),
+      ),
     me: () =>
       call<T.UserResponse>("GET", "/auth/me", {
         sample: () => {
@@ -147,7 +184,10 @@ export const api = {
       call<T.StoreListing>("PATCH", `/store/listings/${id}`, { body, sample: () => ({ ...S.sampleStoreListing, id, ...body }) }),
     deleteListing: (id: number) => call<void>("DELETE", `/store/listings/${id}`, { sample: () => undefined }),
     upgradeMode: () =>
-      call<T.ModeResponse>("POST", "/store/mode", { body: { mode: "connected" }, sample: () => S.sampleModeResponse }),
+      tap(call<T.ModeResponse>("POST", "/store/mode", { body: { mode: "connected" }, sample: () => S.sampleModeResponse }), () => {
+        // The tabs depend on the store mode, so reload the signed-in user.
+        void api.auth.me().then((res) => emitAuth(res.user)).catch(() => undefined);
+      }),
     orders: (params?: { status?: T.OrderStatus } & T.ListParams) =>
       call<T.List<T.StoreOrder>>("GET", "/store/orders", { query: params, sample: () => list([S.sampleStoreOrder]) }),
     pickup: (id: number, pickup_code: string) =>
@@ -223,12 +263,39 @@ export const api = {
     favorites: () => call<T.List<T.ShopStore>>("GET", "/shop/favorites", { sample: () => list([S.sampleShopStore]) }),
     addFavorite: (storeId: number) => call<void>("PUT", `/shop/favorites/${storeId}`, { sample: () => undefined }),
     removeFavorite: (storeId: number) => call<void>("DELETE", `/shop/favorites/${storeId}`, { sample: () => undefined }),
-    cart: () => call<T.Cart>("GET", "/shop/cart", { sample: () => S.sampleCart }),
+    cart: () => call<T.Cart>("GET", "/shop/cart", { sample: sampleCartNow }),
     setCartQuantity: (listingId: number, quantity: number) =>
-      call<T.Cart>("PUT", `/shop/cart/${listingId}`, { body: { quantity }, sample: () => S.sampleCart }),
-    removeFromCart: (listingId: number) => call<void>("DELETE", `/shop/cart/${listingId}`, { sample: () => undefined }),
+      tap(
+        call<T.Cart>("PUT", `/shop/cart/${listingId}`, {
+          body: { quantity },
+          sample: () => {
+            if (quantity <= 0) sampleCartQty.delete(listingId);
+            else sampleCartQty.set(listingId, quantity);
+            return sampleCartNow();
+          },
+        }),
+        emitCart,
+      ),
+    removeFromCart: (listingId: number) =>
+      tap(
+        call<void>("DELETE", `/shop/cart/${listingId}`, {
+          sample: () => {
+            sampleCartQty.delete(listingId);
+          },
+        }),
+        emitCart,
+      ),
     checkout: (body: T.CheckoutBody = { payment: "demo_paid" }) =>
-      call<T.CheckoutResponse>("POST", "/shop/checkout", { body, sample: () => S.sampleCheckout }),
+      tap(
+        call<T.CheckoutResponse>("POST", "/shop/checkout", {
+          body,
+          sample: () => {
+            sampleCartQty.clear();
+            return S.sampleCheckout;
+          },
+        }),
+        emitCart,
+      ),
     orders: (params?: { status?: T.OrderStatus } & T.ListParams) =>
       call<T.List<T.ShopOrder>>("GET", "/shop/orders", { query: params, sample: () => list([S.sampleShopOrder]) }),
     order: (id: number) => call<T.ShopOrder>("GET", `/shop/orders/${id}`, { sample: () => ({ ...S.sampleShopOrder, id }) }),
