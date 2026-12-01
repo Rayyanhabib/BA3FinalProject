@@ -10,7 +10,7 @@ export function RoleBand({ role, eyebrow, title, text }: { role: Role; eyebrow: 
     <>
       <Link href="/" className={styles.back}>
         <Icon name="back" size={20} />
-        Change role
+        Back
       </Link>
       <div className={styles.head}>
         <p className={styles.eyebrow}>{eyebrow}</p>
