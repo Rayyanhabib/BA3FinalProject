@@ -6,7 +6,7 @@ export type Role = "shopper" | "store" | "charity";
 export const ROLE_LABEL: Record<Role, string> = {
   shopper: "Shopper",
   store: "Store",
-  charity: "Charity",
+  charity: "Community partner",
 };
 
 export type IconName =

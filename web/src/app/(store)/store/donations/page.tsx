@@ -37,7 +37,7 @@ function OfferSheet({ open, onClose, onOffered }: { open: boolean; onClose: () =
     try {
       const d = await api.store.offerDonation({ item_id: Number(itemId), quantity, offer_start: toIso(todayAt(start)), offer_end: toIso(todayAt(end)) });
       onOffered(d);
-      toast.show("Offer sent to charities");
+      toast.show("Offer sent to community partners");
       setQuantity(1);
       setItemId("");
       onClose();
@@ -87,7 +87,7 @@ function OfferSheet({ open, onClose, onOffered }: { open: boolean; onClose: () =
           <input id="d-end" type="time" value={end} onChange={(e) => setEnd(e.target.value)} />
         </div>
       </div>
-      <div style={{ display: "flex", justifyContent: "center" }}><Button onClick={submit} disabled={busy}>{busy ? "Sending…" : "Offer to charities"}</Button></div>
+      <div style={{ display: "flex", justifyContent: "center" }}><Button onClick={submit} disabled={busy}>{busy ? "Sending…" : "Offer to community partners"}</Button></div>
     </BottomSheet>
   );
 }
@@ -168,7 +168,7 @@ export default function StoreDonations() {
       <BottomSheet open={!!asking} onClose={() => !busy && setAsking(null)} title="Cancel this offer?">
         {asking && (
           <>
-            <p className={styles.sheetText}>Charities will no longer see {asking.quantity} × {asking.item_name}.</p>
+            <p className={styles.sheetText}>Community partners will no longer see {asking.quantity} × {asking.item_name}.</p>
             {rowError && <ErrorMessage message={rowError} />}
             <div className={styles.sheetActions}>
               <Button variant="danger" onClick={cancel} disabled={busy}>{busy ? "Cancelling…" : "Yes, cancel offer"}</Button>

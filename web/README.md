@@ -1,6 +1,6 @@
 # Web app (frontend)
 
-Next.js (TypeScript) app with three systems: shopper, store and charity. The launch market is Indiana (US dollars, English, Eastern time). Without a backend it uses fictional sample responses: the stores, people, charities, prices and numbers are made up and are not measurements.
+Next.js (TypeScript) app with three systems: shopper, store and community partner (code id `charity`). The launch market is Indiana (US dollars, English, Eastern time). Without a backend it uses fictional sample responses: the stores, people, community partners, prices and numbers are made up and are not measurements.
 
 ## Run it locally (one command)
 
@@ -34,13 +34,13 @@ Other commands: `npm run build`, `npm run start`, `npm run typecheck`.
 | `src/app/(auth)/` | Sign in and sign up pages | #17 |
 | `src/app/(shopper)/` | Shopper pages | #21, #22 |
 | `src/app/(store)/` | Store pages | #18, #19, #20 |
-| `src/app/(charity)/` | Charity pages | #23 |
+| `src/app/(charity)/` | Community partner pages (code id `charity`) | #23 |
 
 Route groups do not appear in the URL, so each page chooses its own folder. The tabs link to these paths:
 
 - Shopper: `/shop`, `/shop/favorites`, `/shop/cart`, `/shop/orders`
 - Store: `/store`, `/store/listings`, `/store/orders`, `/store/forecast`, `/store/register`, `/store/donations`
-- Charity: `/charity`, `/charity/accepted`, `/charity/history`
+- Community partner: `/charity`, `/charity/accepted`, `/charity/history`
 - Auth: `/login`, `/signup`
 
 Each of `(shopper)`, `(store)` and `(charity)` already has a `layout.tsx` that wraps its pages in the shell, so a page only needs a `page.tsx`. A tab whose page is not built yet shows a 404.

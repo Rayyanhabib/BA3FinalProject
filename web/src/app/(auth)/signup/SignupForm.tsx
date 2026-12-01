@@ -37,7 +37,7 @@ const STEPS: Record<Role, StepDef[]> = {
     { label: "Confirm", title: "Ready to open your store?", fields: [] },
   ],
   charity: [
-    { label: "Charity", title: "What is your organization called?", fields: ["orgName"] },
+    { label: "Partner", title: "What is your organization called?", fields: ["orgName"] },
     { label: "Details", title: "Where can food reach you?", fields: ["district", "needs"] },
     PASSCODE_STEP,
     { label: "Confirm", title: "Ready to join?", fields: [] },
