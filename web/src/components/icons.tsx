@@ -1,7 +1,7 @@
 import type { IconName } from "@/lib/brand";
 
 // Our own simple line icons (24px grid, drawn for this project).
-const PATHS: Record<IconName | "bell" | "user" | "menu", string> = {
+const PATHS: Record<IconName | "bell" | "user" | "menu" | "back", string> = {
   search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm9 16-4-4",
   heart: "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z",
   cart: "M4 5h2l2 10h9l2-7H7M10 19.5h.01M16 19.5h.01",
@@ -17,10 +17,11 @@ const PATHS: Record<IconName | "bell" | "user" | "menu", string> = {
   check: "M5 12l5 5 9-10",
   bell: "M6 17V11a6 6 0 1 1 12 0v6l2 2H4l2-2Zm4 4h4",
   user: "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm-7 16c0-4 3-6 7-6s7 2 7 6",
+  back: "M15 5l-7 7 7 7",
   menu: "M4 7h16M4 12h16M4 17h16",
 };
 
-export function Icon({ name, size = 22 }: { name: IconName | "bell" | "user" | "menu"; size?: number }) {
+export function Icon({ name, size = 22 }: { name: IconName | "bell" | "user" | "menu" | "back"; size?: number }) {
   return (
     <svg
       width={size}

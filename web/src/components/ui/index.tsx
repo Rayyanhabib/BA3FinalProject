@@ -1,15 +1,24 @@
 import Link from "next/link";
 import { discountPct, formatVnd } from "@/lib/format";
 
+export { Toast, ToastProvider, useToast } from "./Toast";
+export { BottomSheet } from "./BottomSheet";
+export { Stepper } from "./Stepper";
+export { StickyActionBar } from "./StickyActionBar";
+export { PageHeader } from "./PageHeader";
+
 type ButtonProps = {
   variant?: "primary" | "secondary" | "ghost" | "danger";
+  /** Full width. */
+  block?: boolean;
+  size?: "md" | "sm";
   children: React.ReactNode;
   href?: string;
 } & React.ButtonHTMLAttributes<HTMLButtonElement>;
 
-/** Button. Pass `href` to render a link that looks the same. */
-export function Button({ variant = "primary", href, children, className = "", type = "button", ...rest }: ButtonProps) {
-  const cls = `btn btn-${variant} ${className}`.trim();
+/** Pill button, at least 48 px tall, with press feedback. Pass `href` to render a link that looks the same. */
+export function Button({ variant = "primary", block, size = "md", href, children, className = "", type = "button", ...rest }: ButtonProps) {
+  const cls = `btn btn-${variant}${block ? " btn-block" : ""}${size === "sm" ? " btn-sm" : ""} ${className}`.trim();
   if (href) {
     return (
       <Link href={href} className={cls}>
@@ -24,23 +33,67 @@ export function Button({ variant = "primary", href, children, className = "", ty
   );
 }
 
+/** Rounded card. `tone` colors it with the active role theme. */
 export function Card({
   title,
   children,
   footer,
+  tone = "plain",
   as: Tag = "section",
 }: {
   title?: string;
   children: React.ReactNode;
   footer?: React.ReactNode;
+  tone?: "plain" | "soft" | "accent";
   as?: "section" | "article" | "div";
 }) {
   return (
-    <Tag className="card">
+    <Tag className={`card${tone === "plain" ? "" : ` card-${tone}`}`}>
       {title && <h2 className="card-title">{title}</h2>}
       <div className="card-body">{children}</div>
       {footer && <div className="card-footer">{footer}</div>}
     </Tag>
+  );
+}
+
+/**
+ * Big colorful tile (like a category tile). Pass `role` to use one role's color, or leave it to use the
+ * active theme. `image` is an optional photo URL (see web/src/lib/images.ts); give it empty `alt` as it is decorative.
+ */
+export function Tile({
+  title,
+  children,
+  href,
+  role,
+  image,
+  imageAlt = "",
+}: {
+  title: string;
+  children?: React.ReactNode;
+  href?: string;
+  role?: "shopper" | "store" | "charity";
+  image?: string;
+  imageAlt?: string;
+}) {
+  const cls = `tile${role ? ` tile-${role}` : ""} press`;
+  const inner = (
+    <>
+      <div className="tile-body">
+        <h3>{title}</h3>
+        {children && <p>{children}</p>}
+      </div>
+      {image && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="tile-image" src={image} alt={imageAlt} loading="lazy" />
+      )}
+    </>
+  );
+  return href ? (
+    <Link href={href} className={cls}>
+      {inner}
+    </Link>
+  ) : (
+    <div className={cls}>{inner}</div>
   );
 }
 
@@ -101,9 +154,10 @@ export function EmptyState({
 }) {
   return (
     <div className="empty">
-      <svg width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden="true" focusable="false">
-        <circle cx="24" cy="24" r="21" stroke="var(--green-700)" strokeWidth="2" />
-        <circle cx="24" cy="24" r="12" stroke="var(--green-700)" strokeWidth="2" strokeDasharray="3 4" />
+      <svg className="empty-art" width="72" height="72" viewBox="0 0 72 72" fill="none" aria-hidden="true" focusable="false">
+        <circle cx="36" cy="36" r="32" stroke="currentColor" strokeWidth="3" />
+        <circle cx="36" cy="36" r="19" stroke="currentColor" strokeWidth="3" strokeDasharray="4 6" />
+        <circle cx="36" cy="36" r="5" fill="currentColor" />
       </svg>
       <h2>{title}</h2>
       {children && <p>{children}</p>}
@@ -118,10 +172,66 @@ export function ErrorMessage({ message, onRetry }: { message: string; onRetry?: 
     <div className="error-box" role="alert">
       <p>{message}</p>
       {onRetry && (
-        <button type="button" className="btn btn-secondary" onClick={onRetry}>
+        <button type="button" className="btn btn-secondary btn-sm" onClick={onRetry}>
           Try again
         </button>
       )}
     </div>
+  );
+}
+
+/** Loading placeholder. Give a size, or `lines` for a block of text lines. Hidden from screen readers. */
+export function Skeleton({
+  width,
+  height = 16,
+  radius,
+  lines,
+  className = "",
+}: {
+  width?: number | string;
+  height?: number | string;
+  radius?: number | string;
+  lines?: number;
+  className?: string;
+}) {
+  if (lines && lines > 1) {
+    return (
+      <div className={`skeleton-lines ${className}`.trim()} aria-hidden="true">
+        {Array.from({ length: lines }, (_, i) => (
+          <span key={i} className="skeleton" style={{ height, width: i === lines - 1 ? "60%" : "100%", borderRadius: radius }} />
+        ))}
+      </div>
+    );
+  }
+  return <span className={`skeleton ${className}`.trim()} style={{ width: width ?? "100%", height, borderRadius: radius }} aria-hidden="true" />;
+}
+
+/** Progress for multi-step flows (checkout). `current` is 0-based. */
+export function StepHeader({ steps, current }: { steps: string[]; current: number }) {
+  return (
+    <ol className="steps" aria-label="Progress">
+      {steps.map((label, i) => {
+        const state = i < current ? "done" : i === current ? "current" : "todo";
+        return (
+          <li key={label} data-state={state} aria-current={state === "current" ? "step" : undefined}>
+            <span className="step-bar" />
+            <span className="step-label">
+              <span className="sr-only">Step {i + 1} of {steps.length}: </span>
+              {label}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/** Animated checkmark for a finished action. */
+export function SuccessCheck({ size = 72 }: { size?: number }) {
+  return (
+    <svg className="success-check" width={size} height={size} viewBox="0 0 72 72" fill="none" role="img" aria-label="Done">
+      <circle cx="36" cy="36" r="34" />
+      <path d="M21 37l10 10 20-22" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
