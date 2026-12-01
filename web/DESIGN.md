@@ -52,7 +52,7 @@ Cart drawer (`@/components/CartDrawer`, provider already mounted in `Providers`)
 
 Notifications drawer (`@/components/NotificationDrawer`, provider mounted in `Providers`): `useNotificationDrawer()` returns `{ isOpen, show, hide }`. The top bar bell (every role) calls `show()`. Each role layout mounts `<Drawer open={isOpen} onClose={hide} title="Notifications">` with its own content.
 
-Active tab: a tab is active on its exact route or a nested route; the first (home) tab only on its exact path. A tab can list extra prefixes in `match` (store Forecast also covers suggestions, insights and upload). The shopper nav has no Cart tab; the top bar cart icon opens the drawer.
+Active tab: a tab is active on its exact route or a nested route; the first (home) tab only on its exact path. A tab can list extra prefixes in `match` (store Forecast also covers suggestions, insights and upload). The shopper nav is Home, Stores, Favorites, Orders (no Cart or Browse tab); the top bar cart icon opens the drawer.
 
 Icons: `Icon` from `@/components/icons` (`name`, `size`); includes `plus`, `close`, `back`, `bell`, `user`.
 

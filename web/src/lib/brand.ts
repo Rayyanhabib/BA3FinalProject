@@ -36,7 +36,6 @@ export interface NavTab {
 export const NAV_TABS: Record<Role, NavTab[]> = {
   shopper: [
     { href: "/shop", label: "Home", icon: "home" },
-    { href: "/shop/browse", label: "Browse", icon: "search" },
     { href: "/shop/stores", label: "Stores", icon: "store" },
     { href: "/shop/favorites", label: "Favorites", icon: "heart" },
     { href: "/shop/orders", label: "Orders", icon: "receipt" },
@@ -86,7 +85,7 @@ export function homeFor(role: Role): string {
 
 // Where the search box sends people, per role.
 export const SEARCH_PATH: Record<Role, string> = {
-  shopper: "/shop/browse",
+  shopper: "/shop",
   store: "/store/listings",
   charity: "/charity",
 };
