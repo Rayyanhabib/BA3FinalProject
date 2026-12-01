@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Button, EmptyState, ErrorMessage, PageHeader, Price, Skeleton, Stepper, StickyActionBar, useToast } from "@/components/ui";
+import { Button, Card, EmptyState, ErrorMessage, PageHeader, Skeleton, Stepper, StickyActionBar, useToast } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
-import { formatDate, formatTime, formatVnd } from "@/lib/format";
+import { formatMoney, formatTime } from "@/lib/format";
 import type { Cart, CartLine } from "@/lib/types";
 import { Thumb } from "./_components/parts";
 import { changeQuantity, groupByStore, loadCart, removeLine, restoreLine } from "./_shared";
@@ -58,7 +58,7 @@ export default function CartPage() {
 
   return (
     <>
-      <PageHeader title="Your cart" subtitle="Reserve now, then pick it up fresh at the store." backHref="/shop/browse" />
+      <PageHeader title="Cart" />
 
       {error && <ErrorMessage message={error} onRetry={load} />}
 
@@ -74,8 +74,8 @@ export default function CartPage() {
       {!cart && !error && (
         <div className={s.stackSm} role="status" aria-label="Loading your cart">
           {[0, 1, 2].map((i) => (
-            <div key={i} className={s.line} style={{ animation: "none" }}>
-              <Skeleton width={80} height={80} radius={16} />
+            <div key={i} className={s.line} >
+              <Skeleton width={72} height={72} radius={14} />
               <div className={s.lineBody}>
                 <Skeleton width="70%" height={18} />
                 <Skeleton width="50%" height={14} />
@@ -87,8 +87,8 @@ export default function CartPage() {
       )}
 
       {cart && cart.lines.length === 0 && (
-        <EmptyState title="Your cart is empty" action={<Button href="/shop/browse">Browse offers</Button>}>
-          Add a discounted item from a nearby store to get started.
+        <EmptyState title="Your cart is empty" action={<Button href="/shop/browse">Browse food</Button>}>
+          Add something from a nearby store.
         </EmptyState>
       )}
 
@@ -98,76 +98,56 @@ export default function CartPage() {
             <div className={s.notice} role="alert">
               {unavailable.map((l) => (
                 <p key={l.listing_id}>
-                  {l.item_name} from {l.store_name} is sold out or has expired. You can continue without it.
+                  {l.item_name} is sold out. You can check out without it.
                 </p>
               ))}
             </div>
           )}
 
-          {groupByStore(cart.lines).map((g) => (
-            <section key={g.storeId} aria-labelledby={`store-${g.storeId}`}>
-              <h2 id={`store-${g.storeId}`} className={s.sectionTitle}>
-                <span className={s.storeTag}>{g.storeName}</span>
-              </h2>
-              <ul className={`${s.list} stagger`}>
-                {g.lines.map((l) => (
-                  <li key={l.listing_id} className={`${s.line}${l.available ? "" : ` ${s.gone}`}`}>
-                    <Thumb name={l.item_name} seed={l.listing_id} />
-                    <div className={s.lineBody}>
-                      <h3 className={s.lineTitle}>{l.item_name}</h3>
-                      <p className={s.lineMeta}>
-                        {l.available ? (
-                          <>
-                            <Price price={l.price_vnd} /> each. Pick up by {formatTime(l.pickup_end)}, {formatDate(l.pickup_end)}
-                          </>
-                        ) : (
-                          <strong>Sold out or expired</strong>
-                        )}
-                      </p>
-                      <div className={s.lineBottom}>
-                        {l.available ? (
-                          <>
-                            <Stepper
-                              label={`Quantity of ${l.item_name}`}
-                              value={l.quantity}
-                              min={1}
-                              disabled={busy}
-                              onChange={(q) => run((c) => changeQuantity(c, l.listing_id, q))}
-                            />
-                            <span className={s.lineTotal}>{formatVnd(l.line_total_vnd)}</span>
-                          </>
-                        ) : (
-                          <span />
-                        )}
-                      </div>
-                      <div>
-                        <button
-                          type="button"
-                          className={s.remove}
-                          disabled={busy}
-                          aria-label={`Remove ${l.item_name}`}
-                          onClick={() => remove(l)}
-                        >
-                          Remove
-                        </button>
+          <div className={s.stack}>
+            {groupByStore(cart.lines).map((g) => (
+              <Card key={g.storeId} as="section">
+                <div className={s.storeBlock}>
+                  <h2 id={`store-${g.storeId}`}>{g.storeName}</h2>
+                  {g.lines.map((l) => (
+                    <div key={l.listing_id} className={`${s.line}${l.available ? "" : ` ${s.gone}`}`}>
+                      <Thumb name={l.item_name} seed={l.listing_id} />
+                      <div className={s.lineBody}>
+                        <h3 className={s.lineTitle}>{l.item_name}</h3>
+                        <p className={s.lineMeta}>
+                          {l.available ? `${formatMoney(l.price_vnd)} each · until ${formatTime(l.pickup_end)}` : <strong>Sold out</strong>}
+                        </p>
+                        <div className={s.lineBottom}>
+                          {l.available ? (
+                            <>
+                              <Stepper
+                                label={`Quantity of ${l.item_name}`}
+                                value={l.quantity}
+                                min={1}
+                                disabled={busy}
+                                onChange={(q) => run((c) => changeQuantity(c, l.listing_id, q))}
+                              />
+                              <span className={s.lineTotal}>{formatMoney(l.line_total_vnd)}</span>
+                            </>
+                          ) : (
+                            <span />
+                          )}
+                          <button type="button" className={s.remove} disabled={busy} aria-label={`Remove ${l.item_name}`} onClick={() => remove(l)}>
+                            Remove
+                          </button>
+                        </div>
                       </div>
                     </div>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-
-          <div style={{ marginTop: "var(--sp-6)" }}>
-            <Button variant="ghost" href="/shop/browse">
-              + Add more food
-            </Button>
+                  ))}
+                </div>
+              </Card>
+            ))}
           </div>
 
           <div className="action-spacer" />
           <StickyActionBar
-            price={<span className={s.lineTotal}>{formatVnd(cart.total_vnd)}</span>}
-            note={`${count} ${count === 1 ? "item" : "items"}${unavailable.length > 0 ? ", sold-out items left out" : ""}`}
+            price={<span className={s.lineTotal}>{formatMoney(cart.total_vnd)}</span>}
+            note={`${count} ${count === 1 ? "item" : "items"}`}
           >
             {available.length > 0 ? (
               <Button href="/shop/checkout">Checkout</Button>

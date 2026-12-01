@@ -5,14 +5,14 @@
 // to let the whole flow be clicked through. In live mode the server is the source of truth.
 import { USE_SAMPLES, api } from "@/lib/api";
 import { sampleCart } from "@/lib/samples";
-import { altFor, imageFor, type FoodImage, type ImageTag } from "@/lib/images";
+import { altFor, imageByKey, imageFor, type FoodImage, type ImageTag } from "@/lib/images";
 import type { Cart, CartLine, OrderStatus, ShopListing, ShopOrder } from "@/lib/types";
 
 // ---------- sample-mode storage ----------
 
-const CART_KEY = "demo_shopper_cart";
-const PLACED_KEY = "demo_shopper_orders";
-const OVERRIDE_KEY = "demo_shopper_order_overrides";
+const CART_KEY = "shopper_cart";
+const PLACED_KEY = "shopper_orders";
+const OVERRIDE_KEY = "shopper_order_overrides";
 
 function read<T>(key: string, fallback: T): T {
   if (typeof window === "undefined") return fallback;
@@ -28,14 +28,14 @@ function write(key: string, value: unknown) {
 }
 
 /** An extra line that is sold out, so the "continue without it" path can be tried in sample mode. */
-const soldOutDemoLine: CartLine = {
+const soldOutLine: CartLine = {
   listing_id: 97,
-  item_name: "Che dau xanh",
-  store_id: 5,
-    store_name: "Sample Dessert Shop 3",
+  item_name: "Chocolate pecan tart",
+  store_id: 6,
+  store_name: "Prairie Sweet Shop",
   quantity: 1,
-  price_vnd: 12000,
-  line_total_vnd: 12000,
+  price_vnd: 450,
+  line_total_vnd: 450,
   available: false,
   pickup_end: sampleCart.lines[0].pickup_end,
 };
@@ -49,7 +49,7 @@ export function withLines(lines: CartLine[]): Cart {
 }
 
 export async function loadCart(): Promise<Cart> {
-  if (USE_SAMPLES) return read<Cart>(CART_KEY, withLines([...sampleCart.lines, soldOutDemoLine]));
+  if (USE_SAMPLES) return read<Cart>(CART_KEY, withLines([...sampleCart.lines, soldOutLine]));
   return api.shop.cart();
 }
 
@@ -104,12 +104,24 @@ export async function removeLine(cart: Cart, listingId: number): Promise<Cart> {
 
 // ---------- pickup times ----------
 
-const VN_OFFSET_MIN = 7 * 60;
+const TZ = "America/Indiana/Indianapolis";
+const zoneParts = new Intl.DateTimeFormat("en-US", {
+  timeZone: TZ,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h23",
+  timeZoneName: "longOffset",
+});
 
-/** ISO 8601 with +07:00, as the contract uses. */
-export function toVnIso(date: Date): string {
-  const shifted = new Date(date.getTime() + VN_OFFSET_MIN * 60000);
-  return shifted.toISOString().replace(/\.\d{3}Z$/, "+07:00");
+/** ISO 8601 in Indiana time with its UTC offset (for example -05:00), as the contract uses. */
+export function toLocalIso(date: Date): string {
+  const p = Object.fromEntries(zoneParts.formatToParts(date).map((x) => [x.type, x.value]));
+  const offset = (p.timeZoneName ?? "GMT").replace("GMT", "") || "+00:00";
+  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}${offset}`;
 }
 
 /** Up to 8 pickup slots, 15 minutes apart, ending at the window end and still in the future. */
@@ -118,7 +130,7 @@ export function pickupSlots(windowEndIso: string, now = new Date()): string[] {
   const slots: string[] = [];
   for (let k = 0; k < 8; k++) {
     const t = end - k * 15 * 60000;
-    if (t > now.getTime()) slots.unshift(toVnIso(new Date(t)));
+    if (t > now.getTime()) slots.unshift(toLocalIso(new Date(t)));
   }
   return slots;
 }
@@ -182,28 +194,28 @@ export async function placeOrders(cart: Cart, pickupByStore: Record<string, stri
   return { orders, payment_note: res.payment_note };
 }
 
-const demoOrders: ShopOrder[] = [
+const pastOrders: ShopOrder[] = [
   {
     id: 410,
-    store: { id: 4, name: "Sample Bakery 1" },
+    store: { id: 4, name: "Maple Street Bakery" },
     pickup_code: "H4P9WD",
     status: "picked_up",
-    total_vnd: 45000,
-    pickup_start: "2026-11-28T18:30:00+07:00",
-    pickup_end: "2026-11-28T20:00:00+07:00",
-    lines: [{ item_name: "Banh mi thit", quantity: 3, unit_price_vnd: 15000 }],
+    total_vnd: 525,
+    pickup_start: "2026-11-28T17:30:00-05:00",
+    pickup_end: "2026-11-28T19:00:00-05:00",
+    lines: [{ item_name: "Butter croissant", quantity: 3, unit_price_vnd: 175 }],
     can_review: true,
     reviewed: false,
   },
   {
     id: 388,
-    store: { id: 4, name: "Sample Bakery 1" },
+    store: { id: 6, name: "Prairie Sweet Shop" },
     pickup_code: "R2T6NB",
     status: "picked_up",
-    total_vnd: 28000,
-    pickup_start: "2026-11-25T18:00:00+07:00",
-    pickup_end: "2026-11-25T19:30:00+07:00",
-    lines: [{ item_name: "Banh bao", quantity: 2, unit_price_vnd: 14000 }],
+    total_vnd: 700,
+    pickup_start: "2026-11-25T18:00:00-05:00",
+    pickup_end: "2026-11-25T19:30:00-05:00",
+    lines: [{ item_name: "Brownie pair", quantity: 2, unit_price_vnd: 350 }],
     can_review: false,
     reviewed: true,
   },
@@ -231,7 +243,7 @@ export async function loadOrders(): Promise<ShopOrder[]> {
   if (!USE_SAMPLES) return (await api.shop.orders({ limit: 100 })).items;
   const placed = read<ShopOrder[]>(PLACED_KEY, []);
   const seedUpcoming = (await api.shop.orders()).items; // the fixed sample order
-  return applyOverrides([...placed, ...seedUpcoming, ...demoOrders]);
+  return applyOverrides([...placed, ...seedUpcoming, ...pastOrders]);
 }
 
 export async function loadOrder(id: number): Promise<ShopOrder> {
@@ -269,23 +281,33 @@ export async function restoreLine(cart: Cart, line: CartLine): Promise<Cart> {
 
 // ---------- photos ----------
 
-const TAGS: [RegExp, ImageTag][] = [
-  [/banh mi|bánh mì|sandwich/i, "banh-mi"],
-  [/banh bao|bánh bao/i, "banh-bao"],
-  [/com|cơm|rice/i, "com-tam"],
-  [/xoi|xôi/i, "xoi"],
-  [/che|chè/i, "che"],
-  [/goi cuon|gỏi cuốn|roll/i, "goi-cuon"],
-  [/pizza/i, "pizza"],
-  [/croissant|pastry|cake|banh ngot/i, "pastry"],
-  [/bread|bun/i, "bread"],
-  [/chicken|ga /i, "rotisserie"],
-  [/fruit|mango/i, "fruit"],
+// Photo keys from @/lib/images, picked by words in the item name.
+const ITEM_PHOTOS: [RegExp, string][] = [
+  [/croissant|danish|pastry|tart|quiche/i, "croissants-basket"],
+  [/sourdough|loaf|bread/i, "bread-shelves"],
+  [/roll|bun|biscuit/i, "bread-rolls"],
+  [/sandwich|sub|panini/i, "baguette-sandwiches"],
+  [/wrap/i, "wraps-box"],
+  [/pizza/i, "pizza-margherita"],
+  [/chicken|rotisserie/i, "rotisserie-chickens"],
+  [/salad/i, "fresh-food-shelf"],
+  [/pasta|plate|bowl|meal/i, "meal-box"],
+  [/cookie|brownie|cake|dessert/i, "croissants-display"],
+  [/fruit|mango/i, "dragon-fruit-mango"],
 ];
+const CATEGORY_PHOTO: Record<string, string> = {
+  bread: "bread-shelves",
+  rice: "meal-box",
+  noodle: "meal-box",
+  sticky: "baguette-sandwiches",
+  dessert: "croissants-display",
+  salad: "fresh-food-shelf",
+};
+const FALLBACK_TAGS: ImageTag[] = ["bakery", "boxed-meal", "fresh", "bread"];
 
-/** A stable food photo for an item or store name. */
-export function photoFor(name: string, seed: number = 0): { src: string; alt: string; color: string } {
-  const tag = TAGS.find(([re]) => re.test(name))?.[1] ?? (["bakery", "boxed-meal", "fresh", "bread"] as ImageTag[])[Math.abs(seed) % 4];
-  const img: FoodImage = imageFor(tag, seed + name.length);
-  return { src: img.path, alt: altFor(img), color: img.color };
+/** A stable food photo for an item name; falls back to its category, then to a seeded pick. */
+export function photoFor(name: string, seed: number = 0, category?: string): { src: string; alt: string; color: string; width: number; height: number } {
+  const key = ITEM_PHOTOS.find(([re]) => re.test(name))?.[1] ?? (category ? CATEGORY_PHOTO[category] : undefined);
+  const img: FoodImage = (key ? imageByKey(key) : undefined) ?? imageFor(FALLBACK_TAGS[Math.abs(seed) % FALLBACK_TAGS.length], seed + name.length);
+  return { src: img.path, alt: altFor(img), color: img.color, width: img.width, height: img.height };
 }

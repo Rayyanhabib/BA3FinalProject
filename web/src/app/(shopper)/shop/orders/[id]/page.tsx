@@ -4,7 +4,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { Button, Card, ErrorMessage, PageHeader, Skeleton, StatusChip, useToast } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
-import { formatDate, formatVnd, formatWindow } from "@/lib/format";
+import { formatDate, formatMoney, formatWindow } from "@/lib/format";
 import type { ShopOrder } from "@/lib/types";
 import { OrderTimeline, PickupCode, Thumb } from "../../cart/_components/parts";
 import { cancelOrder, loadOrder } from "../../cart/_shared";
@@ -44,12 +44,12 @@ export default function OrderDetailPage() {
       {error && <ErrorMessage message={error} onRetry={load} />}
       {!order && !error && (
         <div className={s.stack} role="status" aria-label="Loading your order">
-          <Skeleton height={160} radius={32} />
-          <Skeleton height={96} radius={24} />
+          <Skeleton height={160} radius={22} />
+          <Skeleton height={96} radius={22} />
         </div>
       )}
       {order && (
-        <div className={`${s.stack} stagger`}>
+        <div className={`${s.stack}`}>
           <div className={s.row}>
             <StatusChip status={order.status} />
             <span className="muted">
@@ -65,7 +65,7 @@ export default function OrderDetailPage() {
             </p>
           )}
 
-          <Card title="Where it is">
+          <Card title="Status">
             <OrderTimeline status={order.status} />
           </Card>
 
@@ -77,15 +77,14 @@ export default function OrderDetailPage() {
                   <span style={{ flex: 1, minWidth: 0, overflowWrap: "anywhere" }}>
                     {l.quantity} x {l.item_name}
                   </span>
-                  <strong>{formatVnd(l.quantity * l.unit_price_vnd)}</strong>
+                  <strong>{formatMoney(l.quantity * l.unit_price_vnd)}</strong>
                 </li>
               ))}
             </ul>
             <div className={s.summaryTotal}>
               <span>Total</span>
-              <span>{formatVnd(order.total_vnd)}</span>
+              <span>{formatMoney(order.total_vnd)}</span>
             </div>
-            <p className="muted" style={{ marginBottom: 0 }}>Prototype payment. No real money was charged.</p>
           </Card>
 
           {order.status === "picked_up" && order.can_review && (

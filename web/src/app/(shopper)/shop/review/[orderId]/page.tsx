@@ -11,7 +11,7 @@ import { loadOrder, submitReview } from "../../cart/_shared";
 import s from "../../cart/shop.module.css";
 
 const MAX = 500;
-const WORDS = ["", "Not great", "Could be better", "It was good", "Really good", "Loved it!"];
+const WORDS = ["", "Not great", "Could be better", "Good", "Really good", "Loved it"];
 
 export default function ReviewPage() {
   const params = useParams<{ orderId: string }>();
@@ -19,7 +19,6 @@ export default function ReviewPage() {
   const [order, setOrder] = useState<ShopOrder | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [rating, setRating] = useState(0);
-  const [popped, setPopped] = useState(0);
   const [comment, setComment] = useState("");
   const [ratingError, setRatingError] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -53,12 +52,12 @@ export default function ReviewPage() {
 
   return (
     <>
-      {!done && <PageHeader title="Leave a review" subtitle="It takes five seconds." backHref="/shop/orders" />}
+      {!done && <PageHeader title="Leave a review" backHref="/shop/orders" />}
       {error && <ErrorMessage message={error} onRetry={order ? undefined : load} />}
       {!order && !error && (
         <div className={s.stack} role="status" aria-label="Loading">
-          <Skeleton height={104} radius={24} />
-          <Skeleton height={72} radius={24} />
+          <Skeleton height={104} radius={22} />
+          <Skeleton height={72} radius={22} />
         </div>
       )}
 
@@ -66,7 +65,7 @@ export default function ReviewPage() {
         <div className={s.success} role="status">
           <SuccessCheck size={80} />
           <h1>Thank you!</h1>
-          <p>Your review is saved. It helps the next shopper, and the store.</p>
+          <p>Your review is saved.</p>
           <div style={{ marginTop: "var(--sp-4)" }}>
             <Button href="/shop/orders">Back to orders</Button>
           </div>
@@ -81,7 +80,7 @@ export default function ReviewPage() {
       )}
 
       {order && !done && canReview && (
-        <form onSubmit={submit} noValidate className={`${s.stack} stagger`}>
+        <form onSubmit={submit} noValidate className={`${s.stack}`}>
           <Card as="div">
             <div className={s.storeHead}>
               <Thumb name={order.lines[0]?.item_name ?? order.store.name} seed={order.store.id} />
@@ -98,7 +97,7 @@ export default function ReviewPage() {
             <fieldset className={s.stars} aria-describedby={ratingError ? "rating-error" : undefined}>
               <legend className="sr-only">Stars (1 is poor, 5 is great)</legend>
               {[1, 2, 3, 4, 5].map((n) => (
-                <label key={n} className={`${s.star}${n <= rating ? ` ${s.on}` : ""}${popped === n ? ` ${s.pop}` : ""}`}>
+                <label key={n} className={`${s.star}${n <= rating ? ` ${s.on}` : ""}`}>
                   <input
                     type="radio"
                     name="rating"
@@ -106,8 +105,6 @@ export default function ReviewPage() {
                     checked={rating === n}
                     onChange={() => {
                       setRating(n);
-                      setPopped(0);
-                      requestAnimationFrame(() => setPopped(n));
                       setRatingError(false);
                     }}
                   />

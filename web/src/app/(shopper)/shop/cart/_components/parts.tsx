@@ -9,7 +9,7 @@ import s from "../shop.module.css";
 export function Thumb({ name, seed = 0 }: { name: string; seed?: number }) {
   const p = photoFor(name, seed);
   return (
-    <span className={s.thumb} style={{ background: p.color }}>
+    <span className={s.thumb}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={p.src} alt="" loading="lazy" width={96} height={96} />
     </span>
@@ -47,7 +47,7 @@ export function OrderTimeline({ status }: { status: ShopOrder["status"] }) {
   if (status === "cancelled" || status === "no_show") {
     return (
       <p className="muted" style={{ margin: 0 }}>
-        {status === "cancelled" ? "This order was cancelled. The items went back on sale." : "This order was not picked up in time."}
+        {status === "cancelled" ? "Cancelled. The items went back on sale." : "Not picked up in time."}
       </p>
     );
   }

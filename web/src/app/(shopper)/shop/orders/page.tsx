@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Button, EmptyState, ErrorMessage, PageHeader, Skeleton, StatusChip } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
-import { formatDate, formatVnd, formatWindow } from "@/lib/format";
+import { formatDate, formatMoney, formatWindow } from "@/lib/format";
 import type { ShopOrder } from "@/lib/types";
 import { Thumb, itemsSummary } from "../cart/_components/parts";
 import { loadOrders } from "../cart/_shared";
@@ -25,7 +25,7 @@ function OrderCard({ o, past }: { o: ShopOrder; past?: boolean }) {
             {formatDate(o.pickup_start)}, {formatWindow(o.pickup_start, o.pickup_end)}
           </p>
           <div className={s.orderFoot}>
-            <span className={s.orderTotal}>{formatVnd(o.total_vnd)}</span>
+            <span className={s.orderTotal}>{formatMoney(o.total_vnd)}</span>
             {o.status === "reserved" ? (
               <span>
                 Code <span className={s.codeSmall}>{o.pickup_code}</span>
@@ -55,7 +55,7 @@ export default function OrdersPage() {
 
   return (
     <>
-      <PageHeader title="Your orders" subtitle="Tap an order to see its pickup code." />
+      <PageHeader title="Orders" />
 
       {error && <ErrorMessage message={error} onRetry={load} />}
 
@@ -63,7 +63,7 @@ export default function OrdersPage() {
         <div className={s.stackSm} role="status" aria-label="Loading your orders">
           {[0, 1, 2].map((i) => (
             <div key={i} className={s.order} style={{ cursor: "default" }}>
-              <Skeleton width={80} height={80} radius={16} />
+              <Skeleton width={72} height={72} radius={14} />
               <div className={s.orderBody}>
                 <Skeleton width="60%" height={18} />
                 <Skeleton width="90%" height={14} />
@@ -75,8 +75,8 @@ export default function OrdersPage() {
       )}
 
       {orders && orders.length === 0 && (
-        <EmptyState title="No orders yet" action={<Button href="/shop/browse">Browse offers</Button>}>
-          Your upcoming and past orders will show here.
+        <EmptyState title="No orders yet" action={<Button href="/shop/browse">Browse food</Button>}>
+          Your pickups will show up here.
         </EmptyState>
       )}
 
@@ -84,9 +84,9 @@ export default function OrdersPage() {
         <>
           <h2 className={s.sectionTitle}>Upcoming</h2>
           {upcoming.length === 0 ? (
-            <p className="muted">No upcoming pickups. Find something fresh in Browse.</p>
+            <p className="muted">No upcoming pickups.</p>
           ) : (
-            <ul className={`${s.list} stagger`}>
+            <ul className={`${s.list}`}>
               {upcoming.map((o) => (
                 <OrderCard key={o.id} o={o} />
               ))}
@@ -97,7 +97,7 @@ export default function OrdersPage() {
           {past.length === 0 ? (
             <p className="muted">No past orders.</p>
           ) : (
-            <ul className={`${s.list} stagger`}>
+            <ul className={`${s.list}`}>
               {past.map((o) => (
                 <OrderCard key={o.id} o={o} past />
               ))}
