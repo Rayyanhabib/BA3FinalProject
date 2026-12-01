@@ -36,7 +36,7 @@ Instructions for AI assistants working on this project. Read this before draftin
 - **No store interviews or pilot diaries** (dropped by the team). Store-specific numbers are assumptions with sources and low/base/high cases, not measurements.
 - **Prediction is on the seller side.** The shopper side is a marketplace and does not depend on the model.
 - Revenue: retailer subscription plus a commission on shopper purchases; charities pay nothing. Prices are still undecided.
-- **Company name (final): Make That Two!** Write it exactly like that, with the exclamation mark. Brand rules are in section 11.
+- **Company name (final): Make It Two!** Write it exactly like that, with the exclamation mark. Brand rules are in section 11.
 
 ## 3. How to work on the Business Plan Book
 
@@ -65,7 +65,7 @@ Instructions for AI assistants working on this project. Read this before draftin
 - Do not name specific laws, regulators or fees unless found in a source. Mark legal points `[confirm]` for a legal advisor.
 - Search results are summaries. Tell the user when the full source was not read.
 - Do not claim "no competitor exists in Vietnam". The finding is limited to: no launched Vietnamese surplus-food resale app was found in English and Vietnamese searches. It has not been checked in the app stores.
-- For Indiana, competitors that already operate there (surplus-food apps and forecasting tools) must be checked and sourced before the book says how Make That Two! differs. Do not assume the Vietnam finding applies.
+- For Indiana, competitors that already operate there (surplus-food apps and forecasting tools) must be checked and sourced before the book says how Make It Two! differs. Do not assume the Vietnam finding applies.
 - The Gate 2 rule (Dec 3): cut any claim that has no source.
 
 ## 4. Section status (Business Plan Book)
@@ -197,9 +197,9 @@ Write commit messages as `<type>: <description>`, with the same types as branche
 
 Use these in the web app, the deck and the book's graphics. Do not add other colors.
 
-- **Name:** Make That Two! **Brand words:** Playful, Approachable, Warmhearted. **Slogan:** "Good for your wallet, great for the planet."
+- **Name:** Make It Two! **Brand words:** Playful, Approachable, Warmhearted. **Slogan:** "Good for your wallet, great for the planet."
 - **Fonts:** Playpen Sans for nearly everything; Playwrite US Modern only for short taglines and notes.
-- **Logo:** stacked wordmark, "Make" over a small tilted yellow "That" sticker over "Two!" with an orange exclamation mark and a wavy pink underline. App icon: two overlapping circles.
+- **Logo:** stacked wordmark, "Make" over a small tilted yellow "It" sticker over "Two!" with an orange exclamation mark and a wavy pink underline. App icon: two overlapping circles.
 - **Role colors** (two colors plus a deep shade for text; ink text on every colored fill):
   - Shopper: Tangerine `#FF7A45`, Bubblegum `#FFB8C8`, Paprika `#B93A14`
   - Store: Leaf `#3CC47C`, Sunny `#FFDE7A`, Pine `#176B43`
