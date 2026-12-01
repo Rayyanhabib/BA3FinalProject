@@ -7,16 +7,16 @@ import { BottomSheet, Button, EmptyState, ErrorMessage, Skeleton, Stepper, StepH
 import { ItemPhoto } from "../_components/ItemPhoto";
 import { photoFor } from "../_components/pickPhoto";
 import { StorePage } from "../_components/StorePage";
-import { toIso, todayAt, useLoad } from "../_components/useLoad";
+import { clock, toIso, todayAt, useLoad } from "../_components/useLoad";
 import styles from "../_components/store.module.css";
 import type { Donation } from "@/lib/types";
 
 const PROGRESS = ["Offered", "Accepted", "Picked up"];
 const STEP_OF: Record<string, number> = { offered: 0, accepted: 1, picked_up: 2 };
 const WINDOWS = [
-  { start: "21:00", end: "22:30" },
-  { start: "20:30", end: "22:00" },
-  { start: "21:30", end: "23:00" },
+  { start: "18:00", end: "19:30" },
+  { start: "18:30", end: "20:00" },
+  { start: "19:00", end: "20:30" },
 ];
 
 function OfferSheet({ open, onClose, onOffered }: { open: boolean; onClose: () => void; onOffered: (d: Donation) => void }) {
@@ -24,13 +24,13 @@ function OfferSheet({ open, onClose, onOffered }: { open: boolean; onClose: () =
   const items = useLoad(() => api.store.items({}));
   const [itemId, setItemId] = useState("");
   const [quantity, setQuantity] = useState(1);
-  const [start, setStart] = useState("21:00");
-  const [end, setEnd] = useState("22:30");
+  const [start, setStart] = useState("18:00");
+  const [end, setEnd] = useState("19:30");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function submit() {
-    if (!itemId) return setError("Tap the item you want to offer.");
+    if (!itemId) return setError("Pick the item you want to offer.");
     if (!start || !end || end <= start) return setError("The offer must end after it starts.");
     setBusy(true);
     setError(null);
@@ -54,7 +54,7 @@ function OfferSheet({ open, onClose, onOffered }: { open: boolean; onClose: () =
       {items.error && <ErrorMessage message={items.error} onRetry={items.reload} />}
       <p style={{ fontWeight: 700, margin: "0 0 var(--sp-2)" }}>Which item?</p>
       {items.loading ? (
-        <Skeleton height={120} radius={24} />
+        <Skeleton height={120} radius={22} />
       ) : (
         <div className={styles.pick}>
           {items.data?.items.map((i) => (
@@ -69,11 +69,11 @@ function OfferSheet({ open, onClose, onOffered }: { open: boolean; onClose: () =
         <span style={{ fontWeight: 700 }}>How many?</span>
         <Stepper value={quantity} onChange={setQuantity} min={1} max={200} label="Quantity" />
       </div>
-      <p style={{ fontWeight: 700, margin: 0 }}>Charity pickup time</p>
+      <p style={{ fontWeight: 700, margin: 0 }}>Pickup time</p>
       <div className={styles.chips}>
         {WINDOWS.map((w) => (
           <Button key={w.start} size="sm" variant={start === w.start && end === w.end ? "primary" : "secondary"} onClick={() => { setStart(w.start); setEnd(w.end); }}>
-            {w.start} to {w.end}
+            {clock(w.start)} to {clock(w.end)}
           </Button>
         ))}
       </div>
@@ -123,22 +123,19 @@ export default function StoreDonations() {
   return (
     <StorePage
       title="Donations"
-      subtitle="Offer unsold food to charities."
       actions={<Button size="sm" onClick={() => setOffering(true)}>Offer a donation</Button>}
     >
       {error ? (
         <ErrorMessage message={error} onRetry={reload} />
       ) : loading ? (
-        <div className={styles.cards}>
-          <Skeleton height={140} radius={24} />
-          <Skeleton height={140} radius={24} />
+        <div className={styles.rows}>
+          <Skeleton height={120} radius={22} />
+          <Skeleton height={120} radius={22} />
         </div>
       ) : !data?.items.length ? (
-        <EmptyState title="No donations yet" action={<Button onClick={() => setOffering(true)}>Offer a donation</Button>}>
-          Pick an item, a number and a time. Charities see it right away.
-        </EmptyState>
+        <EmptyState title="No donations yet" />
       ) : (
-        <ul className={`${styles.cards} stagger`}>
+        <ul className={styles.rows}>
           {data.items.map((d, idx) => {
             const step = STEP_OF[d.status];
             return (
@@ -146,7 +143,7 @@ export default function StoreDonations() {
                 <div className={styles.offerTop}>
                   <div className={styles.thumb}><ItemPhoto image={photoFor(d.item_name, "other", d.item_id)} /></div>
                   <div style={{ minWidth: 0 }}>
-                    <p className={styles.listingTitle}>{d.quantity} × {d.item_name} <StatusChip status={d.status} /></p>
+                    <p className={styles.offerTitle}>{d.quantity} × {d.item_name} <StatusChip status={d.status} /></p>
                     <p className={styles.meta}>
                       {formatDate(d.offer_start)}, {formatWindow(d.offer_start, d.offer_end)}
                       {d.charity_name ? ` · Accepted by ${d.charity_name}` : ""}
