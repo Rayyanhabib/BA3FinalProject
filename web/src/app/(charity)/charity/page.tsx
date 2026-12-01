@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { api, errorMessage } from "@/lib/api";
 import {
   formatDate,
-  formatMoney,
   formatTime,
   formatWindow,
 } from "@/lib/format";
@@ -254,23 +253,23 @@ function urgency(r: CharityRequest): string | undefined {
 function RequestCard({ r, onOpen }: { r: CharityRequest; onOpen: () => void }) {
   const photo = photoFor(r.item_name, r.id);
   const today = dayKey(r.offer_start) === dayKey(new Date().toISOString());
-  const name = `${r.quantity} × ${r.item_name}`;
+  const name = r.item_name;
   return (
     <ListingCard
       photo={photo.path}
       photoAlt={altFor(photo)}
       name={name}
-      shop={`${r.store.name} · ${r.store.district}`}
+      shop={r.store.name}
       warning={urgency(r)}
       meta={
         today
           ? formatWindow(r.offer_start, r.offer_end)
           : `${formatDate(r.offer_start)}, ${formatTime(r.offer_start)}`
       }
-      price={formatMoney(0)}
+      price={`Qty ${r.quantity}`}
       discountLabel="FREE"
       onAdd={onOpen}
-      addLabel={`Accept ${name}`}
+      addLabel={`Accept ${r.quantity} × ${name}`}
     />
   );
 }

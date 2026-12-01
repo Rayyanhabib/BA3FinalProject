@@ -8,6 +8,9 @@
 .grid { list-style: none; margin: 0; padding: 0; }
 .gridItem { min-width: 0; }
 .gridItem > :global(.lcard) { height: 100%; }
+/* Keep a tall photo from stretching the card: the frame is a 4:3 box and the image fills it. */
+.gridItem :global(.lcard-photo) { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); min-width: 0; }
+.gridItem :global(.lcard-photo) img { position: absolute; inset: 0; }
 .highlight > :global(.lcard) { outline: 3px solid var(--role); outline-offset: 3px; }
 
 /* Notifications panel */
@@ -38,7 +41,7 @@
 .rowBody { min-width: 0; }
 .rowBody p { margin: 0; overflow-wrap: anywhere; }
 .rowTitle { font-weight: 700; }
-.rowAction { grid-column: 1 / -1; }
+.rowAction { grid-column: 1 / -1; display: flex; justify-content: center; }
 @media (min-width: 560px) { .rowAction { grid-column: auto; } .rowWithAction { grid-template-columns: 72px minmax(0, 1fr) auto; } }
 .pickup { color: var(--role-deep); font-weight: 600; }
 
