@@ -4,20 +4,20 @@ Words: **Playful, Approachable, Warmhearted.** Slogan: "Good for your wallet, gr
 
 Role names: Shopper, Store and Community partner (the code id, routes and tokens stay `charity`).
 
-Look: chic and simple. White page, ink text and 2 px ink outlines, round shapes, lots of space, big tap targets (44 px minimum). The role color appears on buttons, the active tab and one accent shape. Light theme only. Shared files (`globals.css`, `components/`, `lib/brand.ts`) belong to the design system; pages add `page.tsx` and their own `*.module.css`.
+Look: chic and simple. Cream page, white cards with| `Card` | `title`, `footer`, `tone` plain | soft | accent, `as`, `interactive` |shadows, ink text and 2 px ink outlines, round shapes, lots of space, big tap targets (44 px minimum). The role color appears on buttons, the active tab and one accent shape. Light theme only. Shared files (`globals.css`, `components/`, `lib/brand.ts`) belong to the design system; pages add `page.tsx` and their own `*.module.css`.
 
 ## Tokens (`src/app/globals.css`)
 
 | Group | Tokens |
 |---|---|
-| Neutrals | `--page` #FFFFFF (page, top bar, tabs, footer, sheets, drawers), `--paper` #FFFFFF (cards), `--cream` #FBF6EE (soft tint only: muted chips, photo frames, grouped sections, never the page), `--panel` #F5F4F2 and `--panel-2` #ECEAE6 (grey panels: side rail, drawer and sheet header/footer bars, menus, action bar, grouped sections via class `panel`, skeletons and hover rows use panel-2), `--ink` #1B1714 (text, outlines), `--ink-soft` #6B625A, `--line` #E6DCCD, `--alert` #D92D20 |
+| Neutrals | `--page` / `--cream` #FBF6EE (page and main area), `--paper` #FFFFFF (cards, top bar, side rail, tab bar, drawers, sheets, menus; separated by 1px `--line` borders), `--panel` #F5F4F2 and `--panel-2` #ECEAE6 (small fills only: skeletons, hovered rows, input wells, chips), `--ink` #1B1714 (text, outlines), `--ink-soft` #6B625A, `--line` #E6DCCD, `--alert` #D92D20 |
 | Short names | `--surface` = paper, `--muted` = ink-soft |
 | Role (active) | `--role` fill, `--role-2` photo frames and tags, `--role-deep` text on cream |
 | All roles | `--shopper` #FF7A45 / `--shopper-2` #FFB8C8 / `--shopper-deep` #B93A14; `--store` #3CC47C / `--store-2` #FFDE7A / `--store-deep` #176B43; `--charity` #9D82FF / `--charity-2` #E2D8FF / `--charity-deep` #4F36A8 |
 | Logo pill | `--butter` #FFDE7A |
 | Spacing | `--sp-1` 4 ... `--sp-16` 64 (4 px base) |
 | Radius | `--r-card` 22, `--r-photo` 14, `--r-md` 14, `--r-sm` 10, `--r-pill` 999 |
-| Outline | `--outline` = `2px solid var(--ink)` |
+| Outline | `--outline` = `2px solid var(--ink)` (buttons, chips, inputs, logo, sticker only). Cards use `1px solid var(--line)` plus `--shadow-1`; hover uses `--shadow-lift`. |
 | Type | `--font` Playpen Sans (300 to 800), `--font-script` Playwrite US Modern |
 | Layout | `--tap` 48, `--topbar-h`, `--bottom-h`, `--safe-top`, `--safe-bottom` |
 
@@ -36,9 +36,12 @@ Type: Playpen Sans for nearly everything (headings 700 to 800, body 400, labels 
 | `DiscountSticker` | `label` ("-50%"), `size` | Tilted 8-point sticker in `--role`, sitting 14px outside the top right corner of a `position: relative` parent (do not clip it). |
 | `ListingCard` | `photo`, `photoAlt`, `name`, `shop`, `warning`, `price`, `comparePrice`, `discountLabel`, `onAdd`, `addLabel`, `href`, `meta`, `selected` | Fixed slots: photo 4:3, name, shop, warning row (30 px reserved), price and round + button. Strings are pre-formatted. All cards are paper with an ink outline; the background turns `--role-2` on hover, focus and `selected`. Wrap in `<div className="listing-grid">` (2, 3 or 4 columns). |
 | `Button` | `variant` primary \| secondary \| ghost \| danger, `block`, `size` md \| sm, `href` | Round, ink outline, fixed width (md 12rem, sm 8rem, max 100%), label centered on one line. `block` centers the button on its own row; it never stretches. Primary is filled with `--role`. |
-| `Card` | `title`, `footer`, `tone` plain \| soft \| accent, `as` | Paper, 2 px outline, 22 px radius. |
+| `Card` | `title`, `footer`, `tone` plain \| soft \| accent, `as`, `interactive` | Paper, 1px `--line` border, soft shadow, 22px radius. `interactive` adds the hover lift and role tint. |
 | `Tile` | `title`, `href`, `role`, `image`, `imageAlt`, children | Outlined block; `role` fills it with that role color. |
 | `Price` | `price`, `regular` | Uses `formatMoney`; struck regular price and a discount pill. |
+| `SectionHeader` | `title`, `seeAllHref?`, `onPrev?`, `onNext?`, `canPrev?`, `canNext?` | Title (700), small "See all" link in `--role-deep`, and two 36px round arrows (shown when `onPrev` or `onNext` is set). |
+| `Carousel` | `children`, `ariaLabel`, `title?`, `seeAllHref?`, `controlsRef?` | Scroll-snap track, hidden scrollbar, 16px gap and top padding (stickers are not clipped), swipe on phones. With `title` it renders a `SectionHeader` whose arrows scroll one card and enable from scroll position. `controlsRef` gives `{ prev, next }` for custom buttons. Each child is one ~220px slide. |
+| `CategoryTile` | `label`, `icon` (ReactNode), `active`, `onClick` | 76 x 96px tall tile; active = `--role` fill with 2px ink outline. Wrap in `<div className="category-row">`. |
 | `Drawer` | `open`, `onClose`, `title`, `footer?`, children | Right-side panel (420 px on desktop, full screen on phones) with scrim; Escape, scrim and Close button close it; traps focus and locks page scroll. Header and optional `footer` (sticky bottom slot) stay fixed; the body scrolls on its own with no horizontal scroll. Layers: scrim and drawer 115, toasts 130. Short slide, off under reduced motion. |
 | `StatusChip` | `status`, `label` | Text plus fill; red is only for bad states. |
 | `EmptyState`, `ErrorMessage`, `Skeleton` | as before | Skeleton is a static block. |
@@ -56,7 +59,7 @@ Active tab: a tab is active on its exact route or a nested route; the first (hom
 
 Icons: `Icon` from `@/components/icons` (`name`, `size`); includes `plus`, `close`, `back`, `bell`, `user`.
 
-Panels: cards, inputs and the main page stay white with the 2px outline; grey `--panel` surfaces sit behind them. Ink text on panels only. Use `<div className="panel">` for a grouped section behind white cards.
+Cards: paper white until hover; on hover, focus or `selected` they lift 4px, get a larger shadow and the `--role-2` background (selected also gets a 2px ink outline). Applies to `ListingCard`, `Tile` links and `Card interactive`. No lift under reduced motion. Grey `--panel` tokens are for small fills only. Use `<div className="panel">` for an optional grouped section.
 
 ## Motion
 

@@ -11,6 +11,10 @@ export { Star } from "./Star";
 export type { StarKind } from "./Star";
 export { DiscountSticker } from "./DiscountSticker";
 export { Drawer } from "./Drawer";
+export { SectionHeader } from "./SectionHeader";
+export { Carousel } from "./Carousel";
+export type { CarouselControls } from "./Carousel";
+export { CategoryTile } from "./CategoryTile";
 export { ListingCard } from "./ListingCard";
 
 type ButtonProps = {
@@ -46,15 +50,18 @@ export function Card({
   footer,
   tone = "plain",
   as: Tag = "section",
+  interactive,
 }: {
   title?: string;
   children: React.ReactNode;
   footer?: React.ReactNode;
   tone?: "plain" | "soft" | "accent";
   as?: "section" | "article" | "div";
+  /** Lifts and takes the role tint on hover (use for clickable cards). */
+  interactive?: boolean;
 }) {
   return (
-    <Tag className={`card${tone === "plain" ? "" : ` card-${tone}`}`}>
+    <Tag className={`card${tone === "plain" ? "" : ` card-${tone}`}${interactive ? " card-hover" : ""}`}>
       {title && <h2 className="card-title">{title}</h2>}
       <div className="card-body">{children}</div>
       {footer && <div className="card-footer">{footer}</div>}
