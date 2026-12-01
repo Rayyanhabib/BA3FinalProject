@@ -7,7 +7,7 @@ import { Button, Card, EmptyState, ErrorMessage, Skeleton, Stepper, StickyAction
 import { ItemPhoto } from "../store/_components/ItemPhoto";
 import { photoFor } from "../store/_components/pickPhoto";
 import { ConnectedOnly } from "../store/forecast/_shared/Connected";
-import { useLoad } from "../store/_components/useLoad";
+import { nowIso, useLoad } from "../store/_components/useLoad";
 import styles from "./register.module.css";
 import { SAMPLE_ITEMS, SAMPLE_SALES, type SaleLine } from "./_samples";
 import type { Item } from "@/lib/types";
@@ -23,11 +23,6 @@ const DEMO_KEY = "fk_demo_sample_key";
 
 function newKey(): string {
   return typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
-}
-
-/** Now, in Vietnam time (UTC+7), as the contract expects. */
-function nowIso(): string {
-  return `${new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 19)}+07:00`;
 }
 
 function Register() {

@@ -5,6 +5,7 @@ import { api, errorMessage } from "@/lib/api";
 import { BottomSheet, Button, Card, EmptyState, ErrorMessage, Price, Skeleton, Stepper, StatusChip, SuccessCheck, useToast } from "@/components/ui";
 import { formatTime, formatVnd, formatWindow } from "@/lib/format";
 import type { Suggestion } from "@/lib/types";
+import { toIso } from "../_components/useLoad";
 import { ConnectedOnly } from "../forecast/_shared/Connected";
 import { itemPhoto } from "../forecast/_shared/helpers";
 import { useAsync } from "../forecast/_shared/useAsync";
@@ -13,7 +14,7 @@ import styles from "./suggestions.module.css";
 const EXIT_MS = 280;
 
 function withTime(iso: string, hhmm: string): string {
-  return `${iso.slice(0, 11)}${hhmm}:00+07:00`;
+  return toIso(`${iso.slice(0, 10)}T${hhmm}`);
 }
 
 type Override = { quantity: number; price_vnd: number; pickup_end: string };
