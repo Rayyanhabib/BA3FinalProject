@@ -14,8 +14,41 @@ const CART_KEY = "shopper_cart";
 const PLACED_KEY = "shopper_orders";
 const OVERRIDE_KEY = "shopper_order_overrides";
 
+// Bump this when the saved shapes or sample data change. Carts and orders saved by an older version are discarded.
+const STORAGE_VERSION = "3";
+const VERSION_KEY = "mtt_storage_version";
+const OLD_KEYS = [
+  "demo_shopper_cart",
+  "demo_shopper_orders",
+  "demo_shopper_order_overrides",
+  CART_KEY,
+  PLACED_KEY,
+  OVERRIDE_KEY,
+];
+
+function migrateStorage() {
+  if (typeof window === "undefined") return;
+  try {
+    if (window.localStorage.getItem(VERSION_KEY) === STORAGE_VERSION) return;
+    for (const key of OLD_KEYS) {
+      window.sessionStorage.removeItem(key);
+      window.localStorage.removeItem(key);
+    }
+    window.localStorage.setItem(VERSION_KEY, STORAGE_VERSION);
+  } catch {
+    // Storage is blocked; nothing was saved anyway.
+  }
+}
+
+/** Tells open cart views (the drawer, the cart page) to reload. */
+export const CART_CHANGED = "mtt:cart-changed";
+function emitCartChanged() {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(CART_CHANGED));
+}
+
 function read<T>(key: string, fallback: T): T {
   if (typeof window === "undefined") return fallback;
+  migrateStorage();
   try {
     const raw = window.sessionStorage.getItem(key);
     return raw ? (JSON.parse(raw) as T) : fallback;
@@ -24,7 +57,10 @@ function read<T>(key: string, fallback: T): T {
   }
 }
 function write(key: string, value: unknown) {
-  if (typeof window !== "undefined") window.sessionStorage.setItem(key, JSON.stringify(value));
+  if (typeof window === "undefined") return;
+  migrateStorage();
+  window.sessionStorage.setItem(key, JSON.stringify(value));
+  if (key === CART_KEY) emitCartChanged();
 }
 
 /** An extra line that is sold out, so the "continue without it" path can be tried in sample mode. */
@@ -39,6 +75,11 @@ const soldOutLine: CartLine = {
   available: false,
   pickup_end: sampleCart.lines[0].pickup_end,
 };
+
+function notified<T>(value: T): T {
+  emitCartChanged();
+  return value;
+}
 
 export function totalOf(lines: CartLine[]): number {
   return lines.filter((l) => l.available).reduce((sum, l) => sum + l.line_total_vnd, 0);
@@ -55,7 +96,7 @@ export async function loadCart(): Promise<Cart> {
 
 /** Adds or updates a listing in the same sample cart used by the cart and checkout pages. */
 export async function addListingToCart(listing: ShopListing, quantity: number): Promise<Cart> {
-  if (!USE_SAMPLES) return api.shop.setCartQuantity(listing.id, quantity);
+  if (!USE_SAMPLES) return notified(await api.shop.setCartQuantity(listing.id, quantity));
   const cart = await loadCart();
   const nextLine: CartLine = {
     listing_id: listing.id,
@@ -89,7 +130,7 @@ export async function changeQuantity(cart: Cart, listingId: number, quantity: nu
     await api.shop.setCartQuantity(listingId, quantity);
     return next;
   }
-  return api.shop.setCartQuantity(listingId, quantity);
+  return notified(await api.shop.setCartQuantity(listingId, quantity));
 }
 
 export async function removeLine(cart: Cart, listingId: number): Promise<Cart> {
@@ -99,7 +140,7 @@ export async function removeLine(cart: Cart, listingId: number): Promise<Cart> {
     write(CART_KEY, next);
     return next;
   }
-  return api.shop.cart();
+  return notified(await api.shop.cart());
 }
 
 // ---------- pickup times ----------
@@ -276,7 +317,7 @@ export async function restoreLine(cart: Cart, line: CartLine): Promise<Cart> {
     await api.shop.setCartQuantity(line.listing_id, line.quantity);
     return next;
   }
-  return api.shop.setCartQuantity(line.listing_id, line.quantity);
+  return notified(await api.shop.setCartQuantity(line.listing_id, line.quantity));
 }
 
 // ---------- photos ----------
