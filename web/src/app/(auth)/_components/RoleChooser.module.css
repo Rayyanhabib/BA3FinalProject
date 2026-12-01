@@ -16,7 +16,7 @@
 .card:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .text { flex: 1; min-width: 0; }
 .name { display: block; font-size: 1.5rem; font-weight: 800; line-height: 1.15; }
-.desc { display: block; margin-top: var(--sp-1); font-size: 0.85rem; font-weight: 400; color: var(--ink-soft); }
+.desc { display: block; margin-top: var(--sp-1); font-size: 0.85rem; font-weight: 500; color: var(--ink); }
 .go { flex: none; display: grid; place-items: center; width: 44px; height: 44px; }
 .go svg { transform: rotate(180deg); }
 @media (prefers-reduced-motion: reduce) { .card:active { transform: none; } }
