@@ -221,9 +221,9 @@ export default function CheckoutPage() {
                   <p style={{ margin: 0 }}>
                     Pickup {formatDate(o.pickup_start)} at <strong>{formatTime(o.pickup_start)}</strong>
                   </p>
-                  <Button block href={`/shop/orders/${o.id}`}>
-                    View order
-                  </Button>
+                  <div className={s.center}>
+                    <Button href={`/shop/orders/${o.id}`}>View order</Button>
+                  </div>
                 </div>
               </Card>
             ))}

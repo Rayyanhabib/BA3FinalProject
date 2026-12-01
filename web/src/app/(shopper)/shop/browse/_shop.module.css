@@ -98,4 +98,5 @@
 .where > :global(.btn) { justify-self: start; }
 .place { display: flex; align-items: center; gap: var(--sp-2); margin: 0 0 var(--sp-4); }
 .placeName { display: inline-flex; align-items: center; min-height: 36px; padding: 0 var(--sp-3); border: 2px solid var(--ink); border-radius: var(--r-pill); background: var(--role-2); font-weight: 600; font-size: 0.9rem; }
-.placeChange { min-height: 44px; padding: 0 var(--sp-2); border: 0; background: transparent; color: var(--role-deep); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.placeChange { min-height: 44px; padding: 0 var(--sp-2); border: 0; background: transparent; color: var(--role-deep); font: inherit; font-weight: 700; cursor: pointer; }
+.placeChange:hover { color: var(--ink); }

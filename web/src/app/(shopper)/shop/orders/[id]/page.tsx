@@ -88,9 +88,9 @@ export default function OrderDetailPage() {
           </Card>
 
           {order.status === "picked_up" && order.can_review && (
-            <Button block href={`/shop/review/${order.id}`}>
-              Leave a review
-            </Button>
+            <div className={s.center}>
+              <Button href={`/shop/review/${order.id}`}>Leave a review</Button>
+            </div>
           )}
           {order.status === "picked_up" && order.reviewed && <p className="muted" style={{ margin: 0 }}>Thanks, you reviewed this order.</p>}
 
@@ -108,9 +108,11 @@ export default function OrderDetailPage() {
                 </div>
               </div>
             ) : (
-              <Button variant="secondary" block onClick={() => setConfirming(true)}>
-                Cancel order
-              </Button>
+              <div className={s.center}>
+                <Button variant="secondary" onClick={() => setConfirming(true)}>
+                  Cancel order
+                </Button>
+              </div>
             ))}
         </div>
       )}
