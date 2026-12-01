@@ -79,14 +79,13 @@ function SimilarRow({ line, onAdded }: { line: CartLine; onAdded: () => void }) 
   );
 }
 
-/** The cart contents. Used in the side drawer and on the full /shop/cart page. */
-export function CartPanel({ onCheckout }: { onCheckout?: () => void }) {
+/** Cart state shared by the list and the footer, so the drawer can pin the footer below the scrolling list. */
+export function useCartModel() {
   const toast = useToast();
   const [cart, setCart] = useState<Cart | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [undo, setUndo] = useState<CartLine | null>(null);
-  const [similarFor, setSimilarFor] = useState<number | null>(null);
   const timer = useRef<number | null>(null);
 
   const load = useCallback(() => {
@@ -130,6 +129,14 @@ export function CartPanel({ onCheckout }: { onCheckout?: () => void }) {
   const available = cart?.lines.filter((l) => l.available) ?? [];
   const gone = cart?.lines.filter((l) => !l.available) ?? [];
   const count = available.reduce((n, l) => n + l.quantity, 0);
+  return { cart, error, busy, undo, load, run, remove, undoRemove, available, gone, count };
+}
+export type CartModel = ReturnType<typeof useCartModel>;
+
+/** The items. Scrolls inside whatever holds it. */
+export function CartList({ m, onNavigate }: { m: CartModel; onNavigate?: () => void }) {
+  const { cart, error, busy, undo, load, run, remove, undoRemove, available, gone } = m;
+  const [similarFor, setSimilarFor] = useState<number | null>(null);
 
   return (
     <div className={s.panel}>
@@ -152,14 +159,13 @@ export function CartPanel({ onCheckout }: { onCheckout?: () => void }) {
       )}
 
       {cart && cart.lines.length === 0 && (
-        <EmptyState title="Your cart is empty" action={<Button href="/shop/browse" onClick={onCheckout}>Browse food</Button>}>
+        <EmptyState title="Your cart is empty" action={<Button href="/shop/browse" onClick={onNavigate}>Browse food</Button>}>
           Add something from a nearby store.
         </EmptyState>
       )}
 
       {cart && cart.lines.length > 0 && (
-        <>
-          <div className={s.stackSm}>
+        <div className={s.stackSm}>
             {groupByStore(available).map((g) => (
               <section key={g.storeId} className={s.group} aria-labelledby={`store-${g.storeId}`}>
                 <h2 id={`store-${g.storeId}`} className={s.groupTitle}>
@@ -233,27 +239,44 @@ export function CartPanel({ onCheckout }: { onCheckout?: () => void }) {
                 ))}
               </section>
             )}
-          </div>
-
-          <div className={s.panelFoot}>
-            <div className={s.footRow}>
-              <span className={s.footLabel}>
-                Total · {count} {count === 1 ? "item" : "items"}
-              </span>
-              <span className={s.footTotal}>{formatMoney(cart.total_vnd, available[0]?.currency)}</span>
-            </div>
-            {available.length > 0 ? (
-              <Button block href="/shop/checkout" onClick={onCheckout}>
-                Checkout
-              </Button>
-            ) : (
-              <Button block disabled>
-                Checkout
-              </Button>
-            )}
-          </div>
-        </>
+        </div>
       )}
     </div>
+  );
+}
+
+/** Total and Checkout. Pinned at the bottom of the drawer. */
+export function CartFooter({ m, onCheckout }: { m: CartModel; onCheckout?: () => void }) {
+  const { cart, available, count } = m;
+  if (!cart || cart.lines.length === 0) return null;
+  return (
+    <div className={s.panelFoot}>
+      <div className={s.footRow}>
+        <span className={s.footLabel}>
+          Total · {count} {count === 1 ? "item" : "items"}
+        </span>
+        <span className={s.footTotal}>{formatMoney(cart.total_vnd, available[0]?.currency)}</span>
+      </div>
+      <div className={s.footBtn}>
+        {available.length > 0 ? (
+          <Button href="/shop/checkout" onClick={onCheckout}>
+            Checkout
+          </Button>
+        ) : (
+          <Button disabled>Checkout</Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Full-page version (deep link and fallback). */
+export function CartPanel() {
+  const m = useCartModel();
+  return (
+    <>
+      <CartList m={m} />
+      <CartFooter m={m} />
+    </>
   );
 }

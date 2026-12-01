@@ -4,15 +4,20 @@ import { AppShell } from "@/components/AppShell";
 import { useCartDrawer } from "@/components/CartDrawer";
 import { RoleGuard } from "@/components/RoleGuard";
 import { Drawer } from "@/components/ui";
-import { CartPanel } from "./shop/cart/CartPanel";
+import { CartFooter, CartList, useCartModel } from "./shop/cart/CartPanel";
+
+function CartDrawerBody({ hide }: { hide: () => void }) {
+  const m = useCartModel();
+  return (
+    <Drawer open onClose={hide} title="Cart" footer={<CartFooter m={m} onCheckout={hide} />}>
+      <CartList m={m} onNavigate={hide} />
+    </Drawer>
+  );
+}
 
 function CartDrawer() {
   const { isOpen, hide } = useCartDrawer();
-  return (
-    <Drawer open={isOpen} onClose={hide} title="Cart">
-      <CartPanel onCheckout={hide} />
-    </Drawer>
-  );
+  return isOpen ? <CartDrawerBody hide={hide} /> : null;
 }
 
 export default function Layout({ children }: { children: React.ReactNode }) {
