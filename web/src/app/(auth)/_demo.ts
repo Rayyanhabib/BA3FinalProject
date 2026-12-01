@@ -10,9 +10,9 @@ export function homeFor(role: Role): string {
 export const DEMO_PASSCODE = "demo1234";
 
 export const DEMO_ACCOUNTS: { role: Role; display_name: string }[] = [
-  { role: "shopper", display_name: "Linh T." },
-  { role: "store", display_name: "Anh Duong" },
-  { role: "charity", display_name: "Mai Am Demo" },
+  { role: "shopper", display_name: "Shopper 1" },
+  { role: "store", display_name: "Store owner 1" },
+  { role: "charity", display_name: "Charity team 1" },
 ];
 
 export const STORE_CATEGORIES: { value: string; label: string }[] = [

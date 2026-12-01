@@ -22,7 +22,7 @@ const body = Be_Vietnam_Pro({
 
 export const metadata: Metadata = {
   title: { default: BRAND_NAME, template: `%s | ${BRAND_NAME}` },
-  description: "Student prototype: surplus fresh food from nearby stores. All data is demo data.",
+  description: "Student prototype: surplus fresh food from nearby stores. Find discounted fresh food near you before stores close.",
 };
 
 export const viewport: Viewport = {

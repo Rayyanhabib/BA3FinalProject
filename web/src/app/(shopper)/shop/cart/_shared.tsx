@@ -30,9 +30,9 @@ function write(key: string, value: unknown) {
 /** An extra line that is sold out, so the "continue without it" path can be tried in sample mode. */
 const soldOutDemoLine: CartLine = {
   listing_id: 97,
-  item_name: "Che ba mau",
+  item_name: "Che dau xanh",
   store_id: 5,
-  store_name: "Quan Che Ba Mau",
+  store_name: "Quan Che Mau",
   quantity: 1,
   price_vnd: 12000,
   line_total_vnd: 12000,
@@ -161,7 +161,7 @@ export async function placeOrders(cart: Cart, pickupByStore: Record<string, stri
 const demoOrders: ShopOrder[] = [
   {
     id: 410,
-    store: { id: 4, name: "Tiem Banh Sao Mai" },
+    store: { id: 4, name: "Tiem Banh Vi Du" },
     pickup_code: "H4P9WD",
     status: "picked_up",
     total_vnd: 45000,
@@ -173,7 +173,7 @@ const demoOrders: ShopOrder[] = [
   },
   {
     id: 388,
-    store: { id: 4, name: "Tiem Banh Sao Mai" },
+    store: { id: 4, name: "Tiem Banh Vi Du" },
     pickup_code: "R2T6NB",
     status: "picked_up",
     total_vnd: 28000,

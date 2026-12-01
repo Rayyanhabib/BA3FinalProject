@@ -1,5 +1,5 @@
 // Data helpers for the browsing pages. In sample mode (no backend) they use the richer demo set below,
-// filtered in the browser. With a backend they call the typed client. All data here is demo data.
+// filtered in the browser. With a backend they call the typed client.
 import { api, USE_SAMPLES } from "@/lib/api";
 import type { Category, ReviewList, ShopListing, ShopListingParams, ShopStore, ShopStoreParams } from "@/lib/types";
 
@@ -8,11 +8,11 @@ const END = "2026-12-02T21:30:00+07:00";
 const END_LATE = "2026-12-02T22:00:00+07:00";
 
 const stores = {
-  4: { id: 4, name: "Tiem Banh Sao Mai", district: "Quan 1", rating_avg: 4.6, rating_count: 12 },
-  5: { id: 5, name: "Bep Com Nha Lan", district: "Quan 3", rating_avg: 4.3, rating_count: 9 },
-  6: { id: 6, name: "Che Va Xoi Co Hoa", district: "Quan 5", rating_avg: 4.8, rating_count: 21 },
-  7: { id: 7, name: "Salad Xanh", district: "Quan 7", rating_avg: 4.1, rating_count: 6 },
-  8: { id: 8, name: "Pho Tuan", district: "Phu Nhuan", rating_avg: 4.5, rating_count: 15 },
+  4: { id: 4, name: "Tiem Banh Vi Du", district: "Quan 1", rating_avg: 4.6, rating_count: 12 },
+  5: { id: 5, name: "Bep Com Mau", district: "Quan 3", rating_avg: 4.3, rating_count: 9 },
+  6: { id: 6, name: "Che Xoi Mau", district: "Quan 5", rating_avg: 4.8, rating_count: 21 },
+  7: { id: 7, name: "Salad Mau", district: "Quan 7", rating_avg: 4.1, rating_count: 6 },
+  8: { id: 8, name: "Pho Vi Du", district: "Phu Nhuan", rating_avg: 4.5, rating_count: 15 },
 };
 
 function listing(
@@ -47,7 +47,7 @@ const LISTINGS: ShopListing[] = [
   listing(90, "Com ga xe", "rice", 5, 45000, 27000, 5),
   listing(91, "Com suon bi", "rice", 5, 50000, 35000, 3),
   listing(92, "Xoi xeo", "sticky", 6, 20000, 10000, 8, END_LATE),
-  listing(93, "Che ba mau", "dessert", 6, 22000, 15000, 7),
+  listing(93, "Che dau xanh", "dessert", 6, 22000, 15000, 7),
   listing(94, "Salad ga", "salad", 7, 55000, 33000, 4),
   listing(95, "Pho bo (phan nho)", "noodle", 8, 40000, 28000, 2),
   listing(96, "Banh bao nhan dau", "bread", 4, 18000, 9000, 10),
@@ -64,17 +64,17 @@ const CATEGORIES: Omit<Category, "count">[] = [
 
 type StoreBase = Omit<ShopStore, "is_favorite" | "active_listings">;
 const STORES: StoreBase[] = [
-  { id: 4, name: "Tiem Banh Sao Mai", district: "Quan 1", category: "bakery", closing_time: "21:00", rating_avg: 4.6, rating_count: 12, is_demo: true },
-  { id: 5, name: "Bep Com Nha Lan", district: "Quan 3", category: "rice", closing_time: "21:30", rating_avg: 4.3, rating_count: 9, is_demo: true },
-  { id: 6, name: "Che Va Xoi Co Hoa", district: "Quan 5", category: "dessert", closing_time: "22:00", rating_avg: 4.8, rating_count: 21, is_demo: true },
-  { id: 7, name: "Salad Xanh", district: "Quan 7", category: "salad", closing_time: "20:30", rating_avg: 4.1, rating_count: 6, is_demo: true },
-  { id: 8, name: "Pho Tuan", district: "Phu Nhuan", category: "noodle", closing_time: "21:00", rating_avg: 4.5, rating_count: 15, is_demo: true },
+  { id: 4, name: "Tiem Banh Vi Du", district: "Quan 1", category: "bakery", closing_time: "21:00", rating_avg: 4.6, rating_count: 12, is_demo: true },
+  { id: 5, name: "Bep Com Mau", district: "Quan 3", category: "rice", closing_time: "21:30", rating_avg: 4.3, rating_count: 9, is_demo: true },
+  { id: 6, name: "Che Xoi Mau", district: "Quan 5", category: "dessert", closing_time: "22:00", rating_avg: 4.8, rating_count: 21, is_demo: true },
+  { id: 7, name: "Salad Mau", district: "Quan 7", category: "salad", closing_time: "20:30", rating_avg: 4.1, rating_count: 6, is_demo: true },
+  { id: 8, name: "Pho Vi Du", district: "Phu Nhuan", category: "noodle", closing_time: "21:00", rating_avg: 4.5, rating_count: 15, is_demo: true },
 ];
 
 const SAMPLE_REVIEWS: Record<number, ReviewList> = {
   4: {
     items: [
-      { id: 21, rating: 5, comment: "Still warm, good price.", author: "Linh T.", created_at: "2026-12-01T21:10:00+07:00" },
+      { id: 21, rating: 5, comment: "Still warm, good price.", author: "Shopper 2", created_at: "2026-12-01T21:10:00+07:00" },
       { id: 22, rating: 4, comment: "Pickup was quick. Bread was fresh.", author: "Minh P.", created_at: "2026-11-29T20:40:00+07:00" },
     ],
     total: 12,

@@ -19,7 +19,7 @@ interface RecentSale {
   total: number;
 }
 
-const DEMO_KEY = "fk_live_demo_sample_key";
+const DEMO_KEY = "fk_demo_sample_key";
 
 function newKey(): string {
   return typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
@@ -167,7 +167,7 @@ function Register() {
                   autoComplete="off"
                   value={feedKey}
                   onChange={(e) => setFeedKey(e.target.value)}
-                  placeholder="fk_live_demo_..."
+                  placeholder="fk_demo_..."
                 />
                 <p className={styles.meta}>
                   {USE_SAMPLES

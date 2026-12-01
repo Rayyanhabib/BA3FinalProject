@@ -1,4 +1,4 @@
-// Fixed sample responses, copied from the examples in web/API.md. All demo data.
+// Fixed sample responses, copied from the examples in web/API.md.
 import type {
   Backtest,
   Cart,
@@ -31,9 +31,9 @@ const PICKUP_START = "2026-12-02T19:30:00+07:00";
 const PICKUP_END = "2026-12-02T21:00:00+07:00";
 
 export const sampleUsers: Record<Role, User> = {
-  shopper: { id: 11, role: "shopper", display_name: "Linh T.", store_id: null, store_mode: null, charity_id: null },
-  store: { id: 12, role: "store", display_name: "Anh Duong", store_id: 4, store_mode: "connected", charity_id: null },
-  charity: { id: 13, role: "charity", display_name: "Mai Am Demo", store_id: null, store_mode: null, charity_id: 2 },
+  shopper: { id: 11, role: "shopper", display_name: "Shopper 1", store_id: null, store_mode: null, charity_id: null },
+  store: { id: 12, role: "store", display_name: "Store owner 1", store_id: 4, store_mode: "connected", charity_id: null },
+  charity: { id: 13, role: "charity", display_name: "Charity team 1", store_id: null, store_mode: null, charity_id: 2 },
 };
 
 export const sampleHealth: Health = {
@@ -63,7 +63,7 @@ export const sampleStoreListing: StoreListing = {
 
 export const sampleModeResponse: ModeResponse = {
   store_mode: "connected",
-  feed_key: "fk_live_demo_9d2c...",
+  feed_key: "fk_demo_9d2c...",
   note: "Shown once. Only a hash is stored.",
 };
 
@@ -71,7 +71,7 @@ export const sampleStoreOrder: StoreOrder = {
   id: 501,
   pickup_code: "K7M2QX",
   status: "reserved",
-  shopper_name: "Linh T.",
+  shopper_name: "Shopper 1",
   total_vnd: 30000,
   pickup_start: PICKUP_START,
   pickup_end: PICKUP_END,
@@ -178,7 +178,7 @@ export const sampleShopListing: ShopListing = {
   item_name: "Banh mi thit",
   category: "bread",
   image: "bread",
-  store: { id: 4, name: "Tiem Banh Sao Mai", district: "Quan 1", rating_avg: 4.6, rating_count: 12 },
+  store: { id: 4, name: "Tiem Banh Vi Du", district: "Quan 1", rating_avg: 4.6, rating_count: 12 },
   regular_price_vnd: 25000,
   price_vnd: 15000,
   discount_pct: 40,
@@ -191,7 +191,7 @@ export const sampleCategories: Category[] = [{ key: "bread", label: "Bread and p
 
 export const sampleShopStore: ShopStore = {
   id: 4,
-  name: "Tiem Banh Sao Mai",
+  name: "Tiem Banh Vi Du",
   district: "Quan 1",
   category: "bakery",
   closing_time: "21:00",
@@ -208,7 +208,7 @@ export const sampleCart: Cart = {
       listing_id: 88,
       item_name: "Banh mi thit",
       store_id: 4,
-      store_name: "Tiem Banh Sao Mai",
+      store_name: "Tiem Banh Vi Du",
       quantity: 2,
       price_vnd: 15000,
       line_total_vnd: 30000,
@@ -221,7 +221,7 @@ export const sampleCart: Cart = {
 
 export const sampleShopOrder: ShopOrder = {
   id: 501,
-  store: { id: 4, name: "Tiem Banh Sao Mai" },
+  store: { id: 4, name: "Tiem Banh Vi Du" },
   pickup_code: "K7M2QX",
   status: "reserved",
   total_vnd: 30000,
@@ -247,14 +247,14 @@ export const sampleReview: Review = {
 };
 
 export const sampleReviewList: ReviewList = {
-  items: [{ id: 21, rating: 5, comment: "Still warm, good price.", author: "Linh T.", created_at: "2026-12-02T21:10:00+07:00" }],
+  items: [{ id: 21, rating: 5, comment: "Still warm, good price.", author: "Shopper 2", created_at: "2026-12-02T21:10:00+07:00" }],
   total: 12,
   rating_avg: 4.6,
 };
 
 export const sampleCharityRequest: CharityRequest = {
   id: 70,
-  store: { id: 4, name: "Tiem Banh Sao Mai", district: "Quan 1" },
+  store: { id: 4, name: "Tiem Banh Vi Du", district: "Quan 1" },
   item_name: "Banh mi thit",
   quantity: 4,
   offer_start: "2026-12-02T21:00:00+07:00",
@@ -267,7 +267,7 @@ export const sampleNotifications: NotificationList = {
     {
       id: 301,
       kind: "donation_offer",
-      body: "Tiem Banh Sao Mai offers 4 Banh mi thit for pickup tonight.",
+      body: "Tiem Banh Vi Du offers 4 Banh mi thit for pickup tonight.",
       ref_id: 70,
       read: false,
       created_at: "2026-12-02T21:00:00+07:00",
