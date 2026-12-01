@@ -1,6 +1,6 @@
 # Design guide: Make That Two!
 
-Words: **Playful, Approachable, Warmhearted.** Slogan: "Good food, good mood, make it two." (`SLOGAN` in `src/lib/brand.ts`). Launch market: Indiana, USD, English.
+Words: **Playful, Approachable, Warmhearted.** Slogan: "Good for your wallet, great for the planet." (`SLOGAN` in `src/lib/brand.ts`). Launch market: Indiana, USD, English.
 
 Look: chic and simple. Cream paper, ink text and 2 px ink outlines, round shapes, lots of space, big tap targets (44 px minimum). The role color appears on buttons, the active tab and one accent shape. Light theme only. Shared files (`globals.css`, `components/`, `lib/brand.ts`) belong to the design system; pages add `page.tsx` and their own `*.module.css`.
 

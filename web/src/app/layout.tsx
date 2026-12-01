@@ -23,7 +23,7 @@ const script = Playwrite_US_Modern({
 
 export const metadata: Metadata = {
   title: { default: BRAND_NAME, template: `%s | ${BRAND_NAME}` },
-  description: "Good food, good mood, make it two. Reserve fresh food from nearby stores before closing.",
+  description: "Good for your wallet, great for the planet. Reserve fresh food from nearby stores before closing.",
 };
 
 export const viewport: Viewport = {
@@ -35,8 +35,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${body.variable} ${script.variable}`}>
-      <body>
+    <html lang="en" className={`${body.variable} ${script.variable}`} suppressHydrationWarning>
+      <body suppressHydrationWarning>
         <a href="#main" className="skip-link">
           Skip to main content
         </a>

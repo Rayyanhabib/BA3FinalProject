@@ -1,5 +1,5 @@
 export const BRAND_NAME = "Make That Two!";
-export const SLOGAN = "Good food, good mood, make it two.";
+export const SLOGAN = "Good for your wallet, great for the planet.";
 
 export type Role = "shopper" | "store" | "charity";
 

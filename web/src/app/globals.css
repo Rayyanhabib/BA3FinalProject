@@ -274,7 +274,7 @@ body:has(.action-bar) .footer { padding-bottom: calc(var(--sp-6) + var(--bottom-
 @media (min-width: 768px) { body:has(.action-bar) .footer { padding-bottom: calc(var(--sp-6) + 96px); } }
 .footer-inner { margin: 0 auto; display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-8); align-items: center; justify-content: space-between; }
 .footer-brand { display: flex; align-items: center; gap: var(--sp-3); }
-.footer-tag { margin: 0; font-family: var(--font-script); font-weight: 300; font-size: 0.95rem; color: var(--ink); }
+.footer-tag { margin: 0; font-family: var(--font-script); font-weight: 400; font-size: 1.05rem; line-height: 1.6; color: var(--ink); text-decoration: none; border: 0; }
 .footer-links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); }
 .footer-links a, .footer-links button { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); background: none; border: 0; font: inherit; text-decoration: none; font-weight: 600; cursor: pointer; padding: 0; }
 .footer-links a:hover, .footer-links button:hover { color: var(--role-deep); }
