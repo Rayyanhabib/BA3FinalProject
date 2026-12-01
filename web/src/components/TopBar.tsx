@@ -81,7 +81,7 @@ export function TopBar({ role }: { role: Role }) {
             <div className="menu-panel" role="menu">
               <p className="menu-who">
                 {loading ? "Loading..." : user ? user.display_name : `${ROLE_LABEL[role]} (not signed in)`}
-                <span>{ROLE_LABEL[role]} system</span>
+                <span>{ROLE_LABEL[role]}</span>
               </p>
               {user ? (
                 <button type="button" role="menuitem" onClick={onSignOut}>

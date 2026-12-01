@@ -10,7 +10,7 @@ Look: chic and simple. White page, ink text and 2 px ink outlines, round shapes,
 
 | Group | Tokens |
 |---|---|
-| Neutrals | `--page` #FFFFFF (page, top bar, tabs, footer, sheets, drawers), `--paper` #FFFFFF (cards), `--cream` #FBF6EE (soft tint only: muted chips, photo frames, grouped sections, never the page), `--ink` #1B1714 (text, outlines), `--ink-soft` #6B625A, `--line` #E6DCCD, `--alert` #D92D20 |
+| Neutrals | `--page` #FFFFFF (page, top bar, tabs, footer, sheets, drawers), `--paper` #FFFFFF (cards), `--cream` #FBF6EE (soft tint only: muted chips, photo frames, grouped sections, never the page), `--panel` #F5F4F2 and `--panel-2` #ECEAE6 (grey panels: side rail, drawer and sheet header/footer bars, menus, action bar, grouped sections via class `panel`, skeletons and hover rows use panel-2), `--ink` #1B1714 (text, outlines), `--ink-soft` #6B625A, `--line` #E6DCCD, `--alert` #D92D20 |
 | Short names | `--surface` = paper, `--muted` = ink-soft |
 | Role (active) | `--role` fill, `--role-2` photo frames and tags, `--role-deep` text on cream |
 | All roles | `--shopper` #FF7A45 / `--shopper-2` #FFB8C8 / `--shopper-deep` #B93A14; `--store` #3CC47C / `--store-2` #FFDE7A / `--store-deep` #176B43; `--charity` #9D82FF / `--charity-2` #E2D8FF / `--charity-deep` #4F36A8 |
@@ -55,6 +55,8 @@ Notifications drawer (`@/components/NotificationDrawer`, provider mounted in `Pr
 Active tab: a tab is active on its exact route or a nested route; the first (home) tab only on its exact path. A tab can list extra prefixes in `match` (store Forecast also covers suggestions, insights and upload). The shopper nav is Home, Stores, Favorites, Orders (no Cart or Browse tab); the top bar cart icon opens the drawer.
 
 Icons: `Icon` from `@/components/icons` (`name`, `size`); includes `plus`, `close`, `back`, `bell`, `user`.
+
+Panels: cards, inputs and the main page stay white with the 2px outline; grey `--panel` surfaces sit behind them. Ink text on panels only. Use `<div className="panel">` for a grouped section behind white cards.
 
 ## Motion
 
