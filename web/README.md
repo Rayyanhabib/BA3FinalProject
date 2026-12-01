@@ -1,0 +1,52 @@
+# Web app (frontend)
+
+Next.js (TypeScript) app with three separate systems: shopper, store and charity. Everything shown is demo data, and the layout shows a "Demo data" banner on every page.
+
+## Run it locally (one command)
+
+```powershell
+cd web; npm install; npm run dev
+```
+
+Open http://localhost:3000. With no environment variables the app uses fixed sample responses taken from `API.md`, so it works without the backend.
+
+## Use the real backend
+
+Copy `.env.example` to `.env.local` and set:
+
+| Variable | Meaning |
+|---|---|
+| `NEXT_PUBLIC_API_URL` | Base URL the browser calls. Use `/api` (same origin). Empty means sample responses. |
+| `NEXT_PUBLIC_USE_SAMPLES` | `true` forces sample responses even when the URL is set. |
+| `BACKEND_URL` | Server side only. Next.js forwards `/api/*` to it, for example `http://localhost:8000`. |
+
+Other commands: `npm run build`, `npm run start`, `npm run typecheck`.
+
+## Where things live
+
+| Path | What | Owner |
+|---|---|---|
+| `src/lib/api.ts` | Typed client for `API.md` (`api.shop.cart()`, `api.store.listings()`, ...) | #7 |
+| `src/lib/types.ts`, `samples.ts` | Contract types and sample responses | #7 |
+| `src/lib/brand.ts` | Company name placeholder, tab lists per role, route paths | #7 |
+| `src/components/` | `AppShell`, `TopBar`, `TabNav`, `AuthShell`, and `ui/` (Button, Card, Price, StatusChip, EmptyState, ErrorMessage) | #7 |
+| `src/app/(auth)/` | Sign in and sign up pages | #17 |
+| `src/app/(shopper)/` | Shopper pages | #21, #22 |
+| `src/app/(store)/` | Store pages | #18, #19, #20 |
+| `src/app/(charity)/` | Charity pages | #23 |
+| `src/app/limits/` | Limits page | #24 |
+
+Route groups do not appear in the URL, so each page chooses its own folder. The tabs link to these paths:
+
+- Shopper: `/shop`, `/shop/favorites`, `/shop/cart`, `/shop/orders`
+- Store: `/store`, `/store/listings`, `/store/orders`, `/store/forecast`, `/store/register`, `/store/donations`
+- Charity: `/charity`, `/charity/accepted`, `/charity/history`
+- Auth: `/login`, `/signup`. Limits: `/limits`
+
+Each of `(shopper)`, `(store)` and `(charity)` already has a `layout.tsx` that wraps its pages in the shell, so a page only needs a `page.tsx`. A tab whose page is not built yet shows a 404.
+
+## Notes
+
+- In sample mode, sign-in remembers the role in the browser (`localStorage`), so `api.auth.me()` works without a backend.
+- The company name is a placeholder (`BRAND_NAME` in `src/lib/brand.ts`).
+- Wording rules: say "tested", not "validated". Vietnamese accuracy is not proven. No transfer test was run. Payments and the register feed are prototypes.
