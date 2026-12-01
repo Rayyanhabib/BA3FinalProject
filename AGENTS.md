@@ -204,7 +204,7 @@ Use these in the web app, the deck and the book's graphics. Do not add other col
   - Shopper: Tangerine `#FF7A45`, Bubblegum `#FFB8C8`, Paprika `#B93A14`
   - Store: Leaf `#3CC47C`, Sunny `#FFDE7A`, Pine `#176B43`
   - Charity: Grape `#9D82FF`, Lilac `#E2D8FF`, Plum `#4F36A8`
-  - Shared: Cream `#FBF6EE`, Paper `#FFFFFF`, Ink `#1B1714`, Heads-up red `#D92D20` for "Only N left"
+  - Shared: the page background and cards are white `#FFFFFF` (cream `#FBF6EE` is only a soft tint for skeletons and grouped fills), Ink `#1B1714`, Heads-up red `#D92D20` for "Only N left"
 - **Shapes:** 8-pointed and 9-pointed stars only. A card's discount is a tilted 8-point star sticker at the top right.
 - **Cards:** the same fixed slots in every role (photo, name, shop, reserved warning row, price on the left, add button bottom right). Short text, few buttons, motion only where it matters.
 - **Never show** "demo data", "student prototype" or "made-up data" labels in the app. Say it in the presentation instead.
