@@ -1,7 +1,7 @@
 import type { IconName } from "@/lib/brand";
 
 // Our own simple line icons (24px grid, drawn for this project).
-const PATHS: Record<IconName | "bell" | "user" | "menu" | "back" | "plus" | "close", string> = {
+const PATHS: Record<IconName | "bell" | "user" | "menu" | "back" | "plus" | "close" | "utensils" | "grid", string> = {
   search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm9 16-4-4",
   heart: "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z",
   cart: "M4 5h2l2 10h9l2-7H7M10 19.5h.01M16 19.5h.01",
@@ -21,9 +21,11 @@ const PATHS: Record<IconName | "bell" | "user" | "menu" | "back" | "plus" | "clo
   menu: "M4 7h16M4 12h16M4 17h16",
   plus: "M12 5v14M5 12h14",
   close: "M6 6l12 12M18 6 6 18",
+  utensils: "M7 3v7M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 21V3c-2.5 1.5-3.5 4.500-3.500 8H17",
+  grid: "M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z",
 };
 
-export function Icon({ name, size = 22 }: { name: IconName | "bell" | "user" | "menu" | "back" | "plus" | "close"; size?: number }) {
+export function Icon({ name, size = 22 }: { name: IconName | "bell" | "user" | "menu" | "back" | "plus" | "close" | "utensils" | "grid"; size?: number }) {
   return (
     <svg
       width={size}

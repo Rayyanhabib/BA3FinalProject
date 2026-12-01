@@ -11,14 +11,21 @@ import { LOGIN_PATH, ROLE_LABEL, SIGNUP_PATH, NAV_TABS } from "@/lib/brand";
 import { useBadgeCount, useSession } from "@/lib/session";
 import type { Role } from "@/lib/types";
 
-export function TopBar({ role }: { role: Role }) {
+export function TopBar({ role, search }: { role: Role; search?: React.ReactNode }) {
   const router = useRouter();
   const { user, loading, signOut } = useSession();
   const badge = useBadgeCount(role);
   const cart = useCartDrawer();
   const notifications = useNotificationDrawer();
   const [open, setOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  // On phones the search is a row under the bar, opened by the magnifier button.
+  useEffect(() => {
+    if (searchOpen) searchRef.current?.querySelector("input")?.focus();
+  }, [searchOpen]);
 
   useEffect(() => {
     if (!open) return;
@@ -47,7 +54,23 @@ export function TopBar({ role }: { role: Role }) {
   return (
     <header className="topbar">
       <Logo href={homeHref} responsive size={20} role={role} />
+      {search && (
+        <div className={`topbar-search${searchOpen ? " is-open" : ""}`} ref={searchRef}>
+          {search}
+        </div>
+      )}
       <div className="topbar-actions">
+        {search && (
+          <button
+            type="button"
+            className="icon-btn search-toggle"
+            aria-label={searchOpen ? "Close search" : "Search"}
+            aria-expanded={searchOpen}
+            onClick={() => setSearchOpen((v) => !v)}
+          >
+            <Icon name={searchOpen ? "close" : "search"} />
+          </button>
+        )}
         {role === "shopper" && (
           <Link
             href="/shop/cart"
