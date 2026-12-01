@@ -13,11 +13,14 @@ export function Drawer({
   onClose,
   title,
   children,
+  footer,
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
   children: React.ReactNode;
+  /** Sticky bottom slot (totals, main action). It never scrolls away; the body scrolls on its own. */
+  footer?: React.ReactNode;
 }) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -69,6 +72,7 @@ export function Drawer({
           </button>
         </div>
         <div className="drawer-body">{children}</div>
+        {footer && <div className="drawer-footer">{footer}</div>}
       </div>
     </div>,
     document.body,

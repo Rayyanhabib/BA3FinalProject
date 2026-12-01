@@ -31,16 +31,16 @@ Type: Playpen Sans for nearly everything (headings 700 to 800, body 400, labels 
 |---|---|---|
 | `Logo` (`@/components/Logo`) | `href` (default "/", `null` for no link), `size` (wordmark font px, default 40), `variant` "cream" \| "orange" \| "ink", `mark`, `responsive`, `role` | Stacked wordmark. `mark` shows the round icon only. Also exports `Wordmark` and `LogoMark` (`role`, `size`). |
 | `Star` | `kind` "burst8" \| "star9", `color`, `size`, `className` | Decorative, ink outline. A few per screen, never a pattern wall. |
-| `DiscountSticker` | `label` ("-50%"), `size` | Tilted 8-point sticker in `--role`, top right of a `position: relative` parent. |
+| `DiscountSticker` | `label` ("-50%"), `size` | Tilted 8-point sticker in `--role`, sitting 14px outside the top right corner of a `position: relative` parent (do not clip it). |
 | `ListingCard` | `photo`, `photoAlt`, `name`, `shop`, `warning`, `price`, `comparePrice`, `discountLabel`, `onAdd`, `addLabel`, `href`, `meta`, `selected` | Fixed slots: photo 4:3, name, shop, warning row (30 px reserved), price and round + button. Strings are pre-formatted. All cards are paper with an ink outline; the background turns `--role-2` on hover, focus and `selected`. Wrap in `<div className="listing-grid">` (2, 3 or 4 columns). |
-| `Button` | `variant` primary \| secondary \| ghost \| danger, `block`, `size` md \| sm, `href` | Round, ink outline. Primary is filled with `--role`. |
+| `Button` | `variant` primary \| secondary \| ghost \| danger, `block`, `size` md \| sm, `href` | Round, ink outline, fixed width (md 12rem, sm 8rem, max 100%), label centered on one line. `block` centers the button on its own row; it never stretches. Primary is filled with `--role`. |
 | `Card` | `title`, `footer`, `tone` plain \| soft \| accent, `as` | Paper, 2 px outline, 22 px radius. |
 | `Tile` | `title`, `href`, `role`, `image`, `imageAlt`, children | Outlined block; `role` fills it with that role color. |
 | `Price` | `price`, `regular` | Uses `formatMoney`; struck regular price and a discount pill. |
-| `Drawer` | `open`, `onClose`, `title`, children | Right-side panel (420 px on desktop, full screen on phones) with scrim; Escape, scrim and Close button close it; traps focus and locks page scroll. Short slide, off under reduced motion. |
+| `Drawer` | `open`, `onClose`, `title`, `footer?`, children | Right-side panel (420 px on desktop, full screen on phones) with scrim; Escape, scrim and Close button close it; traps focus and locks page scroll. Header and optional `footer` (sticky bottom slot) stay fixed; the body scrolls on its own with no horizontal scroll. Layers: scrim and drawer 115, toasts 130. Short slide, off under reduced motion. |
 | `StatusChip` | `status`, `label` | Text plus fill; red is only for bad states. |
 | `EmptyState`, `ErrorMessage`, `Skeleton` | as before | Skeleton is a static block. |
-| `ToastProvider`, `useToast()` | `show(message, { tone, ms })` | Mounted in the root layout. |
+| `ToastProvider`, `useToast()` | `show(message, { tone, ms })` | Top right below the top bar (full width on phones), stacks down, above the drawer. |
 | `BottomSheet` | `open`, `onClose`, `title`, children | Cream sheet, ink outline. |
 | `StepHeader`, `Stepper`, `StickyActionBar`, `PageHeader`, `SuccessCheck` | as before | Stepper buttons use `--role`. |
 
@@ -48,7 +48,9 @@ Layout parts (do not re-implement): `AppShell`, `AuthShell`, `TopBar`, `TabNav` 
 
 Cart drawer (`@/components/CartDrawer`, provider already mounted in `Providers`): `useCartDrawer()` returns `{ isOpen, show, hide }`. On the shopper side the top bar cart icon and the Cart tab call `show()` (their links to `/shop/cart` are the fallback). `CartDrawerProvider` holds state only; the shopper layout mounts `<Drawer open={isOpen} onClose={hide} title="Cart">` with the cart contents.
 
-Active tab: a tab is active on its exact route or a nested route; the first (home) tab only on its exact path.
+Notifications drawer (`@/components/NotificationDrawer`, provider mounted in `Providers`): `useNotificationDrawer()` returns `{ isOpen, show, hide }`. The top bar bell (every role) calls `show()`. Each role layout mounts `<Drawer open={isOpen} onClose={hide} title="Notifications">` with its own content.
+
+Active tab: a tab is active on its exact route or a nested route; the first (home) tab only on its exact path. A tab can list extra prefixes in `match` (store Forecast also covers suggestions, insights and upload). The shopper nav has no Cart tab; the top bar cart icon opens the drawer.
 
 Icons: `Icon` from `@/components/icons` (`name`, `size`); includes `plus`, `close`, `back`, `bell`, `user`.
 
@@ -58,6 +60,8 @@ Only press states (buttons, tabs, add button) and the sticker tilt on card hover
 
 ## Rules
 
+- No underlines on links, ever (a global rule). Links are `--role-deep`, weight 600; add class `link-more` for a chevron. Struck-through original prices stay.
+- Content uses the full main area; only long paragraphs (`.lead`) are width-limited.
 - One `h1` per page (`PageHeader`). Tap targets at least 44 px, inputs 16 px or larger.
 - Use `ListingCard` for every food listing so cards look identical across roles.
 - Check pages at 375 px and desktop; no horizontal scroll.
