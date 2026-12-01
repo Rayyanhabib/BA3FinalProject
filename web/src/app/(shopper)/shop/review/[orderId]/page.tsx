@@ -2,13 +2,16 @@
 
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { Button, Card, ErrorMessage } from "@/components/ui";
+import { Button, Card, ErrorMessage, PageHeader, Skeleton, SuccessCheck } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import type { ShopOrder } from "@/lib/types";
-import { ShopStyles, loadOrder, submitReview } from "../../cart/_shared";
+import { Thumb, itemsSummary } from "../../cart/_components/parts";
+import { loadOrder, submitReview } from "../../cart/_shared";
+import s from "../../cart/shop.module.css";
 
 const MAX = 500;
+const WORDS = ["", "Not great", "Could be better", "It was good", "Really good", "Loved it!"];
 
 export default function ReviewPage() {
   const params = useParams<{ orderId: string }>();
@@ -16,6 +19,7 @@ export default function ReviewPage() {
   const [order, setOrder] = useState<ShopOrder | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [rating, setRating] = useState(0);
+  const [popped, setPopped] = useState(0);
   const [comment, setComment] = useState("");
   const [ratingError, setRatingError] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -49,79 +53,101 @@ export default function ReviewPage() {
 
   return (
     <>
-      <ShopStyles />
-      <h1>Leave a review</h1>
+      {!done && <PageHeader title="Leave a review" subtitle="It takes five seconds." backHref="/shop/orders" />}
       {error && <ErrorMessage message={error} onRetry={order ? undefined : load} />}
-      {!order && !error && <p role="status">Loading...</p>}
+      {!order && !error && (
+        <div className={s.stack} role="status" aria-label="Loading">
+          <Skeleton height={104} radius={24} />
+          <Skeleton height={72} radius={24} />
+        </div>
+      )}
 
       {done && (
-        <Card title="Thanks for your review">
-          <p>Your review was saved. Reviews here are demo data.</p>
-          <Button href="/shop/orders">Back to orders</Button>
-        </Card>
+        <div className={s.success} role="status">
+          <SuccessCheck size={80} />
+          <h1>Thank you!</h1>
+          <p>Your review is saved. It helps the next shopper, and the store.</p>
+          <div style={{ marginTop: "var(--sp-4)" }}>
+            <Button href="/shop/orders">Back to orders</Button>
+          </div>
+        </div>
       )}
 
       {order && !done && !canReview && (
         <Card title="Review not available">
-          <p>
-            {order.reviewed
-              ? "You already reviewed this order."
-              : "You can review an order after you pick it up."}
-          </p>
+          <p>{order.reviewed ? "You already reviewed this order." : "You can review an order after you pick it up."}</p>
           <Button href="/shop/orders">Back to orders</Button>
         </Card>
       )}
 
       {order && !done && canReview && (
-        <form onSubmit={submit} noValidate>
-          <p>
-            How was your order from <strong>{order.store.name}</strong> on {formatDate(order.pickup_start)}?
-          </p>
-          <fieldset className="sh-stars" aria-describedby={ratingError ? "rating-error" : undefined}>
-            <legend>Stars (1 is poor, 5 is great)</legend>
-            {[1, 2, 3, 4, 5].map((n) => (
-              <label key={n} className={n <= rating ? "on" : ""}>
-                <input
-                  type="radio"
-                  name="rating"
-                  value={n}
-                  checked={rating === n}
-                  onChange={() => {
-                    setRating(n);
-                    setRatingError(false);
-                  }}
-                />
-                <span aria-hidden="true">{n <= rating ? "★" : "☆"}</span>
-                <span className="sr-only">{n} {n === 1 ? "star" : "stars"}</span>
-              </label>
-            ))}
-          </fieldset>
-          {ratingError && (
-            <p id="rating-error" className="field-error" role="alert">
-              Choose a star rating first.
+        <form onSubmit={submit} noValidate className={`${s.stack} stagger`}>
+          <Card as="div">
+            <div className={s.storeHead}>
+              <Thumb name={order.lines[0]?.item_name ?? order.store.name} seed={order.store.id} />
+              <div>
+                <h2>{order.store.name}</h2>
+                <p>
+                  {formatDate(order.pickup_start)}. {itemsSummary(order)}
+                </p>
+              </div>
+            </div>
+          </Card>
+
+          <div>
+            <fieldset className={s.stars} aria-describedby={ratingError ? "rating-error" : undefined}>
+              <legend className="sr-only">Stars (1 is poor, 5 is great)</legend>
+              {[1, 2, 3, 4, 5].map((n) => (
+                <label key={n} className={`${s.star}${n <= rating ? ` ${s.on}` : ""}${popped === n ? ` ${s.pop}` : ""}`}>
+                  <input
+                    type="radio"
+                    name="rating"
+                    value={n}
+                    checked={rating === n}
+                    onChange={() => {
+                      setRating(n);
+                      setPopped(0);
+                      requestAnimationFrame(() => setPopped(n));
+                      setRatingError(false);
+                    }}
+                  />
+                  <span className={s.glyph} aria-hidden="true">
+                    ★
+                  </span>
+                  <span className="sr-only">
+                    {n} {n === 1 ? "star" : "stars"}
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+            <p className={s.starWord} aria-live="polite">
+              {WORDS[rating]}
             </p>
-          )}
-          <div className="field">
-            <label htmlFor="comment">Comment (optional)</label>
+            {ratingError && (
+              <p id="rating-error" className="field-error center" role="alert">
+                Tap a star to rate your order.
+              </p>
+            )}
+          </div>
+
+          <div className="field" style={{ marginBottom: 0 }}>
+            <label htmlFor="comment">Add a note (optional)</label>
             <textarea
               id="comment"
-              className="sh-textarea"
+              className={s.textarea}
               maxLength={MAX}
+              placeholder="What did you like?"
               value={comment}
               onChange={(e) => setComment(e.target.value)}
             />
-            <div className="muted" style={{ fontSize: ".85rem" }}>
+            <div className={s.count}>
               {comment.length} / {MAX}
             </div>
           </div>
-          <div className="sh-actions">
-            <Button type="submit" disabled={busy}>
-              {busy ? "Sending..." : "Send review"}
-            </Button>
-            <Button variant="secondary" href="/shop/orders">
-              Cancel
-            </Button>
-          </div>
+
+          <Button type="submit" block disabled={busy}>
+            {busy ? "Sending..." : "Send review"}
+          </Button>
         </form>
       )}
     </>

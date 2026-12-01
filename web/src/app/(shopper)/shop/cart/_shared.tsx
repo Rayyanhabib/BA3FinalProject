@@ -1,61 +1,12 @@
 "use client";
 
-// Helpers shared by the cart, checkout, orders and review pages. Demo data only.
+// Helpers shared by the cart, checkout, orders and review pages.
 // In sample mode the API returns fixed responses, so changes are kept in sessionStorage
 // to let the whole flow be clicked through. In live mode the server is the source of truth.
 import { USE_SAMPLES, api } from "@/lib/api";
 import { sampleCart } from "@/lib/samples";
+import { altFor, imageFor, type FoodImage, type ImageTag } from "@/lib/images";
 import type { Cart, CartLine, OrderStatus, ShopOrder } from "@/lib/types";
-
-const CSS = `
-.sh-lines { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: .75rem; }
-.sh-line { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: .75rem; display: grid; gap: .5rem; }
-.sh-line h3 { margin: 0; font-size: 1rem; }
-.sh-line-top { display: flex; justify-content: space-between; gap: .5rem; align-items: flex-start; flex-wrap: wrap; }
-.sh-qty { display: inline-flex; align-items: center; gap: .25rem; }
-.sh-qty button { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--green-700); background: #fff; color: var(--green-900); font-size: 1.25rem; font-weight: 700; cursor: pointer; }
-.sh-qty button:disabled { opacity: .5; cursor: not-allowed; }
-.sh-qty output { min-width: 2.5rem; text-align: center; font-weight: 700; font-size: 1.1rem; }
-.sh-total { display: flex; justify-content: space-between; align-items: baseline; font-size: 1.25rem; font-weight: 700; padding: .75rem 0; border-top: 2px solid var(--line); }
-.sh-notice { background: var(--amber-100); color: var(--amber-900); border: 1px solid var(--amber-400); border-radius: var(--radius); padding: .75rem 1rem; margin-bottom: 1rem; }
-.sh-notice p { margin: 0 0 .5rem; font-weight: 600; }
-.sh-notice p:last-child { margin: 0; }
-.sh-steps { display: flex; gap: .5rem; list-style: none; margin: 0 0 1rem; padding: 0; flex-wrap: wrap; }
-.sh-steps li { padding: .25rem .8rem; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-weight: 600; font-size: .9rem; }
-.sh-steps li[aria-current="step"] { background: var(--green-100); color: var(--green-900); border-color: var(--green-700); }
-.sh-stack { display: grid; gap: 1rem; margin-bottom: 1rem; }
-.sh-radios { display: flex; flex-wrap: wrap; gap: .5rem; border: 0; padding: 0; margin: .5rem 0 0; }
-.sh-radios label { min-height: 44px; display: inline-flex; align-items: center; gap: .4rem; padding: 0 .9rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; cursor: pointer; font-weight: 600; }
-.sh-radios label:has(input:checked) { background: var(--green-700); border-color: var(--green-700); color: #fff; }
-.sh-radios label:has(input:disabled) { opacity: .6; cursor: not-allowed; }
-.sh-radios label:has(input:focus-visible) { outline: 3px solid var(--blue-700); outline-offset: 2px; }
-.sh-radios input { accent-color: var(--green-700); }
-.sh-demo-pay { border: 2px dashed var(--amber-400); background: var(--amber-100); color: var(--amber-900); border-radius: var(--radius); padding: 1rem; }
-.sh-demo-pay h2 { margin: 0 0 .5rem; }
-.sh-momo { display: flex; align-items: center; gap: .75rem; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: .75rem; margin: .75rem 0; color: var(--ink); }
-.sh-momo-mark { width: 44px; height: 44px; border-radius: 10px; background: var(--green-100); color: var(--green-900); font-weight: 800; display: flex; align-items: center; justify-content: center; }
-.sh-code-box { text-align: center; background: var(--green-100); border: 3px solid var(--green-700); border-radius: var(--radius); padding: 1rem .5rem; margin: .75rem 0; }
-.sh-code-label { margin: 0; font-weight: 600; color: var(--green-900); }
-.sh-code { margin: .25rem 0 0; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-weight: 800; font-size: clamp(2.5rem, 14vw, 4.5rem); letter-spacing: .15em; color: var(--ink); line-height: 1.1; word-break: break-all; }
-.sh-order { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: .75rem 1rem; display: grid; gap: .5rem; }
-.sh-order h3 { margin: 0; font-size: 1.05rem; }
-.sh-order-head { display: flex; justify-content: space-between; gap: .5rem; align-items: center; flex-wrap: wrap; }
-.sh-order ul.sh-items { margin: 0; padding-left: 1.1rem; }
-.sh-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-.sh-stars { display: flex; gap: .25rem; border: 0; padding: 0; margin: .5rem 0; }
-.sh-stars label { cursor: pointer; font-size: 2.25rem; line-height: 1; padding: .1rem .2rem; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; color: #b9bdb6; }
-.sh-stars label.on { color: var(--amber-900); }
-.sh-stars input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.sh-stars label:has(input:focus-visible) { outline: 3px solid var(--blue-700); border-radius: 8px; }
-.sh-textarea { width: 100%; min-height: 6rem; font: inherit; padding: .6rem; border: 1px solid var(--line); border-radius: 8px; }
-.sh-sub { display: flex; gap: .25rem; margin: 0 0 1rem; }
-.sh-sub a { padding: .4rem .9rem; border-radius: 999px; text-decoration: none; color: var(--muted); font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
-.sh-sub a[aria-current="page"] { background: var(--green-100); color: var(--green-900); }
-`;
-
-export function ShopStyles() {
-  return <style>{CSS}</style>;
-}
 
 // ---------- sample-mode storage ----------
 
@@ -76,12 +27,12 @@ function write(key: string, value: unknown) {
   if (typeof window !== "undefined") window.sessionStorage.setItem(key, JSON.stringify(value));
 }
 
-/** An extra line that is sold out, so the "continue without it" path can be tried in the demo. */
+/** An extra line that is sold out, so the "continue without it" path can be tried in sample mode. */
 const soldOutDemoLine: CartLine = {
   listing_id: 97,
-  item_name: "Che ba mau (demo)",
+  item_name: "Che ba mau",
   store_id: 5,
-  store_name: "Quan Che Demo",
+  store_name: "Quan Che Ba Mau",
   quantity: 1,
   price_vnd: 12000,
   line_total_vnd: 12000,
@@ -281,35 +232,36 @@ export async function submitReview(orderId: number, rating: number, comment: str
   return res;
 }
 
-export function Stars({ value }: { value: number }) {
-  return (
-    <span role="img" aria-label={`${value} out of 5 stars`}>
-      {"★".repeat(value)}
-      {"☆".repeat(5 - value)}
-    </span>
-  );
+/** Puts a removed line back (the undo of "Remove"). */
+export async function restoreLine(cart: Cart, line: CartLine): Promise<Cart> {
+  if (USE_SAMPLES) {
+    const next = withLines([...cart.lines, line]);
+    write(CART_KEY, next);
+    await api.shop.setCartQuantity(line.listing_id, line.quantity);
+    return next;
+  }
+  return api.shop.setCartQuantity(line.listing_id, line.quantity);
 }
 
-export function OrderItems({ order }: { order: ShopOrder }) {
-  return (
-    <ul className="sh-items">
-      {order.lines.map((l, i) => (
-        <li key={i}>
-          {l.quantity} x {l.item_name}
-        </li>
-      ))}
-    </ul>
-  );
-}
+// ---------- photos ----------
 
-/** Big pickup code, readable at arm's length. */
-export function PickupCode({ code }: { code: string }) {
-  return (
-    <div className="sh-code-box">
-      <p className="sh-code-label">Pickup code</p>
-      <p className="sh-code" aria-label={`Pickup code ${code.split("").join(" ")}`}>
-        {code}
-      </p>
-    </div>
-  );
+const TAGS: [RegExp, ImageTag][] = [
+  [/banh mi|bánh mì|sandwich/i, "banh-mi"],
+  [/banh bao|bánh bao/i, "banh-bao"],
+  [/com|cơm|rice/i, "com-tam"],
+  [/xoi|xôi/i, "xoi"],
+  [/che|chè/i, "che"],
+  [/goi cuon|gỏi cuốn|roll/i, "goi-cuon"],
+  [/pizza/i, "pizza"],
+  [/croissant|pastry|cake|banh ngot/i, "pastry"],
+  [/bread|bun/i, "bread"],
+  [/chicken|ga /i, "rotisserie"],
+  [/fruit|mango/i, "fruit"],
+];
+
+/** A stable food photo for an item or store name. */
+export function photoFor(name: string, seed: number = 0): { src: string; alt: string; color: string } {
+  const tag = TAGS.find(([re]) => re.test(name))?.[1] ?? (["bakery", "boxed-meal", "fresh", "bread"] as ImageTag[])[Math.abs(seed) % 4];
+  const img: FoodImage = imageFor(tag, seed + name.length);
+  return { src: img.path, alt: altFor(img), color: img.color };
 }

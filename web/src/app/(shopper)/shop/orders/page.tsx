@@ -2,17 +2,47 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { Button, EmptyState, ErrorMessage, StatusChip } from "@/components/ui";
+import { Button, EmptyState, ErrorMessage, PageHeader, Skeleton, StatusChip } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
 import { formatDate, formatVnd, formatWindow } from "@/lib/format";
 import type { ShopOrder } from "@/lib/types";
-import { OrderItems, PickupCode, ShopStyles, cancelOrder, loadOrders } from "../cart/_shared";
+import { Thumb, itemsSummary } from "../cart/_components/parts";
+import { loadOrders } from "../cart/_shared";
+import s from "../cart/shop.module.css";
+
+function OrderCard({ o, past }: { o: ShopOrder; past?: boolean }) {
+  return (
+    <li>
+      <Link href={`/shop/orders/${o.id}`} className={s.order} aria-label={`Order from ${o.store.name}`}>
+        <Thumb name={o.lines[0]?.item_name ?? o.store.name} seed={o.store.id} />
+        <div className={s.orderBody}>
+          <div className={s.row} style={{ alignItems: "flex-start" }}>
+            <h3 className={s.orderTitle}>{o.store.name}</h3>
+            <StatusChip status={o.status} />
+          </div>
+          <p className={s.orderMeta}>{itemsSummary(o)}</p>
+          <p className={s.orderMeta}>
+            {formatDate(o.pickup_start)}, {formatWindow(o.pickup_start, o.pickup_end)}
+          </p>
+          <div className={s.orderFoot}>
+            <span className={s.orderTotal}>{formatVnd(o.total_vnd)}</span>
+            {o.status === "reserved" ? (
+              <span>
+                Code <span className={s.codeSmall}>{o.pickup_code}</span>
+              </span>
+            ) : (
+              past && o.status === "picked_up" && o.can_review && <span className="chip chip-info">Leave a review</span>
+            )}
+          </div>
+        </div>
+      </Link>
+    </li>
+  );
+}
 
 export default function OrdersPage() {
   const [orders, setOrders] = useState<ShopOrder[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [busyId, setBusyId] = useState<number | null>(null);
-  const [confirmId, setConfirmId] = useState<number | null>(null);
 
   const load = useCallback(() => {
     setError(null);
@@ -20,31 +50,29 @@ export default function OrdersPage() {
   }, []);
   useEffect(load, [load]);
 
-  async function cancel(id: number) {
-    setBusyId(id);
-    setError(null);
-    try {
-      const updated = await cancelOrder(id);
-      setOrders((list) => list?.map((o) => (o.id === id ? { ...o, ...updated } : o)) ?? null);
-      setConfirmId(null);
-    } catch (e) {
-      setError(errorMessage(e));
-    } finally {
-      setBusyId(null);
-    }
-  }
-
   const upcoming = orders?.filter((o) => o.status === "reserved") ?? [];
   const past = orders?.filter((o) => o.status !== "reserved") ?? [];
 
   return (
     <>
-      <ShopStyles />
-      <h1>Your orders</h1>
-      <p className="muted">Demo data. Payment is a demo label and no money moves.</p>
+      <PageHeader title="Your orders" subtitle="Tap an order to see its pickup code." />
 
-      {error && <ErrorMessage message={error} onRetry={orders ? undefined : load} />}
-      {!orders && !error && <p role="status">Loading your orders...</p>}
+      {error && <ErrorMessage message={error} onRetry={load} />}
+
+      {!orders && !error && (
+        <div className={s.stackSm} role="status" aria-label="Loading your orders">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className={s.order} style={{ cursor: "default" }}>
+              <Skeleton width={80} height={80} radius={16} />
+              <div className={s.orderBody}>
+                <Skeleton width="60%" height={18} />
+                <Skeleton width="90%" height={14} />
+                <Skeleton width="40%" height={14} />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {orders && orders.length === 0 && (
         <EmptyState title="No orders yet" action={<Button href="/shop/browse">Browse offers</Button>}>
@@ -54,71 +82,27 @@ export default function OrdersPage() {
 
       {orders && orders.length > 0 && (
         <>
-          <h2>Upcoming</h2>
-          {upcoming.length === 0 && <p className="muted">No upcoming pickups.</p>}
-          <div className="sh-stack">
-            {upcoming.map((o) => (
-              <article key={o.id} className="sh-order" aria-label={`Order from ${o.store.name}`}>
-                <div className="sh-order-head">
-                  <h3>
-                    <Link href={`/shop/orders/${o.id}`}>{o.store.name}</Link>
-                  </h3>
-                  <StatusChip status={o.status} />
-                </div>
-                <p style={{ margin: 0 }}>
-                  Pickup {formatDate(o.pickup_start)}, {formatWindow(o.pickup_start, o.pickup_end)}
-                </p>
-                <PickupCode code={o.pickup_code} />
-                <OrderItems order={o} />
-                <strong>{formatVnd(o.total_vnd)}</strong>
-                {confirmId === o.id ? (
-                  <div className="sh-notice" role="alertdialog" aria-label="Confirm cancel">
-                    <p>Cancel this order? The items go back on sale.</p>
-                    <div className="sh-actions">
-                      <Button variant="danger" disabled={busyId === o.id} onClick={() => cancel(o.id)}>
-                        {busyId === o.id ? "Cancelling..." : "Yes, cancel order"}
-                      </Button>
-                      <Button variant="secondary" onClick={() => setConfirmId(null)}>
-                        Keep order
-                      </Button>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="sh-actions">
-                    <Button variant="secondary" onClick={() => setConfirmId(o.id)}>
-                      Cancel order
-                    </Button>
-                  </div>
-                )}
-              </article>
-            ))}
-          </div>
+          <h2 className={s.sectionTitle}>Upcoming</h2>
+          {upcoming.length === 0 ? (
+            <p className="muted">No upcoming pickups. Find something fresh in Browse.</p>
+          ) : (
+            <ul className={`${s.list} stagger`}>
+              {upcoming.map((o) => (
+                <OrderCard key={o.id} o={o} />
+              ))}
+            </ul>
+          )}
 
-          <h2>Past</h2>
-          {past.length === 0 && <p className="muted">No past orders.</p>}
-          <div className="sh-stack">
-            {past.map((o) => (
-              <article key={o.id} className="sh-order" aria-label={`Past order from ${o.store.name}`}>
-                <div className="sh-order-head">
-                  <h3>
-                    <Link href={`/shop/orders/${o.id}`}>{o.store.name}</Link>
-                  </h3>
-                  <StatusChip status={o.status} />
-                </div>
-                <p style={{ margin: 0 }} className="muted">
-                  {formatDate(o.pickup_start)}, {formatWindow(o.pickup_start, o.pickup_end)}. Code {o.pickup_code}
-                </p>
-                <OrderItems order={o} />
-                <strong>{formatVnd(o.total_vnd)}</strong>
-                {o.status === "picked_up" && o.can_review && (
-                  <div className="sh-actions">
-                    <Button href={`/shop/review/${o.id}`}>Leave a review</Button>
-                  </div>
-                )}
-                {o.status === "picked_up" && o.reviewed && <p className="muted" style={{ margin: 0 }}>Thanks, you reviewed this order.</p>}
-              </article>
-            ))}
-          </div>
+          <h2 className={s.sectionTitle}>Past</h2>
+          {past.length === 0 ? (
+            <p className="muted">No past orders.</p>
+          ) : (
+            <ul className={`${s.list} stagger`}>
+              {past.map((o) => (
+                <OrderCard key={o.id} o={o} past />
+              ))}
+            </ul>
+          )}
         </>
       )}
     </>
