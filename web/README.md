@@ -1,6 +1,6 @@
 # Web app (frontend)
 
-Next.js (TypeScript) app with three separate systems: shopper, store and charity. Everything shown is demo data, and the layout shows a "Demo data" banner on every page.
+Next.js (TypeScript) app with three systems: shopper, store and charity. Without a backend it uses fictional sample responses. The Limits page explains what is a working model, what is a prototype and what is not yet supported.
 
 ## Run it locally (one command)
 
@@ -28,7 +28,7 @@ Other commands: `npm run build`, `npm run start`, `npm run typecheck`.
 |---|---|---|
 | `src/lib/api.ts` | Typed client for `API.md` (`api.shop.cart()`, `api.store.listings()`, ...) | #7 |
 | `src/lib/types.ts`, `samples.ts` | Contract types and sample responses | #7 |
-| `src/lib/brand.ts` | Company name placeholder, tab lists per role, route paths | #7 |
+| `src/lib/brand.ts` | Company name, tab lists per role, route paths | #7 |
 | `src/components/` | `AppShell`, `TopBar`, `TabNav`, `AuthShell`, and `ui/` (Button, Card, Price, StatusChip, EmptyState, ErrorMessage) | #7 |
 | `src/app/(auth)/` | Sign in and sign up pages | #17 |
 | `src/app/(shopper)/` | Shopper pages | #21, #22 |
@@ -48,5 +48,5 @@ Each of `(shopper)`, `(store)` and `(charity)` already has a `layout.tsx` that w
 ## Notes
 
 - In sample mode, sign-in remembers the role in the browser (`localStorage`), so `api.auth.me()` works without a backend.
-- The company name is a placeholder (`BRAND_NAME` in `src/lib/brand.ts`).
+- The company name is Make That Two! (`BRAND_NAME` in `src/lib/brand.ts`).
 - Wording rules: say "tested", not "validated". Vietnamese accuracy is not proven. No transfer test was run. Payments and the register feed are prototypes.

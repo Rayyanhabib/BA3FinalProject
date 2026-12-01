@@ -1,6 +1,6 @@
 # Web app API contract
 
-This file is the single source of truth for the backend (FastAPI) and the frontend (Next.js). Change it only through issue #4. All data is **demo data**: the stores, items, sales, listings, orders, reviews and donations are made up, payment is a demo label, and the register feed is a prototype.
+This file is the single source of truth for the backend (FastAPI) and the frontend (Next.js). Change it only through issue #4. Its sample responses use fictional stores, people, items, sales, listings, orders, reviews and donations. Payment and the register feed are prototypes.
 
 Database: `web/db/schema.sql`.
 
@@ -64,23 +64,23 @@ Not built. Fields that may later carry delivery are absent. The frontend shows "
 Creates an account and signs in. No email or phone is collected.
 ```json
 // shopper
-{ "role": "shopper", "display_name": "Linh T.", "passcode": "demo1234" }
+{ "role": "shopper", "display_name": "Shopper 1", "passcode": "demo1234" }
 // store (starts in manual mode)
-{ "role": "store", "display_name": "Anh Duong", "passcode": "demo1234",
-  "store": { "name": "Tiem Banh Sao Mai", "district": "Quan 1", "category": "bakery", "closing_time": "21:00" } }
+{ "role": "store", "display_name": "Store owner 1", "passcode": "demo1234",
+  "store": { "name": "Sample Bakery 1", "district": "Quan 1", "category": "bakery", "closing_time": "21:00" } }
 // charity
-{ "role": "charity", "display_name": "Mai Am Demo", "passcode": "demo1234",
-  "charity": { "name": "Mai Am Demo", "district": "Quan 3", "needs": "bread, cooked meals" } }
+{ "role": "charity", "display_name": "Charity team 1", "passcode": "demo1234",
+  "charity": { "name": "Sample Charity 1", "district": "Quan 3", "needs": "bread, cooked meals" } }
 ```
 Response `201`:
 ```json
-{ "user": { "id": 12, "role": "store", "display_name": "Anh Duong", "store_id": 4, "store_mode": "manual", "charity_id": null } }
+{ "user": { "id": 12, "role": "store", "display_name": "Store owner 1", "store_id": 4, "store_mode": "manual", "charity_id": null } }
 ```
 Errors: 409 `conflict` (name taken in that role), 422 (passcode shorter than 6 characters, missing fields).
 
 ### `POST /auth/login` *(public)*
 ```json
-{ "role": "store", "display_name": "Anh Duong", "passcode": "demo1234" }
+{ "role": "store", "display_name": "Store owner 1", "passcode": "demo1234" }
 ```
 Response `200`: same body as `GET /auth/me`. Errors: 401 `unauthenticated` (wrong name or passcode, one message for both).
 
@@ -89,7 +89,7 @@ Response `200`: same body as `GET /auth/me`. Errors: 401 `unauthenticated` (wron
 
 ### `GET /auth/me`
 ```json
-{ "user": { "id": 12, "role": "store", "display_name": "Anh Duong", "store_id": 4, "store_mode": "connected", "charity_id": null } }
+{ "user": { "id": 12, "role": "store", "display_name": "Store owner 1", "store_id": 4, "store_mode": "connected", "charity_id": null } }
 ```
 
 ## 4. Store (role: store)
@@ -127,14 +127,14 @@ Body: any of `quantity` (not below units already reserved), `price_vnd`, `pickup
 ### `POST /store/mode`
 Upgrades manual to connected. Body: `{ "mode": "connected" }`. Response `200`:
 ```json
-{ "store_mode": "connected", "feed_key": "fk_live_demo_9d2c...", "note": "Shown once. Only a hash is stored." }
+{ "store_mode": "connected", "feed_key": "fk_demo_9d2c...", "note": "Shown once. Only a hash is stored." }
 ```
 Calling it again on a connected store returns 409 `conflict` and never shows the key again. Downgrade is not offered.
 
 ### `GET /store/orders`
 Query: `status`. Response item:
 ```json
-{ "id": 501, "pickup_code": "K7M2QX", "status": "reserved", "shopper_name": "Linh T.", "total_vnd": 30000,
+{ "id": 501, "pickup_code": "K7M2QX", "status": "reserved", "shopper_name": "Shopper 1", "total_vnd": 30000,
   "pickup_start": "2026-12-02T19:30:00+07:00", "pickup_end": "2026-12-02T21:00:00+07:00",
   "lines": [ { "item_name": "Banh mi thit", "quantity": 2, "unit_price_vnd": 15000 } ] }
 ```
@@ -218,7 +218,7 @@ Benchmark numbers for the accuracy panel (static, from `results/benchmark_report
 ## 6. Sales feed (role: store, connected mode, except `/feed/sales`)
 
 ### `POST /feed/sales`
-Authenticated by the store's feed key, not the cookie: header `X-Feed-Key: fk_live_demo_...`. A prototype register (or any system) calls it.
+Authenticated by the store's feed key, not the cookie: header `X-Feed-Key: fk_demo_...`. A prototype register (or any system) calls it.
 Optional header `Idempotency-Key`: the same key sent twice is counted once.
 ```json
 { "sales": [ { "item": "Banh mi thit", "units": 2, "sold_at": "2026-12-02T10:12:00+07:00" } ] }
@@ -282,7 +282,7 @@ Query: `q` (search item or store name), `category`, `store_id`, `sort` (`newest`
 ```json
 { "items": [
   { "id": 88, "item_name": "Banh mi thit", "category": "bread", "image": "bread",
-    "store": { "id": 4, "name": "Tiem Banh Sao Mai", "district": "Quan 1", "rating_avg": 4.6, "rating_count": 12 },
+    "store": { "id": 4, "name": "Sample Bakery 1", "district": "Quan 1", "rating_avg": 4.6, "rating_count": 12 },
     "regular_price_vnd": 25000, "price_vnd": 15000, "discount_pct": 40, "quantity": 6,
     "pickup_start": "2026-12-02T19:30:00+07:00", "pickup_end": "2026-12-02T21:00:00+07:00" } ],
   "total": 1 }
@@ -299,7 +299,7 @@ The same object, plus `"in_cart": 0`.
 
 ### `GET /shop/stores` / `GET /shop/stores/{id}`
 ```json
-{ "id": 4, "name": "Tiem Banh Sao Mai", "district": "Quan 1", "category": "bakery", "closing_time": "21:00",
+{ "id": 4, "name": "Sample Bakery 1", "district": "Quan 1", "category": "bakery", "closing_time": "21:00",
   "rating_avg": 4.6, "rating_count": 12, "is_favorite": true, "active_listings": 3, "is_demo": true }
 ```
 List query: `q`, `favorites=true`, `sort` (`rating` | `name`).
@@ -312,7 +312,7 @@ List query: `q`, `favorites=true`, `sort` (`rating` | `name`).
 ### Cart
 - `GET /shop/cart`
 ```json
-{ "lines": [ { "listing_id": 88, "item_name": "Banh mi thit", "store_id": 4, "store_name": "Tiem Banh Sao Mai",
+{ "lines": [ { "listing_id": 88, "item_name": "Banh mi thit", "store_id": 4, "store_name": "Sample Bakery 1",
                "quantity": 2, "price_vnd": 15000, "line_total_vnd": 30000, "available": true, "pickup_end": "2026-12-02T21:00:00+07:00" } ],
   "total_vnd": 30000 }
 ```
@@ -327,7 +327,7 @@ Demo payment. No card or wallet data is accepted. Atomic: all lines succeed or n
 `pickup_time_by_store` is optional and must be inside each listing's window.
 Response `201`:
 ```json
-{ "orders": [ { "id": 501, "store": { "id": 4, "name": "Tiem Banh Sao Mai" }, "pickup_code": "K7M2QX", "status": "reserved",
+{ "orders": [ { "id": 501, "store": { "id": 4, "name": "Sample Bakery 1" }, "pickup_code": "K7M2QX", "status": "reserved",
                 "total_vnd": 30000, "pickup_start": "2026-12-02T19:30:00+07:00", "pickup_end": "2026-12-02T21:00:00+07:00",
                 "lines": [ { "item_name": "Banh mi thit", "quantity": 2, "unit_price_vnd": 15000 } ] } ],
   "payment_note": "Demo payment. No money was charged." }
@@ -354,7 +354,7 @@ Errors: 409 `conflict` (already reviewed or not picked up), 422.
 ### `GET /reviews?store_id=4`
 Any signed-in role.
 ```json
-{ "items": [ { "id": 21, "rating": 5, "comment": "Still warm, good price.", "author": "Linh T.", "created_at": "2026-12-02T21:10:00+07:00" } ],
+{ "items": [ { "id": 21, "rating": 5, "comment": "Still warm, good price.", "author": "Shopper 2", "created_at": "2026-12-02T21:10:00+07:00" } ],
   "total": 12, "rating_avg": 4.6 }
 ```
 
@@ -363,7 +363,7 @@ Any signed-in role.
 ### `GET /charity/requests`
 Open offers not yet declined by this charity, pickup window still ahead.
 ```json
-{ "items": [ { "id": 70, "store": { "id": 4, "name": "Tiem Banh Sao Mai", "district": "Quan 1" },
+{ "items": [ { "id": 70, "store": { "id": 4, "name": "Sample Bakery 1", "district": "Quan 1" },
                "item_name": "Banh mi thit", "quantity": 4, "offer_start": "2026-12-02T21:00:00+07:00",
                "offer_end": "2026-12-02T22:30:00+07:00", "status": "offered" } ], "total": 1 }
 ```
@@ -388,7 +388,7 @@ Accepted (not yet picked up, in pickup order) / picked up or expired. Same donat
 ### `GET /notifications`
 Query: `unread=true`.
 ```json
-{ "items": [ { "id": 301, "kind": "donation_offer", "body": "Tiem Banh Sao Mai offers 4 Banh mi thit for pickup tonight.",
+{ "items": [ { "id": 301, "kind": "donation_offer", "body": "Sample Bakery 1 offers 4 Banh mi thit for pickup tonight.",
                "ref_id": 70, "read": false, "created_at": "2026-12-02T21:00:00+07:00" } ],
   "total": 1, "unread_count": 1 }
 ```
@@ -419,5 +419,5 @@ Kinds: `donation_offer`, `donation_accepted`, `donation_declined`, `donation_pic
 ## 13. Notes for the frontend
 
 - Until the backend is ready, `web/src/lib/api.ts` can return the sample responses in this file.
-- Every page shows the "Demo data" banner. Never present forecast numbers as Vietnamese results.
+- Sample content is fictional. Never present forecast numbers as Vietnamese results.
 - Wording: say "tested", not "validated".

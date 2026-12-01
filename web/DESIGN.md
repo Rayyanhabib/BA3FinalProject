@@ -9,11 +9,11 @@ Principles: clear hierarchy (one big heading per page, then sections), progressi
 | Group | Tokens |
 |---|---|
 | Spacing (4 px base) | `--sp-1` 4, `--sp-2` 8, `--sp-3` 12, `--sp-4` 16, `--sp-5` 20, `--sp-6` 24, `--sp-8` 32, `--sp-10` 40, `--sp-12` 48, `--sp-16` 64 |
-| Radius | `--r-sm` 8, `--r-md` 16 (`--radius`), `--r-lg` 24, `--r-xl` 32, `--r-pill` 999 |
+| Radius | `--r-sm` 8, `--r-md` 12 (`--radius`), `--r-lg` 16, `--r-xl` 16, `--r-pill` 10 |
 | Shadow | `--shadow-1` (cards), `--shadow-2` (hover), `--shadow-3` (sheets, menus) |
 | Neutrals | `--ink` #1F2420, `--muted` #575F59, `--line` #E4E0D8, `--line-strong` #8A948E, `--page` #FFF9F2, `--surface` #FFFFFF |
 | Status | `--red-700` / `--red-100`, `--amber-900` / `--amber-100` / `--amber-400`, `--blue-700` / `--blue-100` |
-| Type | `--font-display` (Baloo 2, headings, prices), `--font-body` (Be Vietnam Pro). Both include Vietnamese. |
+| Type | `--font-display` and `--font-body` use Be Vietnam Pro, which includes Vietnamese. Headings use a restrained 28–36 px scale. |
 | Motion | `--dur-fast` 150 ms, `--dur` 220 ms, `--dur-slow` 300 ms, `--ease` |
 | Layout | `--topbar-h` 64 px, `--bottom-h` (tab bar plus safe area), `--tap` 48 px, `--safe-top`, `--safe-bottom` |
 
@@ -49,27 +49,27 @@ Import from `@/components/ui`. Existing props are unchanged.
 
 | Component | Props | Notes |
 |---|---|---|
-| `Button` | `variant` primary, secondary, ghost, danger; `block`; `size` md, sm; `href` | Pill, at least 48 px (sm is 44 px), press scale. |
-| `Card` | `title`, `footer`, `tone` plain, soft, accent, `as` | Rounded tile for content. |
-| `Tile` | `title`, `href`, `role`, `image`, `imageAlt`, children | Big colorful tile with an optional round photo. |
+| `Button` | `variant` primary, secondary, ghost, danger; `block`; `size` md, sm; `href` | Compact corners, at least 48 px (sm is 44 px). |
+| `Card` | `title`, `footer`, `tone` plain, soft, accent, `as` | White bordered panel with a 12 px radius. |
+| `Tile` | `title`, `href`, `role`, `image`, `imageAlt`, children | Compact tile with an optional rectangular photo. |
 | `Price` | `price`, `regular` | VND, struck regular price, discount badge. |
 | `StatusChip` | `status`, `label` | Text plus color. |
 | `EmptyState` | `title`, `action`, children | Soft panel. |
 | `ErrorMessage` | `message`, `onRetry` | Plain language, `role="alert"`. |
 | `Skeleton` | `width`, `height`, `radius`, `lines` | Loading placeholder with shimmer. Use it instead of "Loading...". |
 | `ToastProvider`, `useToast()` | `show(message, { tone, ms })` | Already mounted in the root layout. Use for short confirmations ("Saved", "Added to cart"). |
-| `BottomSheet` | `open`, `onClose`, `title`, children | Slides up; Escape or outside tap closes; traps scroll. |
+| `BottomSheet` | `open`, `onClose`, `title`, children | Slides up, focuses and traps keyboard focus; Escape or outside tap closes; traps scroll. |
 | `StepHeader` | `steps: string[]`, `current` (0-based) | Progress for checkout and sign-up. |
 | `Stepper` | `value`, `onChange`, `min`, `max`, `label`, `disabled` | Quantity minus and plus, 44 px buttons. |
-| `StickyActionBar` | `price`, `note`, children (the action) | Fixed bar above the tab bar. Add `<div className="action-spacer" />` at the end of the page. Rendered in `body`, so page transitions do not move it. |
+| `StickyActionBar` | `price`, `note`, children (the action) | Fixed bar above the tab bar. Add `<div className="action-spacer" />` at the end of the page. |
 | `PageHeader` | `title`, `subtitle`, `backHref`, `back`, `actions` | Large title with optional back button. |
 | `SuccessCheck` | `size` | Animated checkmark. |
 
-Layout parts (do not re-implement): `AppShell` (top bar, tabs, page), `AuthShell`, `TopBar`, `TabNav`, `Footer` (root layout), `Logo`. Hooks in `@/lib/session`: `useSession()`, `useBadgeCount()`.
+Layout parts (do not re-implement): `AppShell` (top bar, tabs, page), `AuthShell`, `TopBar`, `TabNav`, `Footer` (root layout), `Logo`. Mobile tab labels stay at 12 px on narrow screens for readability. Hooks in `@/lib/session`: `useSession()`, `useBadgeCount()`.
 
 ## Motion
 
-CSS only, 150 to 300 ms, all disabled under `prefers-reduced-motion`. The root `template.tsx` fades and slides each page in. Utility classes: `.stagger` on a list wrapper (children rise one after another), `.enter` (rise in), `.pop-in`, `.press` (scale on tap), `.skeleton` (shimmer). Buttons, tabs and icon buttons already have press feedback.
+Route changes are immediate. Keep motion to control feedback, loading placeholders, toasts and sheets; keep transitions between 150 and 300 ms and disable them under `prefers-reduced-motion`. Buttons and tabs provide short feedback. Do not animate every page or stagger whole lists on navigation.
 
 ## Photos
 
@@ -84,4 +84,4 @@ Use `@/lib/images`: `imageFor(tag, seed)` returns a photo for a tag, `imageByKey
 - Do put one primary action per screen (`Button` primary, or `StickyActionBar` on detail and checkout). Don't show two primary buttons side by side.
 - Do reveal detail on demand (`BottomSheet`, steps). Don't put every field on one long screen.
 - Do check your page at 320, 375 and 768 px. Don't allow horizontal scroll.
-- Don't use the words "validated" or claim Vietnamese accuracy. Say "tested". Prices are shown as made-up demo prices, payment and the register feed are prototypes. Do not add yellow "Demo data" banners; state the demo status in page text where it matters (checkout, forecast numbers, results).
+- Don't use the words "validated" or claim Vietnamese accuracy. Say "tested". Prices are made-up examples; payment and the register feed are prototypes. Explain those limits where they matter (checkout, forecast numbers, results), without a global banner.
