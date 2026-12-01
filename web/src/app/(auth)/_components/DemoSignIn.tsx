@@ -3,46 +3,43 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api, errorMessage } from "@/lib/api";
-import { ROLE_LABEL } from "@/lib/brand";
+import type { Role } from "@/lib/brand";
 import { Button, ErrorMessage } from "@/components/ui";
-import { DEMO_ACCOUNTS, DEMO_PASSCODE, homeFor } from "../_demo";
+import { DEMO_ACCOUNTS, DEMO_PASSCODE, ROLE_META, homeFor } from "../_demo";
+import styles from "./auth.module.css";
 
-/** One-click sign-in as each demo account, for the video. Clearly labeled as demo. */
-export function DemoSignIn() {
+/** One-tap sign-in as this role's demo account, for the video. Labeled as demo. */
+export function DemoSignIn({ role }: { role: Role }) {
   const router = useRouter();
-  const [busy, setBusy] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const account = DEMO_ACCOUNTS.find((a) => a.role === role) ?? DEMO_ACCOUNTS[0];
 
-  async function signIn(account: (typeof DEMO_ACCOUNTS)[number]) {
-    setBusy(account.role);
+  async function signIn() {
+    setBusy(true);
     setError("");
     try {
-      const { user } = await api.auth.login({
-        role: account.role,
-        display_name: account.display_name,
-        passcode: DEMO_PASSCODE,
-      });
+      const { user } = await api.auth.login({ role: account.role, display_name: account.display_name, passcode: DEMO_PASSCODE });
       router.push(homeFor(user.role));
     } catch (e) {
       setError(errorMessage(e));
-      setBusy(null);
+      setBusy(false);
     }
   }
 
   return (
-    <section aria-labelledby="demo-signin" className="card">
-      <h2 id="demo-signin" className="card-title">
-        Demo accounts
+    <section aria-labelledby="demo-signin" className={`card card-soft ${styles.demo}`}>
+      <h2 id="demo-signin" className={styles.demoTitle}>
+        Just looking around?
       </h2>
-      <p className="muted">Demo only. These accounts hold made-up data, and the passcode is not a real credential.</p>
+      <p>
+        Open the demo {ROLE_META[role].label.toLowerCase()} account ({account.display_name}). It holds made-up data, and the
+        passcode <code>{DEMO_PASSCODE}</code> is not a real credential.
+      </p>
       {error && <ErrorMessage message={error} />}
-      <div style={{ display: "grid", gap: ".5rem" }}>
-        {DEMO_ACCOUNTS.map((a) => (
-          <Button key={a.role} variant="secondary" disabled={busy !== null} onClick={() => signIn(a)}>
-            {busy === a.role ? "Signing in..." : `Sign in as demo ${ROLE_LABEL[a.role].toLowerCase()}: ${a.display_name}`}
-          </Button>
-        ))}
-      </div>
+      <Button variant="secondary" block disabled={busy} onClick={signIn}>
+        {busy ? "Opening..." : `Try the demo ${ROLE_META[role].label.toLowerCase()}`}
+      </Button>
     </section>
   );
 }

@@ -1,4 +1,4 @@
-import { NAV_TABS } from "@/lib/brand";
+import { NAV_TABS, type IconName } from "@/lib/brand";
 import type { Role } from "@/lib/types";
 
 /** Where each role lands after signing in: the first tab of its own system. */
@@ -27,3 +27,10 @@ export const DISTRICTS = ["Quan 1", "Quan 3", "Quan 5", "Quan 7", "Binh Thanh", 
 export function isRole(value: string | null): value is Role {
   return value === "shopper" || value === "store" || value === "charity";
 }
+
+/** Words and icon for each role, shared by the chooser, sign-in and sign-up. */
+export const ROLE_META: Record<Role, { icon: IconName; label: string; noun: string; line: string }> = {
+  shopper: { icon: "cart", label: "Shopper", noun: "a shopper", line: "Find fresh food at a lower price, near you." },
+  store: { icon: "store", label: "Store", noun: "a store", line: "List what is left and see what will sell." },
+  charity: { icon: "heart", label: "Charity", noun: "a charity", line: "Receive unsold food for people who need it." },
+};
