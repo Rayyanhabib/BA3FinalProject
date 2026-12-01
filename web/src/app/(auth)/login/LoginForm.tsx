@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, ApiError, errorMessage } from "@/lib/api";
@@ -44,7 +43,7 @@ export function LoginForm() {
     } catch (err) {
       setFormError(
         err instanceof ApiError && err.status === 401
-          ? "That name and passcode do not match. Check them and try again, or open the demo account below."
+          ? "That name and passcode do not match. Check them and try again."
           : errorMessage(err),
       );
       setBusy(false);
@@ -53,13 +52,11 @@ export function LoginForm() {
 
   const label = ROLE_META[role].label.toLowerCase();
   return (
-    <div data-role={role} className={`${styles.wrap} stagger`}>
-      <div>
-        <RoleBand role={role} eyebrow={ROLE_META[role].label} title="Sign in" text={ROLE_META[role].line} />
-      </div>
+    <div data-role={role} className={styles.wrap}>
+      <RoleBand role={role} eyebrow={ROLE_META[role].label} title="Sign in" text={ROLE_META[role].line} />
       <form onSubmit={onSubmit} noValidate className={`card ${styles.form}`}>
         {formError && <ErrorMessage message={formError} />}
-        <Field id="login-name" label="Account name" error={errors.name}>
+        <Field id="login-name" label="Your name" error={errors.name}>
           <input
             id="login-name"
             type="text"
@@ -78,17 +75,14 @@ export function LoginForm() {
             {busy ? "Signing in..." : "Sign in"}
           </Button>
         </div>
+        <DemoSignIn role={role} />
       </form>
       <div className={styles.switch}>
         <p>New {label}?</p>
         <Button variant="secondary" block href={`${SIGNUP_PATH}?role=${role}`}>
-          Create a {label} account
+          Create an account
         </Button>
       </div>
-      <DemoSignIn role={role} />
-      <p className={styles.note}>
-        Demo sign-in: no email or phone number, and nothing here is real data. <Link href="/">Change role</Link>
-      </p>
     </div>
   );
 }

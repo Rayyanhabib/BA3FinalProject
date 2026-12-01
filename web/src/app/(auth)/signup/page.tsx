@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { Skeleton } from "@/components/ui";
 import { SignupForm } from "./SignupForm";
 
-export const metadata: Metadata = { title: "Create a demo account" };
+export const metadata: Metadata = { title: "Create an account" };
 
 export default function SignupPage() {
   return (

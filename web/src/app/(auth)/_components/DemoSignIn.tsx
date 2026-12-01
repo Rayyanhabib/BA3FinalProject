@@ -4,11 +4,11 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api, errorMessage } from "@/lib/api";
 import type { Role } from "@/lib/brand";
-import { Button, ErrorMessage } from "@/components/ui";
-import { DEMO_ACCOUNTS, DEMO_PASSCODE, ROLE_META, homeFor } from "../_demo";
+import { ErrorMessage } from "@/components/ui";
+import { DEMO_ACCOUNTS, DEMO_PASSCODE, homeFor } from "../_demo";
 import styles from "./auth.module.css";
 
-/** One-tap sign-in as this role's demo account, for the video. Labeled as demo. */
+/** A small, quiet link that opens this role's example account in one tap. */
 export function DemoSignIn({ role }: { role: Role }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -28,18 +28,11 @@ export function DemoSignIn({ role }: { role: Role }) {
   }
 
   return (
-    <section aria-labelledby="demo-signin" className={`card card-soft ${styles.demo}`}>
-      <h2 id="demo-signin" className={styles.demoTitle}>
-        Just looking around?
-      </h2>
-      <p>
-        Open the demo {ROLE_META[role].label.toLowerCase()} account ({account.display_name}). It holds made-up data, and the
-        passcode <code>{DEMO_PASSCODE}</code> is not a real credential.
-      </p>
+    <div className={styles.demo}>
       {error && <ErrorMessage message={error} />}
-      <Button variant="secondary" block disabled={busy} onClick={signIn}>
-        {busy ? "Opening..." : `Try the demo ${ROLE_META[role].label.toLowerCase()}`}
-      </Button>
-    </section>
+      <button type="button" className={styles.quiet} disabled={busy} onClick={signIn}>
+        {busy ? "Opening..." : "Try an example account"}
+      </button>
+    </div>
   );
 }

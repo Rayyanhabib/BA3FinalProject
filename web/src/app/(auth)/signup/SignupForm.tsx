@@ -10,7 +10,7 @@ import { Button, ErrorMessage, Skeleton, StepHeader, SuccessCheck, useToast } fr
 import { Field, PasscodeInput } from "../_components/Field";
 import { RoleBand } from "../_components/RoleBand";
 import styles from "../_components/auth.module.css";
-import { DEMO_PASSCODE, DISTRICTS, ROLE_META, STORE_CATEGORIES, homeFor, isRole } from "../_demo";
+import { DISTRICTS, ROLE_META, STORE_CATEGORIES, homeFor, isRole } from "../_demo";
 
 type Key = "name" | "storeName" | "orgName" | "district" | "category" | "closing" | "needs" | "passcode";
 type Values = Record<Key, string>;
@@ -45,12 +45,12 @@ const STEPS: Record<Role, StepDef[]> = {
 };
 
 const MESSAGES: Partial<Record<Key, string>> = {
-  name: "What should we call you? A made-up nickname is fine.",
+  name: "What should we call you?",
   storeName: "What is your store called?",
   orgName: "What is your organization called?",
   district: "Pick the district you are in.",
   closing: "When do you usually close?",
-  passcode: "Pick a passcode with at least 6 characters, for example demo1234.",
+  passcode: "Use at least 6 characters.",
 };
 
 function check(key: Key, v: Values): string | undefined {
@@ -172,7 +172,7 @@ export function SignupForm() {
     switch (key) {
       case "name":
         return (
-          <Field key={key} id="name" label={role === "store" ? "Your name or nickname" : "Name or nickname"} error={errors.name} hint="Use a made-up name. No email or phone needed.">
+          <Field key={key} id="name" label={role === "store" ? "Your name or nickname" : "Name or nickname"} error={errors.name}>
             <input type="text" autoComplete="off" value={v.name} onChange={set("name")} {...a11y("name")} />
           </Field>
         );
@@ -226,7 +226,7 @@ export function SignupForm() {
         );
       case "passcode":
         return (
-          <Field key={key} id="passcode" label="Passcode" error={errors.passcode} hint={`At least 6 characters. Try ${DEMO_PASSCODE}. It is a demo, so do not reuse a real password.`}>
+          <Field key={key} id="passcode" label="Passcode" error={errors.passcode} hint="At least 6 characters.">
             <PasscodeInput
               id="passcode"
               value={v.passcode}
@@ -261,19 +261,17 @@ export function SignupForm() {
 
   return (
     <div data-role={role} className={styles.wrap}>
-      <div>
-        <RoleBand role={role} eyebrow={`${ROLE_META[role].label} sign-up`} title={done ? "You are in!" : def.title} />
-      </div>
+      <RoleBand role={role} eyebrow={`${ROLE_META[role].label} sign-up`} title={done ? "You are in!" : def.title} />
       <StepHeader steps={steps.map((s) => s.label)} current={done ? steps.length : step} />
       {done ? (
-        <div className={`${styles.done} card pop-in`} role="status">
+        <div className={`${styles.done} card`} role="status">
           <SuccessCheck />
           <h2>Account created</h2>
           <p>Taking you to your {label} home...</p>
         </div>
       ) : (
         <form onSubmit={onSubmit} noValidate className={`card ${styles.form}`}>
-          <div ref={stepBox} key={step} className="enter">
+          <div ref={stepBox} key={step}>
             {formError && <ErrorMessage message={formError} />}
             {last ? (
               <dl className={styles.summary}>
@@ -301,7 +299,7 @@ export function SignupForm() {
         </form>
       )}
       <p className={styles.note}>
-        Demo sign-up: made-up names only, no email or phone, nothing is real data. Already have an account?{" "}
+        Already have an account?{" "}
         <Link href={`${LOGIN_PATH}?role=${role}`}>Sign in</Link>
       </p>
     </div>
