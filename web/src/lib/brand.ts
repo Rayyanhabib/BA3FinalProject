@@ -15,6 +15,8 @@ export type IconName =
   | "cart"
   | "receipt"
   | "home"
+  | "store"
+  | "settings"
   | "tag"
   | "chart"
   | "register"
@@ -31,11 +33,14 @@ export interface NavTab {
 // Tabs per role. Each later frontend issue adds pages at these paths.
 export const NAV_TABS: Record<Role, NavTab[]> = {
   shopper: [
-    { href: "/shop", label: "Browse", icon: "search" },
+    { href: "/shop", label: "Home", icon: "home" },
+    { href: "/shop/browse", label: "Browse", icon: "search" },
+    { href: "/shop/stores", label: "Stores", icon: "store" },
     { href: "/shop/favorites", label: "Favorites", icon: "heart" },
     { href: "/shop/cart", label: "Cart", icon: "cart" },
     { href: "/shop/orders", label: "Orders", icon: "receipt" },
   ],
+  // Connected-mode store tabs. Manual-mode stores get STORE_MANUAL_TABS (see tabsFor).
   store: [
     { href: "/store", label: "Today", icon: "home" },
     { href: "/store/listings", label: "Listings", icon: "tag" },
@@ -43,6 +48,7 @@ export const NAV_TABS: Record<Role, NavTab[]> = {
     { href: "/store/forecast", label: "Forecast", icon: "chart" },
     { href: "/store/register", label: "Register", icon: "register" },
     { href: "/store/donations", label: "Donate", icon: "gift" },
+    { href: "/store/settings", label: "Settings", icon: "settings" },
   ],
   charity: [
     { href: "/charity", label: "Requests", icon: "gift" },
@@ -51,9 +57,30 @@ export const NAV_TABS: Record<Role, NavTab[]> = {
   ],
 };
 
+// A manual-mode store has no forecast or register pages, and starts listings by hand.
+export const STORE_MANUAL_TABS: NavTab[] = [
+  { href: "/store", label: "Today", icon: "home" },
+  { href: "/store/new", label: "New listing", icon: "tag" },
+  { href: "/store/listings", label: "Listings", icon: "store" },
+  { href: "/store/orders", label: "Orders", icon: "receipt" },
+  { href: "/store/donations", label: "Donate", icon: "gift" },
+  { href: "/store/settings", label: "Settings", icon: "settings" },
+];
+
+/** Tabs for a role. Stores see their own mode's pages; the other roles have one list. */
+export function tabsFor(role: Role, storeMode?: "manual" | "connected" | null): NavTab[] {
+  if (role === "store" && storeMode === "manual") return STORE_MANUAL_TABS;
+  return NAV_TABS[role];
+}
+
+/** Where a signed-in user lands: the first tab of their own system. */
+export function homeFor(role: Role): string {
+  return NAV_TABS[role][0].href;
+}
+
 // Where the search box sends people, per role.
 export const SEARCH_PATH: Record<Role, string> = {
-  shopper: "/shop",
+  shopper: "/shop/browse",
   store: "/store/listings",
   charity: "/charity",
 };

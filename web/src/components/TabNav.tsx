@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon } from "./icons";
-import type { NavTab } from "@/lib/brand";
+import { tabsFor, type NavTab } from "@/lib/brand";
+import { useSession } from "@/lib/session";
+import type { Role } from "@/lib/types";
 
 function isActive(pathname: string, tab: NavTab, tabs: NavTab[]): boolean {
   if (pathname === tab.href) return true;
@@ -15,11 +17,13 @@ function isActive(pathname: string, tab: NavTab, tabs: NavTab[]): boolean {
 }
 
 /**
- * Takes the list of tabs for a role. Renders a left rail on wide screens and a
+ * Shows the tabs for a role (a store sees the tabs for its own mode). Renders a left rail on wide screens and a
  * bottom bar on phone widths (the switch is in CSS, so there is one set of links per layout).
  */
-export function TabNav({ tabs, label }: { tabs: NavTab[]; label: string }) {
+export function TabNav({ role, label }: { role: Role; label: string }) {
   const pathname = usePathname();
+  const { user } = useSession();
+  const tabs = tabsFor(role, user?.role === "store" ? user.store_mode : null);
   return (
     <>
       <nav className="tabs-side" aria-label={`${label} sections`}>

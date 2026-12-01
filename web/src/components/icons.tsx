@@ -6,6 +6,8 @@ const PATHS: Record<IconName | "bell" | "user" | "menu", string> = {
   heart: "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z",
   cart: "M4 5h2l2 10h9l2-7H7M10 19.5h.01M16 19.5h.01",
   receipt: "M6 3h12v18l-3-2-3 2-3-2-3 2V3Zm3 5h6M9 12h6",
+  store: "M4 9l1-5h14l1 5M4 9c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3M5 12v8h14v-8M10 20v-4h4v4",
+  settings: "M4 7h10m4 0h2M4 17h2m4 0h10M16 4v6M8 14v6",
   home: "M4 11 12 4l8 7v9H5v-9Zm5 9v-6h6v6",
   tag: "M3 12V4h8l10 10-8 8L3 12Zm5-4h.01",
   chart: "M4 20V4m0 16h16M8 16v-4m4 4V8m4 8v-6",
