@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { api, errorMessage, USE_SAMPLES } from "@/lib/api";
 import { formatTime, formatVnd } from "@/lib/format";
-import { Button, Card, EmptyState, ErrorMessage } from "@/components/ui";
+import { Button, Card, EmptyState, ErrorMessage, Skeleton, Stepper, StickyActionBar, useToast } from "@/components/ui";
+import { ItemPhoto } from "../store/_components/ItemPhoto";
+import { photoFor } from "../store/_components/pickPhoto";
 import { ConnectedOnly } from "../store/forecast/_shared/Connected";
 import { useLoad } from "../store/_components/useLoad";
 import styles from "./register.module.css";
@@ -29,6 +31,7 @@ function nowIso(): string {
 }
 
 function Register() {
+  const toast = useToast();
   const items = useLoad(() => api.store.items({ limit: 100 }));
   const [feedKey, setFeedKey] = useState(USE_SAMPLES ? DEMO_KEY : "");
   const [cart, setCart] = useState<Record<number, number>>({});
@@ -80,6 +83,7 @@ function Register() {
       setRecent((r) => [{ key, at, total, lines }, ...r].slice(0, 8));
       setCart({});
       setNotice(`Sale sent: ${formatVnd(total)}.`);
+      toast.show("Sale sent");
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -109,71 +113,86 @@ function Register() {
     }
   }
 
+  const count = cartLines.reduce((n, l) => n + l.units, 0);
+
   return (
     <div className={styles.wrap}>
       <p className={styles.proto} role="note">Prototype register. No real store is connected.</p>
-      <p className="lead">Tap items to build a sale, then send it to your sales feed. All items and sales here are demo data.</p>
 
       <div className={styles.layout}>
         <div className={styles.stack}>
-          <Card title="Items">
-            {items.loading && <p className="muted" role="status">Loading items...</p>}
+          <section aria-label="Items">
+            {items.loading && (
+              <div className={styles.items} role="status" aria-label="Loading items">
+                <Skeleton height={170} radius={24} />
+                <Skeleton height={170} radius={24} />
+                <Skeleton height={170} radius={24} />
+              </div>
+            )}
             {items.error && <ErrorMessage message={items.error} onRetry={items.reload} />}
             {!items.loading && !items.error && menu.length === 0 && (
-              <EmptyState title="No items yet">Add items on the New listing page first, then come back.</EmptyState>
+              <EmptyState title="No items yet" action={<Button href="/store/new">New listing</Button>}>
+                Add an item on the New listing page first, then come back.
+              </EmptyState>
             )}
-            <div className={styles.items}>
-              {menu.map((i) => (
-                <button
-                  key={i.id}
-                  type="button"
-                  className={styles.item}
-                  onClick={() => change(i.id, 1)}
-                  aria-label={`Add ${i.name}, ${formatVnd(i.regular_price_vnd)}`}
-                >
-                  <span className={styles.itemName}>{i.name}</span>
-                  <span className={styles.itemPrice}>{formatVnd(i.regular_price_vnd)}</span>
-                </button>
-              ))}
+            <div className={`${styles.items} stagger`}>
+              {menu.map((i) => {
+                const n = cart[i.id] ?? 0;
+                return (
+                  <button
+                    key={i.id}
+                    type="button"
+                    className={styles.item}
+                    onClick={() => change(i.id, 1)}
+                    aria-label={`Add ${i.name}, ${formatVnd(i.regular_price_vnd)}${n ? `, ${n} in this sale` : ""}`}
+                  >
+                    <span className={styles.itemPhoto}><ItemPhoto image={photoFor(i.name, i.category, i.id)} /></span>
+                    <span className={styles.itemName}>{i.name}</span>
+                    <span className={styles.itemPrice}>{formatVnd(i.regular_price_vnd)}</span>
+                    {n > 0 && <span key={n} className={styles.badge} aria-hidden="true">{n}</span>}
+                  </button>
+                );
+              })}
             </div>
-          </Card>
+          </section>
 
-          <Card title="Feed key">
-            <div className="field">
-              <label htmlFor="feed-key">Store feed key</label>
-              <input
-                id="feed-key"
-                type="password"
-                autoComplete="off"
-                value={feedKey}
-                onChange={(e) => setFeedKey(e.target.value)}
-                placeholder="fk_live_demo_..."
-              />
-              <p className={styles.meta}>
-                {USE_SAMPLES
-                  ? "Sample mode: a demo key is filled in and nothing leaves this browser."
-                  : "Paste the demo key shown when you switched to connected mode. It is kept on this screen only, not saved."}
-              </p>
+          <details className={styles.more}>
+            <summary>Feed key and sample sales</summary>
+            <div>
+              <div className="field">
+                <label htmlFor="feed-key">Store feed key</label>
+                <input
+                  id="feed-key"
+                  type="password"
+                  autoComplete="off"
+                  value={feedKey}
+                  onChange={(e) => setFeedKey(e.target.value)}
+                  placeholder="fk_live_demo_..."
+                />
+                <p className={styles.meta}>
+                  {USE_SAMPLES
+                    ? "A sample key is filled in and nothing leaves this browser."
+                    : "Paste the prototype key shown when you switched to connected mode. It is kept on this screen only, not saved."}
+                </p>
+              </div>
+              <Button variant="secondary" onClick={sendSamples} disabled={busy}>Send 5 sample sales</Button>
             </div>
-          </Card>
+          </details>
         </div>
 
         <div className={styles.stack}>
-          <Card title="Current sale">
+          <section className={styles.receipt} aria-label="Current sale">
+            <h2>Current sale</h2>
             {cartLines.length === 0 ? (
-              <p className="muted">Nothing added yet. Tap an item.</p>
+              <p className="muted" style={{ textAlign: "center" }}>Nothing added yet. Tap an item.</p>
             ) : (
               cartLines.map((l) => (
                 <div key={l.item.id} className={styles.line}>
                   <div>
-                    <strong>{l.item.name}</strong>
+                    <p className={styles.lineName}>{l.item.name}</p>
                     <p className={styles.meta}>{formatVnd(l.item.regular_price_vnd * l.units)}</p>
                   </div>
-                  <div className={styles.qty}>
-                    <button type="button" className={styles.qtyBtn} onClick={() => change(l.item.id, -1)} aria-label={`One less ${l.item.name}`}>-</button>
-                    <span className={styles.qtyNum} aria-live="polite">{l.units}</span>
-                    <button type="button" className={styles.qtyBtn} onClick={() => change(l.item.id, 1)} aria-label={`One more ${l.item.name}`}>+</button>
-                  </div>
+                  <Stepper value={l.units} onChange={(v) => change(l.item.id, v - l.units)} min={0} max={99} label={l.item.name} />
                 </div>
               ))
             )}
@@ -183,15 +202,7 @@ function Register() {
             </div>
             {error && <ErrorMessage message={error} />}
             {notice && <p className={styles.ok} role="status">{notice}</p>}
-            <Button className={styles.big} onClick={complete} disabled={busy || cartLines.length === 0}>
-              {busy ? "Sending..." : "Complete sale"}
-            </Button>
-            <div style={{ marginTop: ".75rem" }}>
-              <Button className={styles.big} variant="secondary" onClick={sendSamples} disabled={busy}>
-                Send 5 sample sales
-              </Button>
-            </div>
-          </Card>
+          </section>
 
           <Card title="Last sales">
             {recent.length === 0 ? (
@@ -201,9 +212,8 @@ function Register() {
                 {recent.map((r) => (
                   <li key={r.key}>
                     <strong>{formatVnd(r.total)}</strong>
-                    <span className={styles.demo}>Demo data</span>
                     <p className={styles.meta}>
-                      {formatTime(r.at)} - {r.lines.map((l) => `${l.units} x ${l.name}`).join(", ")}
+                      {formatTime(r.at)} · {r.lines.map((l) => `${l.units} × ${l.name}`).join(", ")}
                     </p>
                   </li>
                 ))}
@@ -212,10 +222,16 @@ function Register() {
           </Card>
         </div>
       </div>
+      {count > 0 && (
+        <StickyActionBar price={formatVnd(total)} note={`${count} item${count === 1 ? "" : "s"}`}>
+          <Button onClick={complete} disabled={busy}>{busy ? "Sending…" : "Complete sale"}</Button>
+        </StickyActionBar>
+      )}
+      <div className="action-spacer" />
     </div>
   );
 }
 
 export default function RegisterPage() {
-  return <ConnectedOnly title="Prototype register">{() => <Register />}</ConnectedOnly>;
+  return <ConnectedOnly title="Register">{() => <Register />}</ConnectedOnly>;
 }
