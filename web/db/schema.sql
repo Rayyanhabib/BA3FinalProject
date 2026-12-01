@@ -1,8 +1,8 @@
 -- Database schema for the web app (PostgreSQL 14 or newer).
--- All data in this database is demo data. Money is stored as whole Vietnamese dong (VND).
+-- Sample data in this database is fictional. Money is stored as whole US cents (USD); the _vnd column names are a legacy suffix, kept so the API contract is unchanged.
 -- Run on an empty database. The seed script (web/db/seed.py) drops and recreates it for a reset.
 
--- Accounts. Demo sign-up: no email, no phone. The passcode is stored as a hash.
+-- Accounts. Simple sign-up: no email, no phone. The passcode is stored as a hash.
 CREATE TABLE users (
   id            bigserial PRIMARY KEY,
   role          text NOT NULL CHECK (role IN ('shopper', 'store', 'charity')),

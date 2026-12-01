@@ -1,6 +1,6 @@
 # Web app (frontend)
 
-Next.js (TypeScript) app with three systems: shopper, store and charity. Without a backend it uses fictional sample responses. The Limits page explains what is a working model, what is a prototype and what is not yet supported.
+Next.js (TypeScript) app with three systems: shopper, store and charity. The launch market is Indiana (US dollars, English, Eastern time). Without a backend it uses fictional sample responses: the stores, people, charities, prices and numbers are made up and are not measurements. The Limits page explains what is a working model, what is a prototype and what is not yet supported.
 
 ## Run it locally (one command)
 
@@ -49,4 +49,4 @@ Each of `(shopper)`, `(store)` and `(charity)` already has a `layout.tsx` that w
 
 - In sample mode, sign-in remembers the role in the browser (`localStorage`), so `api.auth.me()` works without a backend.
 - The company name is Make That Two! (`BRAND_NAME` in `src/lib/brand.ts`).
-- Wording rules: say "tested", not "validated". Vietnamese accuracy is not proven. No transfer test was run. Payments and the register feed are prototypes.
+- Wording rules: say "tested", not "validated". Accuracy for Indiana stores has not been measured. No transfer test was run. Payments and the register feed are prototypes.

@@ -40,7 +40,11 @@ except ImportError:
     debug_demo = None
 
 MODEL_NAME = "surplusiq_v1"
-VIETNAM_TIME = timezone(timedelta(hours=7))         # no daylight saving time
+try:
+    from zoneinfo import ZoneInfo
+    LOCAL_TIME = ZoneInfo("America/Indiana/Indianapolis")   # Eastern time, with daylight saving
+except Exception:                                           # tz database missing (some Windows installs)
+    LOCAL_TIME = timezone(timedelta(hours=-5))
 
 
 def load_model():
@@ -63,7 +67,7 @@ async def lifespan(app: FastAPI):
     db.close_pool()
 
 
-app = FastAPI(title="Web app API (demo data)", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="Web app API", version="0.1.0", lifespan=lifespan)
 
 for _r in (auth.router, forecast.router, store.router, feed.router, suggestions.router, shop.router,
            charity.router, charity.notifications_router, reviews.router):
@@ -111,7 +115,7 @@ def health(request: Request):
         "model": MODEL_NAME,
         "model_loaded": loaded,
         "db": db.status(),
-        "time": datetime.now(VIETNAM_TIME).isoformat(timespec="seconds"),
+        "time": datetime.now(LOCAL_TIME).isoformat(timespec="seconds"),
     }
     if not loaded:
         out["model_error"] = request.app.state.model_error

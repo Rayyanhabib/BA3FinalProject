@@ -25,7 +25,7 @@ def test_health_reports_model_loaded(client):
     assert body["model"] == "surplusiq_v1"
     assert body["model_loaded"] is True
     assert body["db"] in ("not_configured", "ok", "error")
-    assert body["time"].endswith("+07:00")
+    assert body["time"].endswith(("-05:00", "-04:00"))
 
 
 def test_unknown_path_uses_error_format(client):
