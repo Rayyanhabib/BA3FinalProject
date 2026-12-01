@@ -159,7 +159,7 @@ export function CartList({ m, onNavigate }: { m: CartModel; onNavigate?: () => v
       )}
 
       {cart && cart.lines.length === 0 && (
-        <EmptyState title="Your cart is empty" action={<Button href="/shop/browse" onClick={onNavigate}>Browse food</Button>}>
+        <EmptyState title="Your cart is empty" action={<Button href="/shop" onClick={onNavigate}>Browse food</Button>}>
           Add something from a nearby store.
         </EmptyState>
       )}

@@ -5,7 +5,7 @@ import { Icon } from "@/components/icons";
 import { Button, EmptyState, ErrorMessage, PageHeader } from "@/components/ui";
 import { useLocation } from "@/lib/location";
 import { loadStores } from "../browse/_data";
-import { LocationCard, PlaceChip, SkeletonTiles, StoreGrid, styles, useAsync } from "../browse/_parts";
+import { SkeletonTiles, StoreGrid, styles, useAsync } from "../browse/_parts";
 import { StoreMap } from "./_map";
 
 export default function StoresPage() {
@@ -22,7 +22,9 @@ export default function StoresPage() {
     return (
       <>
         <PageHeader title="Stores" />
-        <LocationCard />
+        <EmptyState title="Pick a place first" action={<Button href="/shop">Choose a place</Button>}>
+          {null}
+        </EmptyState>
       </>
     );
   }
@@ -30,7 +32,6 @@ export default function StoresPage() {
   return (
     <>
       <PageHeader title="Stores" />
-      <PlaceChip />
 
       <div className={styles.searchRow}>
         <form

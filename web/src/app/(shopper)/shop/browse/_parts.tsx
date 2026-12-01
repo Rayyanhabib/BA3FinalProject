@@ -3,8 +3,7 @@
 // Pieces shared by the shopper browsing pages (home, browse, stores, favorites, listing).
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { Button, ListingCard, Skeleton, useToast } from "@/components/ui";
-import { REGIONS, useLocation } from "@/lib/location";
+import { ListingCard, Skeleton, useToast } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
 import { discountPct, formatMoney, formatTime } from "@/lib/format";
 import { altFor, imageFor, type FoodImage, type ImageTag } from "@/lib/images";
@@ -64,69 +63,6 @@ export function clockFromHm(hm: string): string {
   return d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 }
 
-/* ---------- Where to look ---------- */
-
-/** First step for a shopper: pick a place. Shown until a region is set. */
-export function LocationCard() {
-  const loc = useLocation();
-  const [text, setText] = useState("");
-  const [note, setNote] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  function submit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!loc.setFromQuery(text)) setNote("We could not find that. Try a town or ZIP code.");
-  }
-  async function here() {
-    setBusy(true);
-    setNote(null);
-    if (!(await loc.useMyLocation())) setNote("We could not tell where you are. Try a town or ZIP code.");
-    setBusy(false);
-  }
-
-  return (
-    <section className={styles.where} aria-labelledby="where-h">
-      <h2 id="where-h">Where should we look?</h2>
-      <form className={styles.whereForm} onSubmit={submit}>
-        <label htmlFor="where-q" className="sr-only">
-          Address, town or ZIP code
-        </label>
-        <input id="where-q" className={styles.whereInput} value={text} onChange={(e) => setText(e.target.value)} placeholder="Address, town or ZIP" autoComplete="postal-code" />
-        <Button type="submit">Find food</Button>
-      </form>
-      {note && (
-        <p role="alert" className="field-error" style={{ margin: 0 }}>
-          {note}
-        </p>
-      )}
-      <Button variant="secondary" size="sm" onClick={here} disabled={busy}>
-        {busy ? "Looking..." : "Use my location"}
-      </Button>
-      <div className={styles.optionRow}>
-        {REGIONS.map((r) => (
-          <button key={r.id} type="button" className={styles.pill} onClick={() => loc.setRegion(r.id)}>
-            {r.label}
-          </button>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-/** Small chip with the chosen place and a way to change it. */
-export function PlaceChip() {
-  const { region, clear } = useLocation();
-  if (!region) return null;
-  return (
-    <p className={styles.place}>
-      <span className={styles.placeName}>{region.label}</span>
-      <button type="button" className={styles.placeChange} onClick={clear}>
-        Change
-      </button>
-    </p>
-  );
-}
-
 /* ---------- Loading ---------- */
 
 export function SkeletonTiles({ count = 6 }: { count?: number }) {
@@ -141,20 +77,23 @@ export function SkeletonTiles({ count = 6 }: { count?: number }) {
 
 /* ---------- Listings ---------- */
 
-/** Every food listing is one shared card. The + button adds one to the cart; the name opens the details. */
-export function ListingGrid({ listings }: { listings: ShopListing[] }) {
+/** One food listing as the shared card. The + button adds one to the cart; the name opens the details. */
+export function ListingTile({ listing: l }: { listing: ShopListing }) {
   const toast = useToast();
-  const [inCart, setInCart] = useState<Record<number, number>>({});
+  const [inCart, setInCart] = useState(l.in_cart ?? 0);
+  const photo = photoForListing(l);
+  const soldOut = l.quantity <= 0;
+  const pct = l.regular_price_vnd > l.price_vnd ? discountPct(l.regular_price_vnd, l.price_vnd) : 0;
 
-  async function add(l: ShopListing) {
+  async function add() {
     try {
-      const next = (inCart[l.id] ?? l.in_cart ?? 0) + 1;
+      const next = inCart + 1;
       if (next > l.quantity) {
         toast.show("That is all they have left", { tone: "error" });
         return;
       }
       await addListingToCart(l, next);
-      setInCart((m) => ({ ...m, [l.id]: next }));
+      setInCart(next);
       toast.show(`${l.item_name} added to cart`, { tone: "success" });
     } catch (e) {
       toast.show(errorMessage(e), { tone: "error" });
@@ -162,28 +101,28 @@ export function ListingGrid({ listings }: { listings: ShopListing[] }) {
   }
 
   return (
+    <ListingCard
+      href={`/shop/listing/${l.id}`}
+      photo={photo.src}
+      photoAlt={photo.alt}
+      name={l.item_name}
+      shop={l.store.name}
+      warning={soldOut ? "Sold out" : l.quantity <= 3 ? `Only ${l.quantity} left` : undefined}
+      meta={`Until ${formatTime(l.pickup_end)}`}
+      price={formatMoney(l.price_vnd, l.currency)}
+      comparePrice={pct > 0 ? formatMoney(l.regular_price_vnd, l.currency) : undefined}
+      discountLabel={pct > 0 ? `-${pct}%` : undefined}
+      onAdd={soldOut ? undefined : add}
+    />
+  );
+}
+
+export function ListingGrid({ listings }: { listings: ShopListing[] }) {
+  return (
     <div className="listing-grid">
-      {listings.map((l) => {
-        const photo = photoForListing(l);
-        const soldOut = l.quantity <= 0;
-        const pct = l.regular_price_vnd > l.price_vnd ? discountPct(l.regular_price_vnd, l.price_vnd) : 0;
-        return (
-          <ListingCard
-            key={l.id}
-            href={`/shop/listing/${l.id}`}
-            photo={photo.src}
-            photoAlt={photo.alt}
-            name={l.item_name}
-            shop={l.store.name}
-            warning={soldOut ? "Sold out" : l.quantity <= 3 ? `Only ${l.quantity} left` : undefined}
-            meta={`Until ${formatTime(l.pickup_end)}`}
-            price={formatMoney(l.price_vnd, l.currency)}
-            comparePrice={pct > 0 ? formatMoney(l.regular_price_vnd, l.currency) : undefined}
-            discountLabel={pct > 0 ? `-${pct}%` : undefined}
-            onAdd={soldOut ? undefined : () => add(l)}
-          />
-        );
-      })}
+      {listings.map((l) => (
+        <ListingTile key={l.id} listing={l} />
+      ))}
     </div>
   );
 }

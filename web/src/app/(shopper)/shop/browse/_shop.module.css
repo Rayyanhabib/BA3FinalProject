@@ -15,19 +15,11 @@
 .pill[aria-pressed="true"], .pill[aria-current="page"] { background: var(--role); }
 .optionRow { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 
-.active { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0 0 var(--sp-4); }
-.removable { min-height: 44px; display: inline-flex; align-items: center; gap: var(--sp-2); padding: 0 var(--sp-4); border-radius: var(--r-pill); border: 2px solid var(--ink); background: var(--role-2); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; transition: transform var(--dur-fast) var(--ease); }
-.removable:active { transform: scale(0.96); }
-.sheetGroup { border: 0; margin: 0 0 var(--sp-5); padding: 0; min-width: 0; }
-.sheetGroup legend { font-weight: 700; margin-bottom: var(--sp-2); padding: 0; }
-.sheetActions { display: flex; gap: var(--sp-3); }
-.sheetActions > * { flex: 1; }
 
 /* ---------- Sections ---------- */
 .section { margin: var(--sp-8) 0 0; }
 .sectionHead { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-4); }
 .sectionHead h2 { margin: 0; font-size: 1.25rem; }
-.seeAll { font-weight: 700; color: var(--role-deep); min-height: 44px; display: inline-flex; align-items: center; }
 
 /* ---------- Store cards (same frame as listing cards) ---------- */
 .storeCard { position: relative; display: flex; flex-direction: column; gap: 2px; padding: var(--sp-3); background: var(--paper); border: var(--outline); border-radius: var(--r-card); min-width: 0; }
@@ -91,12 +83,3 @@
 .carousel > li { flex: 0 0 min(240px, 70%); scroll-snap-align: center; }
 
 /* ---------- Place picker ---------- */
-.where { display: grid; gap: var(--sp-4); background: var(--role-2); border: var(--outline); border-radius: var(--r-card); padding: var(--sp-5); max-width: 640px; }
-.where h2 { margin: 0; font-size: 1.4rem; }
-.whereForm { display: flex; gap: var(--sp-3); flex-wrap: wrap; }
-.whereInput { flex: 1 1 200px; min-width: 0; min-height: 48px; padding: 0 var(--sp-4); border: var(--outline); border-radius: var(--r-pill); background: var(--paper); color: var(--ink); font: inherit; font-size: 1rem; }
-.where > :global(.btn) { justify-self: start; }
-.place { display: flex; align-items: center; gap: var(--sp-2); margin: 0 0 var(--sp-4); }
-.placeName { display: inline-flex; align-items: center; min-height: 36px; padding: 0 var(--sp-3); border: 2px solid var(--ink); border-radius: var(--r-pill); background: var(--role-2); font-weight: 600; font-size: 0.9rem; }
-.placeChange { min-height: 44px; padding: 0 var(--sp-2); border: 0; background: transparent; color: var(--role-deep); font: inherit; font-weight: 700; cursor: pointer; }
-.placeChange:hover { color: var(--ink); }

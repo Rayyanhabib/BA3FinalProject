@@ -44,7 +44,7 @@ export default function ListingPage() {
 
   return (
     <>
-      <PageHeader title={l ? l.item_name : "Listing"} backHref="/shop/browse" />
+      <PageHeader title={l ? l.item_name : "Listing"} backHref="/shop" />
       {loading && (
         <div aria-busy="true" aria-label="Loading">
           <Skeleton height={260} radius={22} />

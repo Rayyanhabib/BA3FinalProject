@@ -124,7 +124,7 @@ export default function CheckoutPage() {
       )}
 
       {cart && lines.length === 0 && step !== "done" && (
-        <EmptyState title="Nothing to check out" action={<Button href="/shop/browse">Browse food</Button>}>
+        <EmptyState title="Nothing to check out" action={<Button href="/shop">Browse food</Button>}>
           Your cart has no available items.
         </EmptyState>
       )}

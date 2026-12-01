@@ -104,7 +104,7 @@ export default function OrdersPage() {
       )}
 
       {orders && orders.length === 0 && (
-        <EmptyState title="No orders yet" action={<Button href="/shop/browse">Browse food</Button>}>
+        <EmptyState title="No orders yet" action={<Button href="/shop">Browse food</Button>}>
           Your pickups will show up here.
         </EmptyState>
       )}
