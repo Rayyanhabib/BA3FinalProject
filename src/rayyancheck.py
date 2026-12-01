@@ -1,3 +1,4 @@
-import pandas as pd
-df = pd.read_parquet("data/processed/fresh_clean.parquet")
+from table_io import read_table
+
+df = read_table("data/processed/fresh_clean.csv")
 print(df["split"].value_counts())

@@ -14,8 +14,9 @@ Run from the repo root with the venv active:
     python src/train_advanced_final.py                           # all 50,000 series (long)
     python src/train_advanced_final.py --threads 8               # set CPU threads
 
-Needs: data/processed/fresh_clean.parquet (clean_data.py) and
-       data/processed/fresh_recovered_final.parquet (demand_recovery_final.py)
+Needs: data/processed/fresh_clean.csv (src/02_clean/clean_data.py; on Google Drive, see the README) and
+       data/processed/fresh_recovered_final.parquet (demand_recovery_final.py; kept in the repo)
+       A parquet copy of fresh_clean is read if no CSV exists.
 
 Time layout (day 0 = 2024-03-28; 97 days):
     train   days 14-75   |  early stopping  days 76-82  |  calibration + W3 test  days 83-89
@@ -37,12 +38,14 @@ from sklearn.linear_model import Lasso
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
+from table_io import read_table
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 warnings.filterwarnings("ignore", category=RuntimeWarning)
 ap = argparse.ArgumentParser()
-ap.add_argument("--clean", default="data/processed/fresh_clean.parquet")
+ap.add_argument("--clean", default="data/processed/fresh_clean.csv")
 ap.add_argument("--tag", default="_final", help="suffix added to every output file name")
 ap.add_argument("--recovered", default=None, help="default: data/processed/fresh_recovered<tag>.parquet")
 ap.add_argument("--out", default="results")
@@ -72,9 +75,9 @@ def log(msg):
 
 
 # =============================================================== 1. load, align
-clean = pd.read_parquet(args.clean)
+clean = read_table(args.clean)
 clean["date"] = pd.to_datetime(clean["date"])
-rec = pd.read_parquet(args.recovered)
+rec = read_table(args.recovered)
 rec["date"] = pd.to_datetime(rec["date"])
 keys = ["store_id", "product_id", "date"]
 if args.sample_series:

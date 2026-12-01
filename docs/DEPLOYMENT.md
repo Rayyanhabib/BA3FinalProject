@@ -40,7 +40,7 @@ The model shipped here was trained on a 6,000-series sample. For your final vers
 python src/train_deployable_final.py --threads 8 --overwrite
 ```
 
-It needs `data\processed\fresh_clean.parquet` and `fresh_recovered_final.parquet`. It saves each of the nine models as it
+It needs `data\processed\fresh_clean.csv` (download it from Google Drive; the link is in the README) and `fresh_recovered_final.parquet` (kept in the repo). A parquet copy of `fresh_clean` is read if no CSV exists. It saves each of the nine models as it
 finishes and can be restarted without `--overwrite` to continue. When it ends it rewrites `models/surplusiq_v1/metrics.json`,
 which the website shows. Then run the tests again.
 

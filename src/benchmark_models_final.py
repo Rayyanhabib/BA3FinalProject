@@ -14,7 +14,8 @@ Run from the repo root with the venv active:
     python src/benchmark_models_final.py --profile full      # much larger samples (long run)
     python src/benchmark_models_final.py --datasets fresh dominicks --threads 8
 
-Needs data/processed/{fresh_clean,favorita_clean,dominicks_clean}.parquet (src/clean_data.py).
+Needs data/processed/{fresh_clean,favorita_clean,dominicks_clean}.csv (src/02_clean/clean_data.py;
+the large ones are on Google Drive, see the README). Parquet copies are read if no CSV exists.
 
 Outputs (results/):
     benchmark_all_models_final.csv      one row per dataset x model (use this for tables)
@@ -41,6 +42,8 @@ from sklearn.neural_network import MLPRegressor
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeRegressor
+
+from table_io import read_table
 
 try:
     import xgboost as xgb
@@ -132,7 +135,7 @@ def pick_series(df, keys, cap):
 
 
 def load_fresh(cap):
-    df = pd.read_parquet(IN / "fresh_clean.parquet")
+    df = read_table(IN / "fresh_clean.csv")
     df["date"] = pd.to_datetime(df["date"])
     df = pick_series(df, ["store_id", "product_id"], cap)
     df = df.sort_values(["store_id", "product_id", "date"]).reset_index(drop=True)
@@ -157,8 +160,8 @@ def load_fresh(cap):
 
 
 def load_favorita(cap):
-    df = pd.read_parquet(IN / "favorita_clean.parquet",
-                         columns=["date", "store_nbr", "item_nbr", "unit_sales", "onpromotion", "family"])
+    df = read_table(IN / "favorita_clean.csv",
+                    columns=["date", "store_nbr", "item_nbr", "unit_sales", "onpromotion", "family"])
     df["date"] = pd.to_datetime(df["date"])
     df = pick_series(df, ["store_nbr", "item_nbr"], cap)
     df["sid"] = df.groupby(["store_nbr", "item_nbr"]).ngroup()
@@ -186,8 +189,8 @@ def load_favorita(cap):
 
 
 def load_dominicks(cap):
-    df = pd.read_parquet(IN / "dominicks_clean.parquet",
-                         columns=["store", "date", "bakery", "deli", "custcoun", "usable"])
+    df = read_table(IN / "dominicks_clean.csv",
+                    columns=["store", "date", "bakery", "deli", "custcoun", "usable"])
     df["date"] = pd.to_datetime(df["date"])
     d0, d1 = df["date"].min(), df["date"].max()
     T = (d1 - d0).days + 1
