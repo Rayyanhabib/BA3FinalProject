@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Icon } from "@/components/icons";
-import { Button, EmptyState, ErrorMessage, PageHeader } from "@/components/ui";
+import { Button, EmptyState, SegmentedControl, ErrorMessage, PageHeader } from "@/components/ui";
 import { useLocation } from "@/lib/location";
 import { loadStores } from "../browse/_data";
 import { SkeletonTiles, StoreGrid, styles, useAsync } from "../browse/_parts";
@@ -48,14 +48,15 @@ export default function StoresPage() {
           </label>
           <input id="stores-q" type="search" enterKeyHint="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Store or town" />
         </form>
-        <div className={styles.pills} role="group" aria-label="View" style={{ margin: 0, flex: "none" }}>
-          <button type="button" className={styles.pill} aria-pressed={view === "list"} onClick={() => setView("list")}>
-            List
-          </button>
-          <button type="button" className={styles.pill} aria-pressed={view === "map"} onClick={() => setView("map")}>
-            Map
-          </button>
-        </div>
+        <SegmentedControl
+          ariaLabel="View"
+          value={view}
+          onChange={setView}
+          options={[
+            { value: "list", label: "List" },
+            { value: "map", label: "Map" },
+          ]}
+        />
       </div>
 
       <div aria-live="polite">

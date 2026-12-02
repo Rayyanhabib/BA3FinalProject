@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Icon } from "@/components/icons";
-import { Button, CategoryTile, Carousel, Drawer, EmptyState, ErrorMessage, type CarouselControls } from "@/components/ui";
+import { Button, CategoryTile, Carousel, SegmentedControl, Drawer, EmptyState, ErrorMessage, type CarouselControls } from "@/components/ui";
 import { useLocation } from "@/lib/location";
 import type { ShopListing } from "@/lib/types";
 import { TagIcon } from "./_home/icons";
@@ -141,6 +141,8 @@ function Home() {
         </button>
         <Button
           variant="secondary"
+          fit
+          className={s.filtersBtn}
           onClick={() => {
             setDraftSort(sort);
             setDraftCategory(category);
@@ -211,14 +213,15 @@ function Home() {
                   <h2 id="lane-h" className="sr-only">
                     Food near you
                   </h2>
-                  <div className={s.segment} role="group" aria-label="Order">
-                    <button type="button" aria-pressed={lane === "popular"} onClick={() => setLane("popular")}>
-                      Popular
-                    </button>
-                    <button type="button" aria-pressed={lane === "new"} onClick={() => setLane("new")}>
-                      Just listed
-                    </button>
-                  </div>
+                  <SegmentedControl
+                  ariaLabel="Order"
+                  value={lane}
+                  onChange={setLane}
+                  options={[
+                    { value: "popular", label: "Popular" },
+                    { value: "new", label: "Just listed" },
+                  ]}
+                />
                 </div>
                 <Arrows label="listings" controls={laneRef} />
               </div>
