@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { formatWindow } from "@/lib/format";
 import { useSession } from "@/lib/session";
-import { Button, Card, EmptyState, ErrorMessage, Skeleton, StatusChip } from "@/components/ui";
+import { Button, Card, EmptyState, ErrorMessage, Skeleton } from "@/components/ui";
 import { StoreListingCard } from "./_components/StoreListingCard";
 import { StorePage } from "./_components/StorePage";
 import { useLoad } from "./_components/useLoad";
@@ -95,8 +95,8 @@ export default function StoreHome() {
                     <p className={styles.meta}>
                       {o.lines.map((l) => `${l.quantity} × ${l.item_name}`).join(", ")} · {formatWindow(o.pickup_start, o.pickup_end)}
                     </p>
+                    <span className={styles.code}>{o.pickup_code}</span>
                   </div>
-                  <StatusChip status={o.status} />
                 </li>
               ))}
             </ul>

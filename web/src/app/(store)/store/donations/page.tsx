@@ -140,11 +140,11 @@ export default function StoreDonations() {
       ) : !items.length ? (
         <EmptyState title="No donations yet" />
       ) : (
-        <ul className={styles.rows}>
+        <ul className={`${styles.rows} ${styles.rowsDon}`}>
           {items.map((d, idx) => (
             <li
               key={`${d.id}-${idx}`}
-              className={styles.row}
+              className={`${styles.row} ${styles.don}`}
               role="button"
               tabIndex={0}
               onClick={() => detail.open(d.id)}
@@ -155,16 +155,16 @@ export default function StoreDonations() {
                 }
               }}
             >
-              <div className={styles.offerTop}>
+              <div className={styles.donHead}><StatusChip status={d.status} /></div>
+              <div className={styles.donBody}>
                 <div className={styles.thumb}><ItemPhoto image={photoFor(d.item_name, "other", d.item_id)} /></div>
-                <div style={{ minWidth: 0 }}>
-                  <p className={styles.offerTitle}>{d.quantity} × {d.item_name}</p>
-                  <p className={styles.meta}>
+                <div className={styles.donText}>
+                  <p className={styles.rowName} title={`${d.quantity} × ${d.item_name}`}>{d.quantity} × {d.item_name}</p>
+                  <p className={styles.meta} title={`${formatDate(d.offer_start)}, ${formatWindow(d.offer_start, d.offer_end)}`}>
                     {formatDate(d.offer_start)}, {formatWindow(d.offer_start, d.offer_end)}
                   </p>
                 </div>
               </div>
-              <StatusChip status={d.status} />
             </li>
           ))}
         </ul>
