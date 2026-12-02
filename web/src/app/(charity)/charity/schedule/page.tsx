@@ -1,11 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { api } from "@/lib/api";
 import { formatTime } from "@/lib/format";
 import { Button, EmptyState, ErrorMessage, Skeleton } from "@/components/ui";
 import { CharityPage } from "../_components/CharityNav";
+import { PickupPanel } from "../_components/PickupPanel";
+import { PickupRow } from "../_components/PickupRow";
 import { TZ, dayKey, useLoad } from "../_components/useLoad";
+import { useQueryId } from "../_components/useQueryId";
 import styles from "../_components/charity.module.css";
 import type { Donation } from "@/lib/types";
 
@@ -26,21 +29,9 @@ function weekFrom(now: Date): { key: string; weekday: string; num: string; label
   });
 }
 
-function Slot({ d }: { d: Donation }) {
-  return (
-    <li className={styles.row}>
-      <span className={styles.slotTime}>{formatTime(at(d))}</span>
-      <div className={styles.rowBody}>
-        <p className={styles.rowTitle}>
-          {d.quantity} × {d.item_name}
-        </p>
-      </div>
-    </li>
-  );
-}
-
-export default function CharitySchedule() {
-  const { data, error, loading, reload } = useLoad(() => api.charity.accepted());
+function Schedule() {
+  const { data, error, loading, reload, setData } = useLoad(() => api.charity.accepted());
+  const [openId, setOpenId] = useQueryId("pickup");
   const week = useMemo(() => weekFrom(new Date()), []);
   const [picked, setPicked] = useState<string | null>(null);
 
@@ -56,7 +47,9 @@ export default function CharitySchedule() {
   return (
     <CharityPage title="Schedule" backHref="/charity/accepted">
       {error ? (
-        <ErrorMessage message={error} onRetry={reload} />
+        <div className={styles.narrow}>
+          <ErrorMessage message={error} onRetry={reload} />
+        </div>
       ) : loading ? (
         <div aria-busy="true" aria-label="Loading">
           <Skeleton height={72} radius="var(--r-card)" />
@@ -64,9 +57,11 @@ export default function CharitySchedule() {
           <Skeleton height={72} radius="var(--r-card)" />
         </div>
       ) : !sorted.length ? (
-        <EmptyState title="No pickups scheduled" action={<Button href="/charity">See requests</Button>}>
-          Accepted offers show up on their pickup day.
-        </EmptyState>
+        <div className={styles.narrow}>
+          <EmptyState title="No pickups scheduled" action={<Button href="/charity">See requests</Button>}>
+            Accepted offers show up on their pickup day.
+          </EmptyState>
+        </div>
       ) : (
         <>
           <ul className={styles.week} aria-label="Next seven days">
@@ -93,7 +88,7 @@ export default function CharitySchedule() {
           {todays.length ? (
             <ol className={styles.list}>
               {todays.map((d) => (
-                <Slot key={d.id} d={d} />
+                <PickupRow key={d.id} d={d} when={formatTime(at(d))} onOpen={() => setOpenId(d.id)} />
               ))}
             </ol>
           ) : (
@@ -104,21 +99,31 @@ export default function CharitySchedule() {
               <h2 className={styles.groupTitle}>Other dates</h2>
               <ol className={styles.list}>
                 {outside.map((d) => (
-                  <li key={d.id} className={styles.row}>
-                    <span className={styles.slotTime}>{formatTime(at(d))}</span>
-                    <div className={styles.rowBody}>
-                      <p className={styles.rowTitle}>
-                        {d.quantity} × {d.item_name}
-                      </p>
-                      <p className={styles.meta}>{new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short", day: "numeric", month: "short" }).format(new Date(at(d)))}</p>
-                    </div>
-                  </li>
+                  <PickupRow
+                    key={d.id}
+                    d={d}
+                    when={`${new Intl.DateTimeFormat("en-US", { timeZone: TZ, month: "short", day: "numeric" }).format(new Date(at(d)))}, ${formatTime(at(d))}`}
+                    onOpen={() => setOpenId(d.id)}
+                  />
                 ))}
               </ol>
             </>
           )}
         </>
       )}
+      <PickupPanel
+        donation={sorted.find((x) => x.id === openId) ?? null}
+        onClose={() => setOpenId(null)}
+        onPickedUp={(id) => setData((d) => (d ? { ...d, items: d.items.filter((x) => x.id !== id), total: Math.max(0, d.total - 1) } : d))}
+      />
     </CharityPage>
+  );
+}
+
+export default function CharitySchedule() {
+  return (
+    <Suspense>
+      <Schedule />
+    </Suspense>
   );
 }
