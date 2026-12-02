@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useCallback } from "react";
 
 export type PanelKind = "item" | "store" | "order";
@@ -15,13 +14,14 @@ function withPanel(kind: PanelKind | null, id?: number | string): string {
   return qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
 }
 
-/** Opening a panel adds a history entry, so back closes it and reload or a shared link reopens it. */
+/**
+ * Opening a panel adds a history entry, so back closes it and reload or a shared link reopens it. It uses the browser
+ * history directly (Next.js keeps `useSearchParams` in sync), so the page behind is not navigated or re-rendered.
+ */
 export function useOpenPanel() {
-  const router = useRouter();
-  return useCallback((kind: PanelKind, id: number | string) => router.push(withPanel(kind, id), { scroll: false }), [router]);
+  return useCallback((kind: PanelKind, id: number | string) => window.history.pushState(null, "", withPanel(kind, id)), []);
 }
 
 export function useClosePanel() {
-  const router = useRouter();
-  return useCallback(() => router.replace(withPanel(null), { scroll: false }), [router]);
+  return useCallback(() => window.history.replaceState(null, "", withPanel(null)), []);
 }

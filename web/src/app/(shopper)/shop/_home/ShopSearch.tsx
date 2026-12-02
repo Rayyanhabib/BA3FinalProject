@@ -58,9 +58,14 @@ function Search() {
 
   const suggestions = useMemo(() => suggestionsFor(value, listings.data ?? [], stores.data ?? [], market), [value, listings.data, stores.data, market]);
 
+  function goTo(url: string) {
+    // On the home page, change only the URL (the page reads it); elsewhere, navigate home.
+    if (window.location.pathname === "/shop") window.history.pushState(null, "", url);
+    else router.push(url);
+  }
   function go(text: string) {
     const q = text.trim();
-    router.push(q ? `/shop?q=${encodeURIComponent(q)}` : "/shop");
+    goTo(q ? `/shop?q=${encodeURIComponent(q)}` : "/shop");
   }
 
   return (
@@ -70,7 +75,7 @@ function Search() {
       onSubmit={go}
       onSelect={(sg: Suggestion) => {
         if (sg.type === "store") router.push(`/shop/stores/${sg.id.replace("store:", "")}`);
-        else if (sg.type === "category") router.push(`/shop?tag=${encodeURIComponent(sg.id.replace("tag:", ""))}`);
+        else if (sg.type === "category") goTo(`/shop?tag=${encodeURIComponent(sg.id.replace("tag:", ""))}`);
         else go(sg.label);
       }}
       suggestions={suggestions}

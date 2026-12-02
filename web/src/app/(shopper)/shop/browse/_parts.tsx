@@ -2,7 +2,7 @@
 
 // Pieces shared by the shopper browsing pages (home, browse, stores, favorites, listing).
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { memo, useCallback, useEffect, useState } from "react";
 import { ListingCard, Skeleton, useToast } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
 import { discountPct, formatMoney, formatTime } from "@/lib/format";
@@ -79,7 +79,7 @@ export function SkeletonTiles({ count = 6 }: { count?: number }) {
 /* ---------- Listings ---------- */
 
 /** One food listing as the shared card. The + button adds one to the cart; the name opens the details. */
-export function ListingTile({ listing: l }: { listing: ShopListing }) {
+export const ListingTile = memo(function ListingTile({ listing: l }: { listing: ShopListing }) {
   const toast = useToast();
   const openPanel = useOpenPanel();
   const [inCart, setInCart] = useState(l.in_cart ?? 0);
@@ -118,7 +118,7 @@ export function ListingTile({ listing: l }: { listing: ShopListing }) {
       onAdd={soldOut ? undefined : add}
     />
   );
-}
+});
 
 export function ListingGrid({ listings }: { listings: ShopListing[] }) {
   return (
@@ -185,7 +185,7 @@ export function FavoriteHeart({
   );
 }
 
-export function StoreTile({
+export const StoreTile = memo(function StoreTile({
   store,
   onFavoriteChange,
   current,
@@ -224,7 +224,7 @@ export function StoreTile({
       </p>
     </article>
   );
-}
+});
 
 export function StoreGrid({
   stores,

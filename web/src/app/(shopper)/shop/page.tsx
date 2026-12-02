@@ -1,7 +1,7 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Icon } from "@/components/icons";
 import { Button, CategoryTile, Carousel, SegmentedControl, Drawer, EmptyState, ErrorMessage, type CarouselControls } from "@/components/ui";
 import { useLocation } from "@/lib/location";
@@ -32,10 +32,14 @@ function Arrows({ label, controls }: { label: string; controls: React.RefObject<
 }
 
 function Home() {
-  const router = useRouter();
   const params = useSearchParams();
   const q = params.get("q") ?? "";
-  const tag = params.get("tag") ?? "all";
+  const urlTag = params.get("tag") ?? "all";
+  const [tag, setTagState] = useState(urlTag);
+  useEffect(() => setTagState(urlTag), [urlTag]);
+  // Lists follow the controls a moment later, so a tile or the switch never waits for a re-render of every card.
+  const dTag = useDeferredValue(tag);
+  const dQ = useDeferredValue(q);
   const { region, ready } = useLocation();
   const regionId = region?.id;
   const market = region?.country === "VN" ? "VN" : "US";
@@ -43,18 +47,21 @@ function Home() {
   const [placeOpen, setPlaceOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [sort, setSort] = useState<Sort>("newest");
+  // The tile changes at once; the URL follows without navigating, and the lists catch up in a transition.
   function setTag(id: string) {
-    const sp = new URLSearchParams(params.toString());
+    setTagState(id);
+    const sp = new URLSearchParams(window.location.search);
     if (id === "all") sp.delete("tag");
     else sp.set("tag", id);
     const qs = sp.toString();
-    router.replace(qs ? `/shop?${qs}` : "/shop");
+    window.history.replaceState(null, "", qs ? `/shop?${qs}` : "/shop");
   }
 
   const [category, setCategory] = useState("");
   const [draftSort, setDraftSort] = useState<Sort>("newest");
   const [draftCategory, setDraftCategory] = useState("");
   const [lane, setLane] = useState<"popular" | "new">("popular");
+  const dLane = useDeferredValue(lane);
   const laneRef = useRef<CarouselControls>(null);
 
   // First visit: ask where to look.
@@ -67,7 +74,7 @@ function Home() {
 
   const all = useMemo(() => listings.data ?? [], [listings.data]);
   const tags = useMemo(() => tagsFor(all, market), [all, market]);
-  const activeTag = tags.find((t) => t.id === tag);
+  const activeTag = tags.find((t) => t.id === dTag);
   const categories = useMemo(() => {
     const seen = new Map<string, string>();
     for (const t of tags) if (t.id.startsWith("type:")) seen.set(t.id.slice(5), t.label);
@@ -76,14 +83,14 @@ function Home() {
 
   // The tag and the search narrow the list; filters add a category and a sort.
   const filtered = useMemo(() => {
-    const needle = q.trim().toLowerCase();
+    const needle = dQ.trim().toLowerCase();
     return all
       .filter((l) => !activeTag || activeTag.match(l))
       .filter((l) => !category || l.category === category)
       .filter(
         (l) => !needle || `${l.item_name} ${l.store.name} ${l.store.district} ${categoryWords(l, market)}`.toLowerCase().includes(needle),
       );
-  }, [all, activeTag, category, q, market]);
+  }, [all, activeTag, category, dQ, market]);
 
   const popular = useMemo(() => [...filtered].sort((a, b) => b.discount_pct - a.discount_pct || b.id - a.id), [filtered]);
   const newest = useMemo(() => [...filtered].sort((a, b) => b.id - a.id), [filtered]);
@@ -92,7 +99,7 @@ function Home() {
   // Deals and Combos show stacked sections instead of one carousel.
   const groups = useMemo(() => {
     const soonest = (rows: ShopListing[]) => [...rows].sort((a, b) => a.pickup_end.localeCompare(b.pickup_end) || b.discount_pct - a.discount_pct);
-    if (tag === "deals") {
+    if (dTag === "deals") {
       const bands = [
         { title: "50% off or more", min: 50, max: 101 },
         { title: "40% off", min: 40, max: 50 },
@@ -103,7 +110,7 @@ function Home() {
         .map((b) => ({ title: b.title, items: soonest(filtered.filter((l) => l.discount_pct >= b.min && l.discount_pct < b.max)) }))
         .filter((g) => g.items.length > 0);
     }
-    if (tag === "combos") {
+    if (dTag === "combos") {
       const bakery = filtered.filter((l) => l.category === "bread" || l.category === "dessert");
       const meals = filtered.filter((l) => !(l.category === "bread" || l.category === "dessert"));
       if (bakery.length > 0 && meals.length > 0) {
@@ -115,15 +122,16 @@ function Home() {
       return filtered.length > 0 ? [{ title: "Combos", items: soonest(filtered) }] : [];
     }
     return [];
-  }, [tag, filtered]);
+  }, [dTag, filtered]);
 
   const filterCount = (category ? 1 : 0) + (sort !== "newest" ? 1 : 0);
-  const searching = Boolean(q.trim() || filterCount > 0);
+  const searching = Boolean(dQ.trim() || filterCount > 0);
 
   function clearAll() {
     setCategory("");
     setSort("newest");
-    router.replace("/shop");
+    setTagState("all");
+    window.history.replaceState(null, "", "/shop");
   }
 
   return (
@@ -192,7 +200,7 @@ function Home() {
 
       {region && listings.data && !searching && (
         <>
-          {tag === "deals" || tag === "combos" ? (
+          {dTag === "deals" || dTag === "combos" ? (
             groups.length === 0 ? (
               <EmptyState title="Nothing listed yet">{null}</EmptyState>
             ) : (
@@ -228,8 +236,8 @@ function Home() {
               {filtered.length === 0 ? (
                 <EmptyState title="Nothing listed yet">{null}</EmptyState>
               ) : (
-                <Carousel ariaLabel={lane === "popular" ? "Popular tonight" : "Just listed"} controlsRef={laneRef}>
-                  {(lane === "popular" ? popular : newest).map((l) => (
+                <Carousel ariaLabel={dLane === "popular" ? "Popular tonight" : "Just listed"} controlsRef={laneRef}>
+                  {(dLane === "popular" ? popular : newest).map((l) => (
                     <ListingTile key={l.id} listing={l} />
                   ))}
                 </Carousel>
