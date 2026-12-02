@@ -84,6 +84,10 @@ Short (120 to 300 ms, `--ease`), purposeful, all off under `prefers-reduced-moti
 | Sticker | Wiggles once (12deg to 16deg and back) when a card is hovered. |
 | `CountUp` | `value`, `format?`, `duration?` (ms, default 800): counts up once when first scrolled into view; shows the final number at once under reduced motion. Use for stat tiles. |
 
+## Panels never overflow
+
+`Drawer` guards its content in shared CSS: `.drawer`, `.drawer-body`, `.drawer-footer` clip horizontally; everything in the body gets `box-sizing: border-box`, `min-width: 0` and `max-width: 100%`; images, video and svg never exceed their box and keep `height: auto` (or `object-fit: cover` inside a fixed `aspect-ratio`); text wraps (`overflow-wrap: anywhere`; one-line titles use ellipsis); tables and code scroll inside their own box; carousels scroll inside the drawer width; `.listing-card` and `.lcard` become fluid; `.listing-grid` becomes auto-fill columns. On phones the drawer is full screen. In development a `console.warn` lists any element that still sticks out of the body (checked after opening and on resize). Page code should still avoid pixel widths wider than about 380px inside panels.
+
 ## Rules
 
 - No underlines on links, ever (a global rule). Links are `--role-deep`, weight 600; add class `link-more` for a chevron. Struck-through original prices stay.
