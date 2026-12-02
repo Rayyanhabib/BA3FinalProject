@@ -1,4 +1,5 @@
-.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); max-width: 640px; }
+.stack { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: var(--sp-5); align-items: start; }
+.full { grid-column: 1 / -1; }
 .tpl { display: grid; gap: var(--sp-3); justify-items: start; }
 .tpl p { margin: 0; }
 .cols { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }

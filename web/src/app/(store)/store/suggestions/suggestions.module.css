@@ -1,15 +1,14 @@
 .page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); }
-.list { display: grid; gap: var(--sp-5) var(--sp-4); margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
-@media (min-width: 640px) { .list { grid-template-columns: repeat(auto-fill, 220px); justify-content: start; } }
+.list { display: grid; gap: var(--sp-5) var(--sp-4); margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); align-items: start; }
 .item { display: grid; gap: var(--sp-2); align-content: start; min-width: 0; }
 .why { margin: 0; font-size: 0.875rem; color: var(--muted); }
 .actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .actions > * { flex: 1 1 auto; }
 
-.doneList { max-width: 720px; display: grid; gap: var(--sp-2); margin: var(--sp-3) 0 0; padding: 0; list-style: none; }
+.doneList { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--sp-2); margin: var(--sp-3) 0 0; padding: 0; list-style: none; }
 .doneList li { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md); background: var(--paper); border: var(--outline); }
 .doneList b { overflow-wrap: anywhere; }
-.allDone { max-width: 420px; display: grid; justify-items: center; gap: var(--sp-3); text-align: center; padding: var(--sp-6) var(--sp-4); border: var(--outline); border-radius: var(--r-card); background: var(--paper); }
+.allDone { display: grid; justify-items: center; gap: var(--sp-3); text-align: center; padding: var(--sp-6) var(--sp-4); border: var(--outline); border-radius: var(--r-card); background: var(--paper); }
 .allDone h2 { margin: 0; }
 
 .sheetForm { display: grid; gap: var(--sp-4); }

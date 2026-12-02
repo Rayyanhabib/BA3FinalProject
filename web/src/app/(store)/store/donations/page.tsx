@@ -133,14 +133,14 @@ export default function StoreDonations() {
       {error ? (
         <ErrorMessage message={error} onRetry={reload} />
       ) : loading ? (
-        <div className={`${styles.rows} ${styles.wide}`}>
+        <div className={styles.rows}>
           <Skeleton height={96} radius={22} />
           <Skeleton height={96} radius={22} />
         </div>
       ) : !items.length ? (
         <EmptyState title="No donations yet" />
       ) : (
-        <ul className={`${styles.rows} ${styles.wide}`}>
+        <ul className={styles.rows}>
           {items.map((d, idx) => (
             <li
               key={`${d.id}-${idx}`}

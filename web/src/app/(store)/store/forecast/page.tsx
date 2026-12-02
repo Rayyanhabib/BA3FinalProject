@@ -154,8 +154,8 @@ function ForecastView({ storeId }: { storeId: number }) {
   const diff = habitMake - totalMake;
 
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "var(--sp-5)" }}>
-      <div>
+    <div className={styles.fcLayout}>
+      <div className={styles.fcSide}>
         <div className={styles.days} role="group" aria-label="Pick a day">
           {days.map((d) => (
             <button key={d} type="button" className={styles.day} aria-pressed={data.date === d} aria-label={longDate(d)} onClick={() => setDate(d)}>
@@ -164,11 +164,10 @@ function ForecastView({ storeId }: { storeId: number }) {
             </button>
           ))}
         </div>
-      </div>
 
       {error && <ErrorMessage message={error} onRetry={reload} />}
 
-      <div className={styles.summaryWrap}><Card tone="soft">
+      <Card tone="soft">
         <div className={styles.summary}>
           <h2>{isFirst ? `Tomorrow, ${longDate(data.date)}` : longDate(data.date)}</h2>
           {data.items.length === 0 ? (
@@ -189,7 +188,8 @@ function ForecastView({ storeId }: { storeId: number }) {
             </>
           )}
         </div>
-      </Card></div>
+      </Card>
+      </div>
 
       {data.items.length === 0 ? (
         <EmptyState title="Nothing to forecast yet" action={<Button href="/store/upload">Upload sales</Button>} />

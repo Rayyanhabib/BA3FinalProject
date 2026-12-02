@@ -167,11 +167,9 @@ export default function StoreOrders() {
   return (
     <StorePage title="Orders">
       <div className={styles.twoCol}>
-        <div className={styles.narrow}>
-          <Card as="section">
-            <CodeForm waiting={waiting} onPickedUp={picked} />
-          </Card>
-        </div>
+        <Card as="section">
+          <CodeForm waiting={waiting} onPickedUp={picked} />
+        </Card>
 
         <div className={styles.listCol}>
           <div className={styles.sectionHead}>
@@ -184,7 +182,7 @@ export default function StoreOrders() {
           ) : !waiting.length ? (
             <EmptyState title="Nothing waiting" />
           ) : (
-            <ul className={`${styles.rows} ${styles.wide}`}>
+            <ul className={styles.rows}>
               {waiting.map((o) => (
                 <OrderRow key={o.id} o={o} withTotal onOpen={() => panel.open(o.id)} />
               ))}
@@ -196,7 +194,7 @@ export default function StoreOrders() {
               <div className={styles.sectionHead}>
                 <h2>Earlier orders</h2>
               </div>
-              <ul className={`${styles.rows} ${styles.wide}`}>
+              <ul className={styles.rows}>
                 {earlier.map((o) => (
                   <OrderRow key={o.id} o={o} withTotal onOpen={() => panel.open(o.id)} />
                 ))}

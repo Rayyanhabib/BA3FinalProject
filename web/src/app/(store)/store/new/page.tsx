@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { api, ApiError, errorMessage } from "@/lib/api";
 import { centsToDollars, discountPct, dollarsToCents, formatMoney } from "@/lib/format";
-import { Button, Card, ErrorMessage, Skeleton, Stepper, SuccessCheck, useToast } from "@/components/ui";
+import { Button, Card, ErrorMessage, ListingCard, Skeleton, Stepper, SuccessCheck, useToast } from "@/components/ui";
 import { Confetti } from "../_components/Confetti";
 import { ItemPhoto } from "../_components/ItemPhoto";
 import { DescriptionField, IncludesEditor } from "../_components/ListingExtras";
@@ -153,7 +153,7 @@ export default function NewListing() {
   if (done) {
     return (
       <StorePage title="New listing">
-        <div className={styles.mid}><Card>
+        <div className={styles.donePage}><Card>
           <Confetti />
           <div className={styles.done} role="status">
             <SuccessCheck size={88} />
@@ -172,7 +172,7 @@ export default function NewListing() {
   return (
     <StorePage title="New listing" backHref="/store/listings">
       {items.error && <ErrorMessage message={items.error} onRetry={items.reload} />}
-      <div className={styles.mid}><Card>
+      <div className={styles.newLayout}><Card>
         <p className={styles.stepCount}>Step {step + 1} of {STEPS.length} · {STEPS[step]}</p>
         {error && <ErrorMessage message={error} />}
         <div key={step}>
@@ -313,7 +313,20 @@ export default function NewListing() {
             <Button onClick={publish} disabled={busy}>{busy ? "Publishing…" : "Publish listing"}</Button>
           )}
         </div>
-      </Card></div>
+      </Card>
+
+      <aside className={styles.preview} aria-label="Preview">
+        <p className={styles.previewLabel}>What shoppers see</p>
+        <ListingCard
+          photo={photoFor(name || "item", category, itemId || 0).path}
+          name={name || "Pick an item"}
+          shop={`Until ${clock(end)}`}
+          meta={`${quantity} left`}
+          price={priceNum > 0 ? formatMoney(priceNum) : regularNum > 0 ? formatMoney(regularNum) : "$0.00"}
+          comparePrice={pct !== null ? formatMoney(regularNum) : undefined}
+          discountLabel={pct !== null ? `-${pct}%` : undefined}
+        />
+      </aside></div>
     </StorePage>
   );
 }

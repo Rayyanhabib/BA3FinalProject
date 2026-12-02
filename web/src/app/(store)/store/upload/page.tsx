@@ -171,7 +171,7 @@ function Upload() {
           </div>
 
           {problem && (
-            <div className={styles.problem} role="alert">
+            <div className={`${styles.problem} ${styles.full}`} role="alert">
               <ErrorMessage message={`${problem.title}. ${problem.message}`} onRetry={file ? send : () => input.current?.click()} />
               <ul className={styles.tips}>
                 <li>The first row names the columns: date, item and units_sold at least.</li>
@@ -183,14 +183,14 @@ function Upload() {
       )}
 
       {current === 1 && (
-        <div className={styles.checking} role="status">
+        <div className={`${styles.checking} ${styles.full}`} role="status">
           <h2>Checking your file</h2>
           <p>Reading {file?.name}.</p>
         </div>
       )}
 
       {current === 2 && result && (
-        <Card>
+        <div className={styles.full}><Card>
           <div className={styles.done}>
             <SuccessCheck />
             <h2>Your sales are loaded</h2>
@@ -215,7 +215,7 @@ function Upload() {
               <Button variant="secondary" onClick={reset}>Upload another</Button>
             </div>
           </div>
-        </Card>
+        </Card></div>
       )}
     </div>
   );
