@@ -59,6 +59,7 @@ export const NAV_TABS: Record<Role, NavTab[]> = {
     { href: "/charity", label: "Requests", icon: "gift" },
     { href: "/charity/accepted", label: "Accepted", icon: "check" },
     { href: "/charity/history", label: "History", icon: "clock" },
+    { href: "/charity/stores", label: "Stores", icon: "store" },
   ],
 };
 
