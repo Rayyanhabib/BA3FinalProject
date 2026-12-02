@@ -459,8 +459,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--role-deep); wi
 .stepper button { width: var(--sb); height: var(--sb); border-radius: 50%; border: 0; background: var(--role); color: var(--ink); font: inherit; font-size: 1.25rem; font-weight: 800; line-height: 1; cursor: pointer; padding: 0; display: grid; place-items: center; transition: transform var(--dur-fast) var(--ease); }
 .stepper button:active:not(:disabled) { transform: scale(0.9); }
 .stepper button:disabled { background: var(--line); color: var(--ink-soft); cursor: not-allowed; }
-.stepper output { min-width: 2ch; text-align: center; font-size: 1.1rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-.stepper-sm output { font-size: 1rem; }
+.stepper .stepper-input[type="text"] { width: 100%; min-width: 0; min-height: 0; height: var(--sb); padding: 0; margin: 0; border: 0; border-radius: 8px; background: transparent; box-shadow: none; text-align: center; font: inherit; font-size: 1.1rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--ink); }
+.stepper .stepper-input[type="text"]:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--role); background: var(--paper); }
+.stepper .stepper-input[type="text"]:disabled { color: var(--ink-soft); }
+.stepper-sm .stepper-input[type="text"] { font-size: 1rem; }
 
 /* ---------- Sticky action bar (price and main action), sits above the tab bar ---------- */
 .action-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; background: var(--paper); border-top: 1px solid var(--line); padding: var(--sp-3) var(--sp-4) calc(var(--sp-3) + var(--safe-bottom)); }
