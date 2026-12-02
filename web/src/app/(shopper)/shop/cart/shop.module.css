@@ -89,7 +89,7 @@
 /* pickup code */
 .code { text-align: center; background: var(--role-2); border: var(--outline); border-radius: var(--r-card); padding: var(--sp-5) var(--sp-4); display: grid; gap: var(--sp-3); justify-items: center; }
 .codeLabel { margin: 0; font-weight: 600; }
-.codeValue { margin: 0; display: inline-block; padding: 0 var(--sp-4); background: var(--butter); border: var(--outline); border-radius: var(--r-pill); font-weight: 800; font-size: clamp(2.25rem, 13vw, 3.5rem); letter-spacing: 0.12em; line-height: 1.1; color: var(--ink); max-width: 100%; overflow-wrap: anywhere; padding-left: 0.12em; }
+.codeValue { margin: 0; display: block; width: fit-content; max-width: 100%; padding: 8px 20px; background: var(--butter); border: var(--outline); border-radius: var(--r-pill); font-weight: 800; font-size: clamp(1.25rem, 5vw, 1.75rem); letter-spacing: 0.12em; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink); text-align: center; }
 .codeSmall { font-weight: 700; letter-spacing: 0.1em; background: var(--role-2); border: 2px solid var(--ink); padding: 0 var(--sp-2); border-radius: var(--r-sm); }
 
 /* upcoming order cards: compact, in a wrapping grid */
@@ -98,8 +98,8 @@
 .order:hover, .order:focus-visible { background: var(--role-2); transform: translateY(-2px); }
 .order:active { transform: scale(0.985); }
 .orderTop { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
-.orderCode { display: inline-flex; align-items: center; padding: 2px var(--sp-3); background: var(--butter); border: var(--outline); border-radius: var(--r-pill); color: var(--ink); font-weight: 800; font-size: 1.5rem; letter-spacing: 0.12em; line-height: 1.3; }
-.codePill { display: inline-flex; padding: 0 var(--sp-3); background: var(--butter); border: var(--outline); border-radius: var(--r-pill); color: var(--ink); font-weight: 800; letter-spacing: 0.1em; }
+.orderCode { display: inline-flex; width: fit-content; max-width: 100%; padding: 8px 20px; background: var(--butter); border: var(--outline); border-radius: var(--r-pill); color: var(--ink); font-weight: 800; font-size: clamp(1.25rem, 5vw, 1.75rem); letter-spacing: 0.12em; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.codePill { display: inline-flex; width: fit-content; max-width: 100%; padding: 4px 14px; background: var(--butter); border: var(--outline); border-radius: var(--r-pill); color: var(--ink); font-weight: 800; letter-spacing: 0.12em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .orderTime { margin: 0; font-weight: 800; font-size: 1.5rem; line-height: 1.15; }
 .orderTitle { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
 .orderMeta { margin: 0; color: var(--ink-soft); font-size: 0.9rem; overflow-wrap: anywhere; }
@@ -157,7 +157,6 @@
 /* widths: blocks keep a readable size and sit on the left */
 .narrow { max-width: 720px; }
 .codeCompact { max-width: 360px; justify-self: start; padding: var(--sp-4); }
-.codeCompact .codeValue { font-size: clamp(1.75rem, 8vw, 2.5rem); }
 .pastGrid { grid-template-columns: repeat(auto-fill, minmax(150px, 200px)); }
 
 /* confetti: one burst, 1.2 seconds, never intercepts taps */
