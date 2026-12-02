@@ -19,6 +19,7 @@ Look: chic and simple. Cream page, white cards with| `Card` | `title`, `footer`,
 | Radius | `--r-card` 22, `--r-photo` 14, `--r-md` 14, `--r-sm` 10, `--r-pill` 999 |
 | Outline | `--outline` = `2px solid var(--ink)` (buttons, chips, inputs, logo, sticker only). Cards use `1px solid var(--line)` plus `--shadow-1`; hover uses `--shadow-lift`. |
 | Type | `--font` Playpen Sans (300 to 800), `--font-script` Playwrite US Modern |
+| Motion timing | `--dur-fast` 120ms, `--dur` 180ms, `--dur-slow` 240ms, `--dur-gel` 500ms (segmented pill), `--dur-pop` 280ms (tile press spring), `--ease`, `--ease-gel` (small overshoot), `--delay-open` 80ms (drawer waits so the press reads first), `--delay-search` 150ms (suggestion debounce) |
 | Layout | `--tap` 48, `--topbar-h`, `--bottom-h`, `--safe-top`, `--safe-bottom` |
 
 `AppShell` sets `data-role="shopper|store|charity"`, which switches `--role`, `--role-2`, `--role-deep`. Outside a shell the role is shopper. To show another role's colors in place, set `data-role` on any element.
@@ -43,7 +44,7 @@ Type: Playpen Sans for nearly everything (headings 700 to 800, body 400, labels 
 | `Carousel` | `children`, `ariaLabel`, `title?`, `seeAllHref?`, `controlsRef?` | Scroll-snap track, hidden scrollbar, 16px gap and top padding (stickers are not clipped), swipe on phones. With `title` it renders a `SectionHeader` whose arrows scroll one card and enable from scroll position. `controlsRef` gives `{ prev, next }` for custom buttons. Each child is one ~220px slide. |
 | `CategoryTile` | `label`, `icon` (ReactNode), `active`, `onClick` | 104 x 100px tile (same size for every tile; labels wrap to two lines, never truncate); active = `--role` fill with 2px ink outline. Wrap in `<div className="category-row">`. |
 | `SearchCombobox` | `value`, `onChange`, `onSubmit(value)`, `onSelect(suggestion)`, `suggestions` (`{ id, type: "food" \| "category" \| "store", label, hint? }[]`), `placeholder`, `ariaLabel` | Accessible combobox: pill input with clear button, grouped dropdown (Food, Categories, Stores, up to 8 rows), arrows, Enter, Escape, click outside, "No matches" row. Controlled: the page filters the suggestions. Pass it to `AppShell` as `search`. |
-| `SegmentedControl` | `options: { value, label, icon? }[]`, `value`, `onChange`, `ariaLabel`, `size?` "sm" \| "md" | Radio group with a sliding `--role` pill that travels to the new option with a springy gel feel (320 ms overshoot plus a quick stretch). Arrow keys, Home and End select; focus ring. Use for Popular \| Just listed style switches and pill tab groups. |
+| `SegmentedControl` | `options: { value, label, icon? }[]`, `value`, `onChange`, `ariaLabel`, `size?` "sm" \| "md" | Radio group with a sliding `--role` pill that travels to the new option with a springy gel feel (500 ms, small overshoot, stretch to 1.06 and squash to 0.97, clamped inside the track). Arrow keys, Home and End select; focus ring. Use for Popular \| Just listed style switches and pill tab groups. |
 | `Drawer` | `open`, `onClose`, `title`, `footer?`, `width?` ("420px" default, "480px" for detail panels), children | Right-side panel (420 px on desktop, full screen on phones) with scrim; Escape, scrim and Close button close it; traps focus and locks page scroll. Header and optional `footer` (sticky bottom slot) stay fixed; the body scrolls on its own with no horizontal scroll. Layers: scrim and drawer 115, toasts 130. Short slide, off under reduced motion. |
 | `StatusChip` | `status`, `label` | Text plus fill; red is only for bad states. |
 | `EmptyState`, `ErrorMessage`, `Skeleton` | as before | Skeleton is a static block. |
@@ -77,7 +78,8 @@ Short (120 to 300 ms, `--ease`), purposeful, all off under `prefers-reduced-moti
 | Toasts | Slide in from the right, fade out before removal. |
 | Drawer and sheet | Drawer slides in; the scrim fades in. |
 | Tabs, category tiles | Active fill and border color transition. |
-| Gel | `SegmentedControl` pill; `category-tile` and the utility class `gel-pop` (add to chips or toggle buttons) shrink to 0.94 on press and spring back with overshoot. Only the color change under reduced motion. |
+| Sequencing | `commitAfterPaint(fn)` (`ui/commitAfterPaint`): controls animate first (local state), then the parent change commits on the next frame inside `startTransition`. `SegmentedControl` and `CategoryTile` do this; `onChange` and `onClick` may therefore run one frame later. `Drawer` waits `--delay-open`, shows the shell, then mounts its children in a transition. `SearchCombobox` debounces rendering of suggestions by `--delay-search` and caches results per query. Only the moving pill uses `will-change: transform`, and only while it moves; animate transforms and opacity, never layout properties. |
+| Gel | `SegmentedControl` pill; `category-tile` and the utility class `gel-pop` (add to chips or toggle buttons) shrink to 0.97 on press and spring back over 280 ms. Only the color change under reduced motion. |
 | Skeleton | Soft pulse (opacity 0.6 to 1). |
 | Sticker | Wiggles once (12deg to 16deg and back) when a card is hovered. |
 | `CountUp` | `value`, `format?`, `duration?` (ms, default 800): counts up once when first scrolled into view; shows the final number at once under reduced motion. Use for stat tiles. |

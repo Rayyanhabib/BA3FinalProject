@@ -49,16 +49,36 @@ export function SearchCombobox({
   const [active, setActive] = useState(-1);
 
   // Group by type in a fixed order and cap the total rows.
+  // Debounce suggestion rendering (~150 ms) and cache the grouped result per query + suggestion set.
+  const cache = useRef(new Map<string, SearchSuggestion[]>());
+  const sig = suggestions.map((x) => x.id).join("|");
+  const [shownSuggestions, setShownSuggestions] = useState(suggestions);
+  useEffect(() => {
+    const key = `${value.trim().toLowerCase()}::${sig}`;
+    const hit = cache.current.get(key);
+    if (hit) {
+      setShownSuggestions(hit);
+      return;
+    }
+    const t = window.setTimeout(() => {
+      if (cache.current.size > 40) cache.current.clear();
+      cache.current.set(key, suggestions);
+      setShownSuggestions(suggestions);
+    }, 150);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value, sig]);
+
   const { groups, flat } = useMemo(() => {
     let left = MAX_ROWS;
     const out: { type: SuggestionType; title: string; icon: (typeof GROUPS)[number]["icon"]; items: SearchSuggestion[] }[] = [];
     for (const g of GROUPS) {
-      const items = suggestions.filter((s) => s.type === g.type).slice(0, left);
+      const items = shownSuggestions.filter((s) => s.type === g.type).slice(0, left);
       left -= items.length;
       if (items.length) out.push({ ...g, items });
     }
     return { groups: out, flat: out.flatMap((g) => g.items) };
-  }, [suggestions]);
+  }, [shownSuggestions]);
 
   useEffect(() => {
     if (!open) return;

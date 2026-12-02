@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { commitAfterPaint } from "./commitAfterPaint";
 
 export interface SegmentOption<T extends string = string> {
   value: T;
@@ -28,7 +29,11 @@ export function SegmentedControl<T extends string = string>({
 }) {
   const uid = useId();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  const index = Math.max(0, options.findIndex((o) => o.value === value));
+  // The pill moves at once (local value); the parent change, which may re-render a long list, commits after paint.
+  const [local, setLocal] = useState(value);
+  useEffect(() => setLocal(value), [value]);
+  const index = Math.max(0, options.findIndex((o) => o.value === local));
+  const [moving, setMoving] = useState(false);
   // The stretch keyframe replays when the selection changes after the first render.
   const first = useRef(true);
   const [gel, setGel] = useState(0);
@@ -38,11 +43,20 @@ export function SegmentedControl<T extends string = string>({
       return;
     }
     setGel((n) => n + 1);
+    setMoving(true);
+    const t = window.setTimeout(() => setMoving(false), 560);
+    return () => window.clearTimeout(t);
   }, [index]);
+
+  function select(v: T) {
+    if (v === local) return;
+    setLocal(v);
+    commitAfterPaint(() => onChange(v));
+  }
 
   function move(to: number) {
     const next = (to + options.length) % options.length;
-    onChange(options[next].value);
+    select(options[next].value);
     refs.current[next]?.focus();
   }
 
@@ -70,7 +84,7 @@ export function SegmentedControl<T extends string = string>({
       onKeyDown={onKeyDown}
       style={{ ["--n" as string]: options.length, ["--i" as string]: index } as React.CSSProperties}
     >
-      <span className="seg-pill" aria-hidden="true">
+      <span className={`seg-pill${moving ? " is-moving" : ""}`} aria-hidden="true">
         <span key={gel} className={`seg-gel${gel > 0 ? " is-moving" : ""}`} />
       </span>
       {options.map((o, i) => (
@@ -85,7 +99,7 @@ export function SegmentedControl<T extends string = string>({
           aria-checked={i === index}
           tabIndex={i === index ? 0 : -1}
           className="seg-option"
-          onClick={() => onChange(o.value)}
+          onClick={() => select(o.value)}
         >
           {o.icon}
           <span>{o.label}</span>
