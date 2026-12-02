@@ -18,3 +18,5 @@
 .stepRow { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
 @media (max-width: 639px) { .list { padding-right: var(--sp-6); } }
 .item :global(.lcard) { grid-template-columns: minmax(0, 1fr); }
+.item :global(.lcard-photo) img { position: absolute; inset: 0; }
+.list { grid-auto-rows: 1fr; }
