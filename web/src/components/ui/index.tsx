@@ -53,6 +53,7 @@ export function Card({
   tone = "plain",
   as: Tag = "section",
   interactive,
+  onOpen,
 }: {
   title?: string;
   children: React.ReactNode;
@@ -61,9 +62,26 @@ export function Card({
   as?: "section" | "article" | "div";
   /** Lifts and takes the role tint on hover (use for clickable cards). */
   interactive?: boolean;
+  /** Makes the card a button that opens a panel (Enter and Space work). Implies `interactive`. */
+  onOpen?: () => void;
 }) {
   return (
-    <Tag className={`card${tone === "plain" ? "" : ` card-${tone}`}${interactive ? " card-hover" : ""}`}>
+    <Tag className={`card${tone === "plain" ? "" : ` card-${tone}`}${interactive || onOpen ? " card-hover" : ""}${onOpen ? " card-open" : ""}`}
+      {...(onOpen
+        ? {
+            role: "button",
+            tabIndex: 0,
+            onClick: onOpen,
+            onKeyDown: (e: React.KeyboardEvent) => {
+              if (e.target !== e.currentTarget) return;
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onOpen();
+              }
+            },
+          }
+        : {})}
+    >
       {title && <h2 className="card-title">{title}</h2>}
       <div className="card-body">{children}</div>
       {footer && <div className="card-footer">{footer}</div>}

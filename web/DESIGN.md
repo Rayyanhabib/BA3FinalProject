@@ -4,7 +4,7 @@ Words: **Playful, Approachable, Warmhearted.** Slogan: "Good for your wallet, gr
 
 Role names: Shopper, Store and Community partner (the code id, routes and tokens stay `charity`).
 
-Look: chic and simple. Cream page, white cards with| `Card` | `title`, `footer`, `tone` plain | soft | accent, `as`, `interactive` |shadows, ink text and 2 px ink outlines, round shapes, lots of space, big tap targets (44 px minimum). The role color appears on buttons, the active tab and one accent shape. Light theme only. Shared files (`globals.css`, `components/`, `lib/brand.ts`) belong to the design system; pages add `page.tsx` and their own `*.module.css`.
+Look: chic and simple. Cream page, white cards with| `Card` | `title`, `footer`, `tone` plain | soft | accent, `as`, `interactive`, `onOpen` |shadows, ink text and 2 px ink outlines, round shapes, lots of space, big tap targets (44 px minimum). The role color appears on buttons, the active tab and one accent shape. Light theme only. Shared files (`globals.css`, `components/`, `lib/brand.ts`) belong to the design system; pages add `page.tsx` and their own `*.module.css`.
 
 ## Tokens (`src/app/globals.css`)
 
@@ -34,7 +34,7 @@ Type: Playpen Sans for nearly everything (headings 700 to 800, body 400, labels 
 | `Logo` (`@/components/Logo`) | `href` (default "/", `null` for no link), `size` (wordmark font px, default 40), `variant` "cream" \| "orange" \| "ink", `mark`, `responsive`, `role` | Stacked wordmark. `mark` shows the round icon only. Also exports `Wordmark` and `LogoMark` (`role`, `size`). |
 | `Star` | `kind` "burst8" \| "star9", `color`, `size`, `className` | Decorative, ink outline. A few per screen, never a pattern wall. |
 | `DiscountSticker` | `label` ("-50%"), `size` | Tilted 8-point sticker in `--role`, sitting 14px outside the top right corner of a `position: relative` parent (do not clip it). |
-| `ListingCard` | `photo`, `photoAlt`, `name`, `shop`, `warning`, `price`, `comparePrice`, `discountLabel`, `onAdd`, `addLabel`, `href`, `meta`, `selected` | Fixed slots: photo 4:3, name, shop, warning row (30 px reserved), price and round + button. Strings are pre-formatted. All cards are paper with an ink outline; the background turns `--role-2` on hover, focus and `selected`. Wrap in `<div className="listing-grid">` (2, 3 or 4 columns). |
+| `ListingCard` | `photo`, `photoAlt`, `name`, `shop`, `warning`, `price`, `comparePrice`, `discountLabel`, `onAdd`, `addLabel`, `href`, `meta`, `selected`, `onOpen` | Fixed slots: photo 4:3, name, shop, warning row (30 px reserved), price and round + button. Strings are pre-formatted. All cards are paper with an ink outline; the background turns `--role-2` on hover, focus and `selected`. Wrap in `<div className="listing-grid">` (2, 3 or 4 columns). |
 | `Button` | `variant` primary \| secondary \| ghost \| danger, `block`, `size` md \| sm, `href` | Round, ink outline, fixed width (md 12rem, sm 8rem, max 100%), label centered on one line. `block` centers the button on its own row; it never stretches. Primary is filled with `--role`. |
 | `Card` | `title`, `footer`, `tone` plain \| soft \| accent, `as`, `interactive` | Paper, 1px `--line` border, soft shadow, 22px radius. `interactive` adds the hover lift and role tint. |
 | `Tile` | `title`, `href`, `role`, `image`, `imageAlt`, children | Outlined block; `role` fills it with that role color. |
@@ -43,7 +43,7 @@ Type: Playpen Sans for nearly everything (headings 700 to 800, body 400, labels 
 | `Carousel` | `children`, `ariaLabel`, `title?`, `seeAllHref?`, `controlsRef?` | Scroll-snap track, hidden scrollbar, 16px gap and top padding (stickers are not clipped), swipe on phones. With `title` it renders a `SectionHeader` whose arrows scroll one card and enable from scroll position. `controlsRef` gives `{ prev, next }` for custom buttons. Each child is one ~220px slide. |
 | `CategoryTile` | `label`, `icon` (ReactNode), `active`, `onClick` | 104 x 100px tile (same size for every tile; labels wrap to two lines, never truncate); active = `--role` fill with 2px ink outline. Wrap in `<div className="category-row">`. |
 | `SearchCombobox` | `value`, `onChange`, `onSubmit(value)`, `onSelect(suggestion)`, `suggestions` (`{ id, type: "food" \| "category" \| "store", label, hint? }[]`), `placeholder`, `ariaLabel` | Accessible combobox: pill input with clear button, grouped dropdown (Food, Categories, Stores, up to 8 rows), arrows, Enter, Escape, click outside, "No matches" row. Controlled: the page filters the suggestions. Pass it to `AppShell` as `search`. |
-| `Drawer` | `open`, `onClose`, `title`, `footer?`, children | Right-side panel (420 px on desktop, full screen on phones) with scrim; Escape, scrim and Close button close it; traps focus and locks page scroll. Header and optional `footer` (sticky bottom slot) stay fixed; the body scrolls on its own with no horizontal scroll. Layers: scrim and drawer 115, toasts 130. Short slide, off under reduced motion. |
+| `Drawer` | `open`, `onClose`, `title`, `footer?`, `width?` ("420px" default, "480px" for detail panels), children | Right-side panel (420 px on desktop, full screen on phones) with scrim; Escape, scrim and Close button close it; traps focus and locks page scroll. Header and optional `footer` (sticky bottom slot) stay fixed; the body scrolls on its own with no horizontal scroll. Layers: scrim and drawer 115, toasts 130. Short slide, off under reduced motion. |
 | `StatusChip` | `status`, `label` | Text plus fill; red is only for bad states. |
 | `EmptyState`, `ErrorMessage`, `Skeleton` | as before | Skeleton is a static block. |
 | `ToastProvider`, `useToast()` | `show(message, { tone, ms })` | Top right below the top bar (full width on phones), stacks down, above the drawer. |
@@ -61,6 +61,8 @@ Active tab: a tab is active on its exact route or a nested route; the first (hom
 Icons: `Icon` from `@/components/icons` (`name`, `size`); includes `plus`, `close`, `back`, `bell`, `user`.
 
 Cards: paper white until hover; on hover, focus or `selected` they lift 4px, get a larger shadow and the `--role-2` background (selected also gets a 2px ink outline). Applies to `ListingCard`, `Tile` links and `Card interactive`. No lift under reduced motion. Grey `--panel` tokens are for small fills only. Use `<div className="panel">` for an optional grouped section.
+
+Open-a-panel cards: `onOpen` on `ListingCard` or `Card` makes the whole card a button (role button, Enter and Space, focus ring, pointer, hover tint); the + button and inner links do not trigger it, and `href` is ignored when `onOpen` is set. For other card markup add class `card-open` plus your own `role="button"`, `tabIndex={0}` and key handler.
 
 ## Motion
 

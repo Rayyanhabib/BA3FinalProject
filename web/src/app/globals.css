@@ -406,7 +406,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--role-deep); wi
 .drawer-body { flex: 1; min-height: 0; min-width: 0; overflow-x: hidden; overflow-y: auto; padding: var(--sp-5); }
 .drawer-body > * { min-width: 0; max-width: 100%; }
 .drawer-footer { flex: none; border-top: 1px solid var(--line); background: var(--page); padding: var(--sp-4) var(--sp-5) calc(var(--sp-4) + var(--safe-bottom)); }
-@media (min-width: 768px) { .drawer { width: 420px; border-left: 1px solid var(--line); } }
+@media (min-width: 768px) { .drawer { width: var(--drawer-w, 420px); border-left: 1px solid var(--line); } }
 @keyframes drawer-in { from { transform: translateX(32px); opacity: 0; } }
 
 /* ---------- Step header ---------- */
@@ -480,6 +480,11 @@ body:has(.tabs-bottom) .action-bar { bottom: var(--bottom-h); padding-bottom: va
 .lcard-add { position: relative; z-index: 2; flex: none; width: 44px; height: 44px; border-radius: 50%; border: var(--outline); background: var(--role); color: var(--ink); font: inherit; font-size: 1.5rem; font-weight: 800; line-height: 1; display: grid; place-items: center; cursor: pointer; padding: 0; transition: transform var(--dur-fast) var(--ease); }
 .lcard-add:active { transform: scale(0.9); }
 .lcard-add:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Card that opens a panel: use on any card (class or onOpen prop). Same hover tint, keyboard focus ring. */
+.card-open { cursor: pointer; }
+.card-open:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.card-open .lcard-add, .card-open a, .card-open button { cursor: pointer; }
 
 /* ---------- Search combobox ---------- */
 .combo { position: relative; width: 100%; }

@@ -14,6 +14,7 @@ export function Drawer({
   title,
   children,
   footer,
+  width,
 }: {
   open: boolean;
   onClose: () => void;
@@ -21,6 +22,8 @@ export function Drawer({
   children: React.ReactNode;
   /** Sticky bottom slot (totals, main action). It never scrolls away; the body scrolls on its own. */
   footer?: React.ReactNode;
+  /** Panel width on desktop, any CSS length. Default "420px"; "480px" for detail panels. Phones are always full screen. */
+  width?: string;
 }) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -63,7 +66,7 @@ export function Drawer({
   if (!open || typeof document === "undefined") return null;
   return createPortal(
     <div className="drawer-scrim" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="drawer" role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} ref={panelRef}>
+      <div className="drawer" style={width ? ({ ["--drawer-w" as string]: width } as React.CSSProperties) : undefined} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} ref={panelRef}>
         <div className="drawer-head">
           <h2 id={titleId}>{title}</h2>
           <button type="button" className="btn btn-secondary btn-sm" onClick={onClose}>
