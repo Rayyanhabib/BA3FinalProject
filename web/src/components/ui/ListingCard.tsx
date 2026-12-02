@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { DiscountSticker } from "./DiscountSticker";
+import { useAddFeedback } from "./useAddFeedback";
 
 /**
  * The one card for food listings (shopper, store and charity pages). Slots never move:
@@ -22,6 +23,7 @@ export function ListingCard({
   href,
   meta,
   selected,
+  onOpen,
 }: {
   /** Photo URL. Without one the frame shows its role color. */
   photo?: string;
@@ -46,9 +48,30 @@ export function ListingCard({
   meta?: string;
   /** Marks the card as chosen: it takes the role-colored background like hover does. */
   selected?: boolean;
+  /** Makes the whole card a button (Enter and Space work) that opens a panel. The + button does not trigger it. Wins over `href`. */
+  onOpen?: () => void;
 }) {
+  const { added, flash } = useAddFeedback();
   return (
-    <article className="lcard" data-selected={selected ? "true" : undefined}>
+    <article
+      className={`lcard${onOpen ? " card-open" : ""}`}
+      data-selected={selected ? "true" : undefined}
+      {...(onOpen
+        ? {
+            role: "button",
+            tabIndex: 0,
+            "aria-label": name,
+            onClick: onOpen,
+            onKeyDown: (e: React.KeyboardEvent) => {
+              if (e.target !== e.currentTarget) return;
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onOpen();
+              }
+            },
+          }
+        : {})}
+    >
       <div className="lcard-photo">
         {photo && (
           // eslint-disable-next-line @next/next/no-img-element
@@ -57,7 +80,7 @@ export function ListingCard({
         {discountLabel && <DiscountSticker label={discountLabel} />}
       </div>
       <h3 className="lcard-name" title={name}>
-        {href ? <Link href={href}>{name}</Link> : name}
+        {href && !onOpen ? <Link href={href}>{name}</Link> : name}
       </h3>
       <p className="lcard-shop" title={shop}>
         {shop}
@@ -80,8 +103,19 @@ export function ListingCard({
           )}
         </p>
         {onAdd && (
-          <button type="button" className="lcard-add" onClick={onAdd} aria-label={addLabel ?? `Add ${name}`}>
-            +
+          <button type="button" className="lcard-add" onClick={(e) => {
+              e.stopPropagation();
+              onAdd();
+              flash();
+            }}
+            onKeyDown={(e) => e.stopPropagation()}
+            data-added={added ? "true" : undefined}
+            aria-label={addLabel ?? `Add ${name}`}
+          >
+            <span className="add-glyph" aria-hidden="true">+</span>
+            <svg className="add-check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 12l5 5 9-10" />
+            </svg>
           </button>
         )}
       </div>

@@ -1,9 +1,9 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Icon } from "@/components/icons";
-import { Button, CategoryTile, Carousel, Drawer, EmptyState, ErrorMessage, type CarouselControls } from "@/components/ui";
+import { Button, CategoryTile, Carousel, SegmentedControl, Drawer, EmptyState, ErrorMessage, type CarouselControls } from "@/components/ui";
 import { useLocation } from "@/lib/location";
 import type { ShopListing } from "@/lib/types";
 import { TagIcon } from "./_home/icons";
@@ -11,7 +11,7 @@ import { LocationDrawer } from "./_home/LocationDrawer";
 import { categoryWords, tagsFor } from "./_home/tags";
 import s from "./_home/home.module.css";
 import { loadListings, loadStores } from "./browse/_data";
-import { ListingGrid, ListingTile, SkeletonTiles, StoreGrid, StoreTile, useAsync } from "./browse/_parts";
+import { ListingGrid, ListingTile, SkeletonTiles, StoreTile, useAsync } from "./browse/_parts";
 
 type Sort = "newest" | "discount";
 
@@ -32,10 +32,14 @@ function Arrows({ label, controls }: { label: string; controls: React.RefObject<
 }
 
 function Home() {
-  const router = useRouter();
   const params = useSearchParams();
   const q = params.get("q") ?? "";
-  const tag = params.get("tag") ?? "all";
+  const urlTag = params.get("tag") ?? "all";
+  const [tag, setTagState] = useState(urlTag);
+  useEffect(() => setTagState(urlTag), [urlTag]);
+  // Lists follow the controls a moment later, so a tile or the switch never waits for a re-render of every card.
+  const dTag = useDeferredValue(tag);
+  const dQ = useDeferredValue(q);
   const { region, ready } = useLocation();
   const regionId = region?.id;
   const market = region?.country === "VN" ? "VN" : "US";
@@ -43,21 +47,22 @@ function Home() {
   const [placeOpen, setPlaceOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [sort, setSort] = useState<Sort>("newest");
+  // The tile changes at once; the URL follows without navigating, and the lists catch up in a transition.
   function setTag(id: string) {
-    const sp = new URLSearchParams(params.toString());
+    setTagState(id);
+    const sp = new URLSearchParams(window.location.search);
     if (id === "all") sp.delete("tag");
     else sp.set("tag", id);
     const qs = sp.toString();
-    router.replace(qs ? `/shop?${qs}` : "/shop");
+    window.history.replaceState(null, "", qs ? `/shop?${qs}` : "/shop");
   }
 
   const [category, setCategory] = useState("");
   const [draftSort, setDraftSort] = useState<Sort>("newest");
   const [draftCategory, setDraftCategory] = useState("");
   const [lane, setLane] = useState<"popular" | "new">("popular");
-  const [expanded, setExpanded] = useState<"" | "lane" | "stores">("");
+  const dLane = useDeferredValue(lane);
   const laneRef = useRef<CarouselControls>(null);
-  const storesRef = useRef<CarouselControls>(null);
 
   // First visit: ask where to look.
   useEffect(() => {
@@ -69,7 +74,7 @@ function Home() {
 
   const all = useMemo(() => listings.data ?? [], [listings.data]);
   const tags = useMemo(() => tagsFor(all, market), [all, market]);
-  const activeTag = tags.find((t) => t.id === tag);
+  const activeTag = tags.find((t) => t.id === dTag);
   const categories = useMemo(() => {
     const seen = new Map<string, string>();
     for (const t of tags) if (t.id.startsWith("type:")) seen.set(t.id.slice(5), t.label);
@@ -78,26 +83,55 @@ function Home() {
 
   // The tag and the search narrow the list; filters add a category and a sort.
   const filtered = useMemo(() => {
-    const needle = q.trim().toLowerCase();
+    const needle = dQ.trim().toLowerCase();
     return all
       .filter((l) => !activeTag || activeTag.match(l))
       .filter((l) => !category || l.category === category)
       .filter(
         (l) => !needle || `${l.item_name} ${l.store.name} ${l.store.district} ${categoryWords(l, market)}`.toLowerCase().includes(needle),
       );
-  }, [all, activeTag, category, q, market]);
+  }, [all, activeTag, category, dQ, market]);
 
   const popular = useMemo(() => [...filtered].sort((a, b) => b.discount_pct - a.discount_pct || b.id - a.id), [filtered]);
   const newest = useMemo(() => [...filtered].sort((a, b) => b.id - a.id), [filtered]);
   const results = useMemo(() => (sort === "discount" ? popular : newest), [sort, popular, newest]);
 
+  // Deals and Combos show stacked sections instead of one carousel.
+  const groups = useMemo(() => {
+    const soonest = (rows: ShopListing[]) => [...rows].sort((a, b) => a.pickup_end.localeCompare(b.pickup_end) || b.discount_pct - a.discount_pct);
+    if (dTag === "deals") {
+      const bands = [
+        { title: "50% off or more", min: 50, max: 101 },
+        { title: "40% off", min: 40, max: 50 },
+        { title: "30% off", min: 30, max: 40 },
+        { title: "20% off", min: 20, max: 30 },
+      ];
+      return bands
+        .map((b) => ({ title: b.title, items: soonest(filtered.filter((l) => l.discount_pct >= b.min && l.discount_pct < b.max)) }))
+        .filter((g) => g.items.length > 0);
+    }
+    if (dTag === "combos") {
+      const bakery = filtered.filter((l) => l.category === "bread" || l.category === "dessert");
+      const meals = filtered.filter((l) => !(l.category === "bread" || l.category === "dessert"));
+      if (bakery.length > 0 && meals.length > 0) {
+        return [
+          { title: "Bakery boxes", items: soonest(bakery) },
+          { title: "Meal combos", items: soonest(meals) },
+        ];
+      }
+      return filtered.length > 0 ? [{ title: "Combos", items: soonest(filtered) }] : [];
+    }
+    return [];
+  }, [dTag, filtered]);
+
   const filterCount = (category ? 1 : 0) + (sort !== "newest" ? 1 : 0);
-  const searching = Boolean(q.trim() || filterCount > 0);
+  const searching = Boolean(dQ.trim() || filterCount > 0);
 
   function clearAll() {
     setCategory("");
     setSort("newest");
-    router.replace("/shop");
+    setTagState("all");
+    window.history.replaceState(null, "", "/shop");
   }
 
   return (
@@ -115,6 +149,8 @@ function Home() {
         </button>
         <Button
           variant="secondary"
+          fit
+          className={s.filtersBtn}
           onClick={() => {
             setDraftSort(sort);
             setDraftCategory(category);
@@ -164,59 +200,58 @@ function Home() {
 
       {region && listings.data && !searching && (
         <>
-          <section aria-labelledby="lane-h" className={s.lane}>
-            <div className="section-header">
-              <div className="section-header-main">
-                <h2 id="lane-h" className="sr-only">
-                  Food near you
-                </h2>
-                <div className={s.segment} role="group" aria-label="Order">
-                  <button type="button" aria-pressed={lane === "popular"} onClick={() => setLane("popular")}>
-                    Popular
-                  </button>
-                  <button type="button" aria-pressed={lane === "new"} onClick={() => setLane("new")}>
-                    Just listed
-                  </button>
-                </div>
-                <button type="button" className="section-see-all" onClick={() => setExpanded(expanded === "lane" ? "" : "lane")}>
-                  {expanded === "lane" ? "Show less" : "See all"}
-                </button>
-              </div>
-              {expanded !== "lane" && <Arrows label="listings" controls={laneRef} />}
-            </div>
-            {filtered.length === 0 ? (
+          {dTag === "deals" || dTag === "combos" ? (
+            groups.length === 0 ? (
               <EmptyState title="Nothing listed yet">{null}</EmptyState>
-            ) : expanded === "lane" ? (
-              <ListingGrid listings={lane === "popular" ? popular : newest} />
             ) : (
-              <Carousel ariaLabel={lane === "popular" ? "Popular tonight" : "Just listed"} controlsRef={laneRef}>
-                {(lane === "popular" ? popular : newest).map((l) => (
-                  <ListingTile key={l.id} listing={l} />
-                ))}
-              </Carousel>
-            )}
-          </section>
-
-          {stores.data && stores.data.length > 0 && (
-            <section aria-labelledby="stores-h" className={`${s.section} ${s.lane}`}>
+              groups.map((g) => (
+                <section key={g.title} className={`${s.lane} ${s.stacked}`}>
+                  <Carousel ariaLabel={g.title} title={g.title}>
+                    {g.items.map((l) => (
+                      <ListingTile key={l.id} listing={l} />
+                    ))}
+                  </Carousel>
+                </section>
+              ))
+            )
+          ) : (
+            <section aria-labelledby="lane-h" className={s.lane}>
               <div className="section-header">
                 <div className="section-header-main">
-                  <h2 id="stores-h">Stores near you</h2>
-                  <button type="button" className="section-see-all" onClick={() => setExpanded(expanded === "stores" ? "" : "stores")}>
-                    {expanded === "stores" ? "Show less" : "See all"}
-                  </button>
+                  <h2 id="lane-h" className="sr-only">
+                    Food near you
+                  </h2>
+                  <SegmentedControl
+                  ariaLabel="Order"
+                  value={lane}
+                  onChange={setLane}
+                  options={[
+                    { value: "popular", label: "Popular" },
+                    { value: "new", label: "Just listed" },
+                  ]}
+                />
                 </div>
-                {expanded !== "stores" && <Arrows label="stores" controls={storesRef} />}
+                <Arrows label="listings" controls={laneRef} />
               </div>
-              {expanded === "stores" ? (
-                <StoreGrid stores={stores.data} />
+              {filtered.length === 0 ? (
+                <EmptyState title="Nothing listed yet">{null}</EmptyState>
               ) : (
-                <Carousel ariaLabel="Stores near you" controlsRef={storesRef}>
-                  {stores.data.map((st) => (
-                    <StoreTile key={st.id} store={st} />
+                <Carousel ariaLabel={dLane === "popular" ? "Popular tonight" : "Just listed"} controlsRef={laneRef}>
+                  {(dLane === "popular" ? popular : newest).map((l) => (
+                    <ListingTile key={l.id} listing={l} />
                   ))}
                 </Carousel>
               )}
+            </section>
+          )}
+
+          {stores.data && stores.data.length > 0 && (
+            <section className={`${s.section} ${s.lane}`}>
+              <Carousel ariaLabel="Stores near you" title="Stores near you">
+                {stores.data.map((st) => (
+                  <StoreTile key={st.id} store={st} />
+                ))}
+              </Carousel>
             </section>
           )}
         </>

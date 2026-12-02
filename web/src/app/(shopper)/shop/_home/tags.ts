@@ -18,8 +18,8 @@ const TYPE_LABELS: Record<"US" | "VN", Record<string, string>> = {
 /** Quick-filter tags that have at least one listing. Order: deals, meal times, then food types. */
 export function tagsFor(listings: ShopListing[], market: "US" | "VN"): Tag[] {
   const all: Tag[] = [
-    { id: "deals", label: "Deals", match: (l) => discount(l) >= 40 },
-    { id: "combos", label: "Combos", match: (l) => named(l, /box|pair|combo|bundle|\(\d+\)|half/i) },
+    { id: "deals", label: "Deals", match: (l) => discount(l) >= 20 },
+    { id: "combos", label: "Combos", match: (l) => (l.includes?.length ?? 0) > 0 || named(l, /box|pair|combo|bundle|\(\d+\)|half/i) },
     { id: "breakfast", label: "Breakfast", match: (l) => l.category === "bread" || named(l, /croissant|quiche|bun|baguette/i) },
     { id: "lunch", label: "Lunch", match: (l) => ["sticky", "salad"].includes(l.category) || named(l, /sandwich|bowl|salad|roll/i) },
     { id: "dinner", label: "Dinner", match: (l) => ["rice", "noodle"].includes(l.category) || named(l, /plate|chicken|pasta/i) },

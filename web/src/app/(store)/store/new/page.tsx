@@ -3,8 +3,10 @@
 import { useMemo, useState } from "react";
 import { api, ApiError, errorMessage } from "@/lib/api";
 import { centsToDollars, discountPct, dollarsToCents, formatMoney } from "@/lib/format";
-import { Button, Card, ErrorMessage, Skeleton, Stepper, StepHeader, SuccessCheck, useToast } from "@/components/ui";
+import { Button, Card, ErrorMessage, ListingCard, Skeleton, Stepper, SuccessCheck, useToast } from "@/components/ui";
+import { Confetti } from "../_components/Confetti";
 import { ItemPhoto } from "../_components/ItemPhoto";
+import { DescriptionField, IncludesEditor } from "../_components/ListingExtras";
 import { photoFor } from "../_components/pickPhoto";
 import { StorePage } from "../_components/StorePage";
 import { clock, toIso, todayAt, useLoad } from "../_components/useLoad";
@@ -45,6 +47,8 @@ export default function NewListing() {
   const [price, setPrice] = useState("");
   const [start, setStart] = useState("17:30");
   const [end, setEnd] = useState("19:00");
+  const [description, setDescription] = useState("");
+  const [includes, setIncludes] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fields, setFields] = useState<Record<string, string>>({});
@@ -115,6 +119,8 @@ export default function NewListing() {
         price_vnd: priceNum,
         pickup_start: toIso(todayAt(start)),
         pickup_end: toIso(todayAt(end)),
+        ...(description.trim() ? { description: description.trim() } : {}),
+        ...(includes.length ? { includes } : {}),
       });
       setDone({ qty: quantity, name: label });
       toast.show("Listing published");
@@ -138,6 +144,8 @@ export default function NewListing() {
     setRegular("");
     setPrice("");
     setQuantity(1);
+    setDescription("");
+    setIncludes([]);
     setFields({});
     setError(null);
   }
@@ -145,7 +153,8 @@ export default function NewListing() {
   if (done) {
     return (
       <StorePage title="New listing">
-        <Card>
+        <div className={styles.donePage}><Card>
+          <Confetti />
           <div className={styles.done} role="status">
             <SuccessCheck size={88} />
             <h2>Listed {done.qty} × {done.name}</h2>
@@ -155,16 +164,16 @@ export default function NewListing() {
               <Button href="/store/listings" variant="secondary">My listings</Button>
             </div>
           </div>
-        </Card>
+        </Card></div>
       </StorePage>
     );
   }
 
   return (
     <StorePage title="New listing" backHref="/store/listings">
-      <StepHeader steps={STEPS} current={step} />
       {items.error && <ErrorMessage message={items.error} onRetry={items.reload} />}
-      <Card>
+      <div className={styles.newLayout}><Card>
+        <p className={styles.stepCount}>Step {step + 1} of {STEPS.length} · {STEPS[step]}</p>
         {error && <ErrorMessage message={error} />}
         <div key={step}>
           {step === 0 && (
@@ -281,6 +290,8 @@ export default function NewListing() {
           {step === 3 && (
             <>
               <h2 className={styles.stepTitle}>Check and publish</h2>
+              <DescriptionField id="desc" value={description} onChange={setDescription} />
+              <IncludesEditor id="includes" value={includes} onChange={setIncludes} />
               <div className={styles.review}>
                 <div className={styles.thumb}><ItemPhoto image={photoFor(name, category, itemId)} /></div>
                 <ul className={styles.reviewList}>
@@ -303,6 +314,19 @@ export default function NewListing() {
           )}
         </div>
       </Card>
+
+      <aside className={styles.preview} aria-label="Preview">
+        <p className={styles.previewLabel}>What shoppers see</p>
+        <ListingCard
+          photo={photoFor(name || "item", category, itemId || 0).path}
+          name={name || "Pick an item"}
+          shop={`Until ${clock(end)}`}
+          meta={`${quantity} left`}
+          price={priceNum > 0 ? formatMoney(priceNum) : regularNum > 0 ? formatMoney(regularNum) : "$0.00"}
+          comparePrice={pct !== null ? formatMoney(regularNum) : undefined}
+          discountLabel={pct !== null ? `-${pct}%` : undefined}
+        />
+      </aside></div>
     </StorePage>
   );
 }

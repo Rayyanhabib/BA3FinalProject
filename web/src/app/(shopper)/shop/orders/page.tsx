@@ -6,12 +6,14 @@ import { Button, Drawer, EmptyState, ErrorMessage, PageHeader, Skeleton, StatusC
 import { errorMessage } from "@/lib/api";
 import { formatDate, formatMoney, formatWindow } from "@/lib/format";
 import type { ShopOrder } from "@/lib/types";
-import { Thumb, itemsSummary } from "../cart/_components/parts";
+import { itemsSummary } from "../cart/_components/parts";
 import { loadOrders, photoFor } from "../cart/_shared";
+import { useOpenPanel } from "../_panels/open";
 import { ReviewForm } from "../review/_ReviewForm";
 import s from "../cart/shop.module.css";
 
 function PastCard({ o, onReview }: { o: ShopOrder; onReview: (id: number) => void }) {
+  const openPanel = useOpenPanel();
   const photo = photoFor(o.lines[0]?.item_name ?? o.store.name, o.store.id);
   return (
     <article className={s.pastCard}>
@@ -20,7 +22,15 @@ function PastCard({ o, onReview }: { o: ShopOrder; onReview: (id: number) => voi
         <img src={photo.src} alt="" loading="lazy" />
       </div>
       <h3 className={s.pastName}>
-        <Link href={`/shop/orders/${o.id}`}>{o.store.name}</Link>
+        <Link
+          href={`/shop/orders/${o.id}`}
+          onClick={(e) => {
+            e.preventDefault();
+            openPanel("order", o.id);
+          }}
+        >
+          {o.store.name}
+        </Link>
       </h3>
       <p className={s.pastLine}>{itemsSummary(o)}</p>
       <p className={s.pastLine}>
@@ -39,29 +49,34 @@ function PastCard({ o, onReview }: { o: ShopOrder; onReview: (id: number) => voi
   );
 }
 
+function dayLabel(iso: string): string {
+  return formatDate(iso) === formatDate(new Date().toISOString()) ? "Today" : formatDate(iso);
+}
+
+/** Upcoming order: pickup code top left, pickup time as the biggest line, price small at the bottom. */
 function OrderCard({ o }: { o: ShopOrder }) {
+  const openPanel = useOpenPanel();
   return (
     <li>
-      <Link href={`/shop/orders/${o.id}`} className={s.order} aria-label={`Order from ${o.store.name}`}>
-        <Thumb name={o.lines[0]?.item_name ?? o.store.name} seed={o.store.id} />
-        <div className={s.orderBody}>
-          <div className={s.row} style={{ alignItems: "flex-start" }}>
-            <h3 className={s.orderTitle}>{o.store.name}</h3>
-            <StatusChip status={o.status} />
-          </div>
-          <p className={s.orderMeta}>{itemsSummary(o)}</p>
-          <p className={s.orderMeta}>
-            {formatDate(o.pickup_start)}, {formatWindow(o.pickup_start, o.pickup_end)}
-          </p>
-          <div className={s.orderFoot}>
-            <span className={s.orderTotal}>{formatMoney(o.total_vnd)}</span>
-            {o.status === "reserved" ? (
-              <span>
-                Code <span className={s.codeSmall}>{o.pickup_code}</span>
-              </span>
-            ) : null}
-          </div>
+      <Link
+        href={`/shop/orders/${o.id}`}
+        className={s.order}
+        aria-label={`Order from ${o.store.name}`}
+        onClick={(e) => {
+          e.preventDefault();
+          openPanel("order", o.id);
+        }}
+      >
+        <div className={s.orderTop}>
+          <span className={s.orderCode}>{o.pickup_code}</span>
+          {o.status !== "reserved" && <StatusChip status={o.status} />}
         </div>
+        <p className={s.orderTime}>
+          {dayLabel(o.pickup_start)} {formatWindow(o.pickup_start, o.pickup_end)}
+        </p>
+        <h3 className={s.orderTitle}>{o.store.name}</h3>
+        <p className={s.orderMeta}>{itemsSummary(o)}</p>
+        <span className={s.orderPrice}>{formatMoney(o.total_vnd)}</span>
       </Link>
     </li>
   );
@@ -115,7 +130,7 @@ export default function OrdersPage() {
           {upcoming.length === 0 ? (
             <p className="muted">No upcoming pickups.</p>
           ) : (
-            <ul className={s.list}>
+            <ul className={s.upcomingGrid}>
               {upcoming.map((o) => (
                 <OrderCard key={o.id} o={o} />
               ))}

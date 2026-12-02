@@ -1,4 +1,4 @@
-.page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); max-width: 880px; padding-bottom: var(--sp-8); }
+.page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); padding-bottom: var(--sp-8); }
 .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
 .navWrap { margin: 0 calc(var(--sp-4) * -1); }
 .subnav { display: flex; gap: var(--sp-2); overflow-x: auto; margin: 0; padding: var(--sp-1) var(--sp-4); list-style: none; scrollbar-width: none; }

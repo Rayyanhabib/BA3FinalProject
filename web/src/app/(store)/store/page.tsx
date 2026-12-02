@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { formatWindow } from "@/lib/format";
 import { useSession } from "@/lib/session";
-import { Button, Card, EmptyState, ErrorMessage, Skeleton, StatusChip } from "@/components/ui";
+import { Button, Card, EmptyState, ErrorMessage, Skeleton } from "@/components/ui";
 import { StoreListingCard } from "./_components/StoreListingCard";
 import { StorePage } from "./_components/StorePage";
 import { useLoad } from "./_components/useLoad";
@@ -30,6 +31,7 @@ function Stat({ href, value, label, loading }: { href: string; value: number | n
 
 export default function StoreHome() {
   const { user } = useSession();
+  const router = useRouter();
   const listings = useLoad(() => api.store.listings({ status: "active" }));
   const orders = useLoad(() => api.store.orders({ status: "reserved" }));
   const donations = useLoad(() => api.store.donations({}));
@@ -55,6 +57,7 @@ export default function StoreHome() {
 
   const active = listings.data?.items ?? [];
   const waiting = orders.data?.items ?? [];
+  const unitsOnSale = active.reduce((n, l) => n + l.quantity, 0);
   const offered = (donations.data?.items ?? []).filter((d) => d.status === "offered").length;
   const name = user?.display_name ?? "";
 
@@ -66,61 +69,68 @@ export default function StoreHome() {
         {connected ? (
           <Stat href="/store/suggestions" value={surplus} label="Leftovers to list" loading={surplusLoading} />
         ) : (
-          <Stat href="/store/donations" value={donations.data ? offered : null} label="Donations offered" loading={donations.loading} />
+          <Stat href="/store/listings" value={listings.data ? unitsOnSale : null} label="Items for sale" loading={listings.loading} />
         )}
+        <Stat href="/store/donations" value={donations.data ? offered : null} label="Donations offered" loading={donations.loading} />
       </div>
 
-      <div className={styles.sectionHead}>
-        <h2>Pickups waiting</h2>
-        <Link href="/store/orders" className={styles.link}>See all</Link>
-      </div>
-      {orders.error ? (
-        <ErrorMessage message={orders.error} onRetry={orders.reload} />
-      ) : orders.loading ? (
-        <Skeleton height={72} radius={22} />
-      ) : !waiting.length ? (
-        <EmptyState title="Nothing waiting" />
-      ) : (
-        <ul className={styles.rows}>
-          {waiting.slice(0, 3).map((o) => (
-            <li key={o.id} className={styles.row}>
-              <div className={styles.rowMain}>
-                <p className={styles.rowName}>{o.shopper_name}</p>
-                <p className={styles.meta}>
-                  {o.lines.map((l) => `${l.quantity} × ${l.item_name}`).join(", ")} · {formatWindow(o.pickup_start, o.pickup_end)}
-                </p>
-              </div>
-              <StatusChip status={o.status} />
-            </li>
-          ))}
-        </ul>
-      )}
+      <div className={styles.home}>
+        <div>
+          <div className={styles.sectionHead}>
+            <h2>Pickups waiting</h2>
+            <Link href="/store/orders" className={styles.link}>See all</Link>
+          </div>
+          {orders.error ? (
+            <ErrorMessage message={orders.error} onRetry={orders.reload} />
+          ) : orders.loading ? (
+            <Skeleton height={72} radius={22} />
+          ) : !waiting.length ? (
+            <EmptyState title="Nothing waiting" />
+          ) : (
+            <ul className={`${styles.rows} ${styles.rowsOne}`}>
+              {waiting.slice(0, 4).map((o) => (
+                <li key={o.id} className={styles.row} role="button" tabIndex={0} onClick={() => router.push(`/store/orders?order=${o.id}`)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), router.push(`/store/orders?order=${o.id}`))}>
+                  <div className={styles.rowMain}>
+                    <p className={styles.rowName}>{o.shopper_name}</p>
+                    <p className={styles.meta}>
+                      {o.lines.map((l) => `${l.quantity} × ${l.item_name}`).join(", ")} · {formatWindow(o.pickup_start, o.pickup_end)}
+                    </p>
+                    <span className={styles.code}>{o.pickup_code}</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
 
-      <div className={styles.sectionHead}>
-        <h2>On sale today</h2>
-        <Link href="/store/listings" className={styles.link}>See all</Link>
-      </div>
-      {listings.error ? (
-        <ErrorMessage message={listings.error} onRetry={listings.reload} />
-      ) : listings.loading ? (
-        <Skeleton height={240} radius={22} />
-      ) : !active.length ? (
-        <EmptyState title="No listings yet today" />
-      ) : (
-        <div className={styles.grid}>
-          {active.slice(0, 3).map((l) => (
-            <StoreListingCard key={l.id} listing={l} />
-          ))}
+          {!connected && (
+            <div style={{ marginTop: "var(--sp-6)" }}>
+              <Card tone="soft" title="Forecast your leftovers" footer={<Button variant="secondary" href="/store/settings">See how</Button>}>
+                <p>Share your sales to see what is likely to be left over.</p>
+              </Card>
+            </div>
+          )}
         </div>
-      )}
 
-      {!connected && (
-        <div style={{ marginTop: "var(--sp-8)" }}>
-          <Card tone="soft" title="Forecast your leftovers" footer={<Button variant="secondary" href="/store/settings">See how</Button>}>
-            <p>Share your sales to see what is likely to be left over.</p>
-          </Card>
+        <div>
+          <div className={styles.sectionHead}>
+            <h2>On sale today</h2>
+            <Link href="/store/listings" className={styles.link}>See all</Link>
+          </div>
+          {listings.error ? (
+            <ErrorMessage message={listings.error} onRetry={listings.reload} />
+          ) : listings.loading ? (
+            <Skeleton height={240} radius={22} />
+          ) : !active.length ? (
+            <EmptyState title="No listings yet today" />
+          ) : (
+            <div className={styles.grid}>
+              {active.slice(0, 6).map((l) => (
+                <StoreListingCard key={l.id} listing={l} onOpen={() => router.push(`/store/listings?listing=${l.id}`)} />
+              ))}
+            </div>
+          )}
         </div>
-      )}
+      </div>
     </StorePage>
   );
 }

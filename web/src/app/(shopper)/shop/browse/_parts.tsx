@@ -2,13 +2,14 @@
 
 // Pieces shared by the shopper browsing pages (home, browse, stores, favorites, listing).
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { memo, useCallback, useEffect, useState } from "react";
 import { ListingCard, Skeleton, useToast } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
 import { discountPct, formatMoney, formatTime } from "@/lib/format";
 import { altFor, imageFor, type FoodImage, type ImageTag } from "@/lib/images";
 import type { ShopListing, ShopStore } from "@/lib/types";
 import { addListingToCart, photoFor } from "../cart/_shared";
+import { useOpenPanel } from "../_panels/open";
 import { setFavorite } from "./_data";
 import styles from "./_shop.module.css";
 
@@ -78,8 +79,9 @@ export function SkeletonTiles({ count = 6 }: { count?: number }) {
 /* ---------- Listings ---------- */
 
 /** One food listing as the shared card. The + button adds one to the cart; the name opens the details. */
-export function ListingTile({ listing: l }: { listing: ShopListing }) {
+export const ListingTile = memo(function ListingTile({ listing: l }: { listing: ShopListing }) {
   const toast = useToast();
+  const openPanel = useOpenPanel();
   const [inCart, setInCart] = useState(l.in_cart ?? 0);
   const photo = photoForListing(l);
   const soldOut = l.quantity <= 0;
@@ -103,23 +105,24 @@ export function ListingTile({ listing: l }: { listing: ShopListing }) {
   return (
     <ListingCard
       href={`/shop/listing/${l.id}`}
+      onOpen={() => openPanel("item", l.id)}
       photo={photo.src}
       photoAlt={photo.alt}
       name={l.item_name}
       shop={l.store.name}
       warning={soldOut ? "Sold out" : l.quantity <= 3 ? `Only ${l.quantity} left` : undefined}
-      meta={`Until ${formatTime(l.pickup_end)}`}
+      meta={l.includes && l.includes.length > 0 ? `Combo: ${l.includes.join(" + ")}` : `Until ${formatTime(l.pickup_end)}`}
       price={formatMoney(l.price_vnd, l.currency)}
       comparePrice={pct > 0 ? formatMoney(l.regular_price_vnd, l.currency) : undefined}
       discountLabel={pct > 0 ? `-${pct}%` : undefined}
       onAdd={soldOut ? undefined : add}
     />
   );
-}
+});
 
 export function ListingGrid({ listings }: { listings: ShopListing[] }) {
   return (
-    <div className="listing-grid">
+    <div className={`listing-grid ${styles.gridWrap}`}>
       {listings.map((l) => (
         <ListingTile key={l.id} listing={l} />
       ))}
@@ -182,7 +185,7 @@ export function FavoriteHeart({
   );
 }
 
-export function StoreTile({
+export const StoreTile = memo(function StoreTile({
   store,
   onFavoriteChange,
   current,
@@ -192,6 +195,7 @@ export function StoreTile({
   current?: boolean;
 }) {
   const photo = photoForStore(store);
+  const openPanel = useOpenPanel();
   return (
     <article className={styles.storeCard} aria-current={current ? "true" : undefined}>
       <div className={styles.storePic}>
@@ -202,7 +206,15 @@ export function StoreTile({
         </span>
       </div>
       <h3 className={styles.storeName}>
-        <Link href={`/shop/stores/${store.id}`}>{store.name}</Link>
+        <Link
+          href={`/shop/stores/${store.id}`}
+          onClick={(e) => {
+            e.preventDefault();
+            openPanel("store", store.id);
+          }}
+        >
+          {store.name}
+        </Link>
       </h3>
       <p className={styles.storeLine}>
         {store.district} · <Rating avg={store.rating_avg} count={store.rating_count} />
@@ -212,7 +224,7 @@ export function StoreTile({
       </p>
     </article>
   );
-}
+});
 
 export function StoreGrid({
   stores,

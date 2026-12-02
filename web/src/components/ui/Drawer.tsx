@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { startTransition, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "../icons";
 
@@ -14,6 +14,7 @@ export function Drawer({
   title,
   children,
   footer,
+  width,
 }: {
   open: boolean;
   onClose: () => void;
@@ -21,12 +22,35 @@ export function Drawer({
   children: React.ReactNode;
   /** Sticky bottom slot (totals, main action). It never scrolls away; the body scrolls on its own. */
   footer?: React.ReactNode;
+  /** Panel width on desktop, any CSS length. Default "420px"; "480px" for detail panels. Phones are always full screen. */
+  width?: string;
 }) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
+  // Sequencing: wait ~80 ms after the press so the press animation reads first, then show the shell; mount the heavy
+  // content in a transition once the slide-in has started, so it does not block the animation.
+  const [shell, setShell] = useState(false);
+  const [content, setContent] = useState(false);
+  useEffect(() => {
+    if (!open) {
+      setShell(false);
+      setContent(false);
+      return;
+    }
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0;
+    const t = window.setTimeout(() => {
+      setShell(true);
+      raf = requestAnimationFrame(() => startTransition(() => setContent(true)));
+    }, reduce ? 0 : 80);
+    return () => {
+      window.clearTimeout(t);
+      cancelAnimationFrame(raf);
+    };
+  }, [open]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!shell) return;
     const previous = document.activeElement as HTMLElement | null;
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -58,12 +82,12 @@ export function Drawer({
       document.body.style.overflow = overflow;
       previous?.focus?.();
     };
-  }, [open, onClose]);
+  }, [shell, onClose]);
 
-  if (!open || typeof document === "undefined") return null;
+  if (!shell || typeof document === "undefined") return null;
   return createPortal(
     <div className="drawer-scrim" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="drawer" role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} ref={panelRef}>
+      <div className="drawer" style={width ? ({ ["--drawer-w" as string]: width } as React.CSSProperties) : undefined} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} ref={panelRef}>
         <div className="drawer-head">
           <h2 id={titleId}>{title}</h2>
           <button type="button" className="btn btn-secondary btn-sm" onClick={onClose}>
@@ -71,8 +95,8 @@ export function Drawer({
             Close
           </button>
         </div>
-        <div className="drawer-body">{children}</div>
-        {footer && <div className="drawer-footer">{footer}</div>}
+        <div className="drawer-body">{content ? children : null}</div>
+        {footer && content && <div className="drawer-footer">{footer}</div>}
       </div>
     </div>,
     document.body,

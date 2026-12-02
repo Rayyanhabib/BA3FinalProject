@@ -136,7 +136,7 @@ function BacktestCard({ storeId }: { storeId: number }) {
   const raw = bt.data;
   const b = raw && USE_SAMPLES ? { ...raw, daily: spreadDays(raw.daily) } : raw;
   return (
-    <Card title="Last 28 days">
+    <div className={styles.full}><Card title="Last 28 days">
       {bt.error && !b && <ErrorMessage message={bt.error} onRetry={bt.reload} />}
       {bt.loading && !b && (
         <div role="status" aria-label="Loading chart" style={{ display: "grid", gap: 12 }}>
@@ -148,6 +148,8 @@ function BacktestCard({ storeId }: { storeId: number }) {
       {b && b.daily.length === 0 && <p className="muted">No days to show yet.</p>}
       {b && b.daily.length > 0 && (
         <>
+          <div className={styles.btCols}>
+          <div>
           <ul className={styles.takeaways}>
             {takeaways(b).map((t) => (
               <li key={t}>{t}</li>
@@ -155,6 +157,8 @@ function BacktestCard({ storeId }: { storeId: number }) {
           </ul>
           <div style={{ height: "var(--sp-4)" }} />
           <Chart daily={b.daily} />
+          </div>
+          <div>
 
           <p className={styles.statGroup}>Simulated waste and missed sales</p>
           <div className={styles.stats}>
@@ -184,9 +188,11 @@ function BacktestCard({ storeId }: { storeId: number }) {
             </table></div>
             <p className={styles.fine}>Days when an item sold out are left out. {plural(b.usable_rows, "row")} were usable.</p>
           </details>
+          </div>
+          </div>
         </>
       )}
-    </Card>
+    </Card></div>
   );
 }
 

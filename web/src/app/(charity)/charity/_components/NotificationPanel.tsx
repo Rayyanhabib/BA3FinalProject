@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { api, errorMessage } from "@/lib/api";
 import { formatDate, formatTime } from "@/lib/format";
 import { Button, Drawer, EmptyState, ErrorMessage, Skeleton } from "@/components/ui";
@@ -13,7 +13,6 @@ import styles from "./charity.module.css";
 export function NotificationPanel() {
   const { isOpen, hide } = useNotificationDrawer();
   const router = useRouter();
-  const pathname = usePathname();
   const [data, setData] = useState<NotificationList | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -50,8 +49,7 @@ export function NotificationPanel() {
     }
     if (n.kind === "donation_offer") {
       hide();
-      if (pathname === "/charity") window.dispatchEvent(new CustomEvent("charity:highlight", { detail: n.ref_id }));
-      else router.push(`/charity#request-${n.ref_id}`);
+      router.push(`/charity?offer=${n.ref_id}`);
     }
   }
 

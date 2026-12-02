@@ -2,13 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
-import { BottomSheet, Button, Card, EmptyState, ErrorMessage, Skeleton, useToast } from "@/components/ui";
+import { Button, Card, Drawer, EmptyState, ErrorMessage, Skeleton, useToast } from "@/components/ui";
 import { formatTime } from "@/lib/format";
 import { altFor } from "@/lib/images";
 import type { Confidence, ForecastItem } from "@/lib/types";
 import { ConnectedOnly } from "./_shared/Connected";
 import { addDays, dayNum, itemPhoto, longDate, plural, weekday } from "./_shared/helpers";
 import { useAsync } from "./_shared/useAsync";
+import { useQueryParam } from "../_components/useQueryParam";
 import styles from "./forecast.module.css";
 
 const POLL_MS = 15000;
@@ -103,10 +104,9 @@ function ForecastView({ storeId }: { storeId: number }) {
   const [date, setDate] = useState<string | undefined>(undefined);
   const { data, error, loading, reload } = useAsync(() => api.forecast.get(storeId, { date }), [storeId, date]);
   const [lastSale, setLastSale] = useState<string | null>(null);
-  const [open, setOpen] = useState<ForecastItem | null>(null);
+  const panel = useQueryParam("item");
   const seen = useRef<string | null>(null);
   const toast = useToast();
-  const close = useCallback(() => setOpen(null), []);
 
   // Poll the feed status; reload the forecast when a newer sale has arrived.
   useEffect(() => {
@@ -144,6 +144,7 @@ function ForecastView({ storeId }: { storeId: number }) {
     );
   }
 
+  const open = panel.value ? data.items.find((i) => String(i.item_id) === panel.value) : undefined;
   const first = addDays(data.last_sale_date, 1);
   const days = Array.from({ length: 7 }, (_, i) => addDays(first, i));
   const totalMake = data.items.reduce((a, i) => a + i.recommended_make, 0);
@@ -153,8 +154,8 @@ function ForecastView({ storeId }: { storeId: number }) {
   const diff = habitMake - totalMake;
 
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "var(--sp-5)" }}>
-      <div>
+    <div className={styles.fcLayout}>
+      <div className={styles.fcSide}>
         <div className={styles.days} role="group" aria-label="Pick a day">
           {days.map((d) => (
             <button key={d} type="button" className={styles.day} aria-pressed={data.date === d} aria-label={longDate(d)} onClick={() => setDate(d)}>
@@ -163,7 +164,6 @@ function ForecastView({ storeId }: { storeId: number }) {
             </button>
           ))}
         </div>
-      </div>
 
       {error && <ErrorMessage message={error} onRetry={reload} />}
 
@@ -189,6 +189,7 @@ function ForecastView({ storeId }: { storeId: number }) {
           )}
         </div>
       </Card>
+      </div>
 
       {data.items.length === 0 ? (
         <EmptyState title="Nothing to forecast yet" action={<Button href="/store/upload">Upload sales</Button>} />
@@ -198,7 +199,7 @@ function ForecastView({ storeId }: { storeId: number }) {
             const photo = itemPhoto(it.item_name, it.item_id);
             return (
               <li key={`${data.date}-${it.item_id}`}>
-                <button type="button" className={styles.item} onClick={() => setOpen(it)} aria-label={`${it.item_name}: make ${it.recommended_make}. Show details`}>
+                <button type="button" className={styles.item} onClick={() => panel.open(it.item_id)} aria-label={`${it.item_name}: make ${it.recommended_make}. Show details`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img className={styles.photo} src={photo.path} alt="" loading="lazy" />
                   <span className={styles.itemBody}>
@@ -222,12 +223,11 @@ function ForecastView({ storeId }: { storeId: number }) {
 
       {lastSale && <p className={styles.foot}>Latest sale at {formatTime(lastSale)}.</p>}
 
-      <BottomSheet open={open !== null} onClose={close} title={open?.item_name ?? ""}>
-        <div data-role="store">
-          {open && <Detail it={open} />}
-          <div style={{ display: "flex", justifyContent: "center" }}><Button variant="secondary" onClick={close}>Close</Button></div>
-        </div>
-      </BottomSheet>
+      {open && (
+        <Drawer open onClose={panel.close} title={open.item_name} width="480px">
+          <div data-role="store"><Detail it={open} /></div>
+        </Drawer>
+      )}
     </div>
   );
 }

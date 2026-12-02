@@ -4,6 +4,8 @@ import { AppShell } from "@/components/AppShell";
 import { useCartDrawer } from "@/components/CartDrawer";
 import { RoleGuard } from "@/components/RoleGuard";
 import { Drawer } from "@/components/ui";
+import { Suspense } from "react";
+import { PanelHost } from "./shop/_panels/PanelHost";
 import { ShopSearch } from "./shop/_home/ShopSearch";
 import { CartFooter, CartList, useCartModel } from "./shop/cart/CartPanel";
 
@@ -26,6 +28,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <AppShell role="shopper" search={<ShopSearch />}>
       <RoleGuard role="shopper">{children}</RoleGuard>
       <CartDrawer />
+      <Suspense fallback={null}>
+        <PanelHost />
+      </Suspense>
     </AppShell>
   );
 }

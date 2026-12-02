@@ -1,93 +1,30 @@
 "use client";
 
 import { useState } from "react";
-import { api, errorMessage } from "@/lib/api";
-import { BottomSheet, Button, EmptyState, ErrorMessage, Skeleton, Stepper, StatusChip, useToast } from "@/components/ui";
+import { api } from "@/lib/api";
+import { Button, EmptyState, ErrorMessage, Skeleton } from "@/components/ui";
+import { ListingPanel } from "../_components/ListingPanel";
 import { StoreListingCard } from "../_components/StoreListingCard";
 import { StorePage } from "../_components/StorePage";
 import { useLoad } from "../_components/useLoad";
+import { useQueryParam } from "../_components/useQueryParam";
 import styles from "../_components/store.module.css";
 import type { StoreListing } from "@/lib/types";
-
-function ManagedListing({
-  listing,
-  onChange,
-  onAskCancel,
-}: {
-  listing: StoreListing;
-  onChange: (l: StoreListing) => void;
-  onAskCancel: (l: StoreListing) => void;
-}) {
-  const toast = useToast();
-  const [qty, setQty] = useState(listing.quantity);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const active = listing.status === "active";
-  const minQty = Math.max(1, listing.reserved_units);
-
-  async function save() {
-    setBusy(true);
-    setError(null);
-    try {
-      onChange(await api.store.updateListing(listing.id, { quantity: qty }));
-      toast.show("Quantity saved");
-    } catch (e) {
-      setError(errorMessage(e));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <li className={styles.managed}>
-      <StoreListingCard listing={listing} />
-      {active ? (
-        <div className={styles.controls}>
-          <Stepper value={qty} onChange={setQty} min={minQty} max={200} label="Quantity" disabled={busy} />
-          {qty !== listing.quantity && (
-            <Button size="sm" onClick={save} disabled={busy}>{busy ? "Saving…" : "Save"}</Button>
-          )}
-          <span className={styles.grow} />
-          <Button size="sm" variant="ghost" onClick={() => onAskCancel(listing)} disabled={busy}>Cancel</Button>
-          {error && <p className="field-error" role="alert" style={{ flexBasis: "100%", margin: 0 }}>{error}</p>}
-        </div>
-      ) : (
-        <div className={styles.controls}><StatusChip status={listing.status} /></div>
-      )}
-    </li>
-  );
-}
 
 type Filter = "active" | "all";
 
 export default function MyListings() {
-  const toast = useToast();
   const { data, error, loading, reload, setData } = useLoad(() => api.store.listings({}));
   const [filter, setFilter] = useState<Filter>("active");
-  const [asking, setAsking] = useState<StoreListing | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [cancelError, setCancelError] = useState<string | null>(null);
+  const panel = useQueryParam("listing");
 
   function replace(l: StoreListing) {
     setData((d) => (d ? { ...d, items: d.items.map((x) => (x.id === l.id ? l : x)) } : d));
   }
 
-  async function confirmCancel() {
-    if (!asking) return;
-    setBusy(true);
-    setCancelError(null);
-    try {
-      replace(await api.store.updateListing(asking.id, { status: "cancelled" }));
-      toast.show("Listing cancelled");
-      setAsking(null);
-    } catch (e) {
-      setCancelError(errorMessage(e));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  const items = (data?.items ?? []).filter((l) => filter === "all" || l.status === "active");
+  const all = data?.items ?? [];
+  const items = all.filter((l) => filter === "all" || l.status === "active" || l.status === "paused");
+  const open = panel.value ? all.find((l) => String(l.id) === panel.value) : undefined;
 
   return (
     <StorePage title="My listings" actions={<Button href="/store/new" size="sm">New listing</Button>}>
@@ -106,28 +43,14 @@ export default function MyListings() {
       ) : !items.length ? (
         <EmptyState title={filter === "active" ? "No active listings" : "No listings yet"} />
       ) : (
-        <ul className={styles.grid}>
+        <div className={styles.grid}>
           {items.map((l) => (
-            <ManagedListing key={`${l.id}-${l.quantity}-${l.status}`} listing={l} onChange={replace} onAskCancel={(x) => { setCancelError(null); setAsking(x); }} />
+            <StoreListingCard key={l.id} listing={l} onOpen={() => panel.open(l.id)} />
           ))}
-        </ul>
+        </div>
       )}
 
-      <BottomSheet open={!!asking} onClose={() => !busy && setAsking(null)} title="Cancel this listing?">
-        {asking && (
-          <>
-            <p className={styles.sheetText}>
-              {asking.item_name} will no longer be available to shoppers.
-              {asking.reserved_units > 0 ? ` ${asking.reserved_units} units are already reserved, so check your orders first.` : ""}
-            </p>
-            {cancelError && <ErrorMessage message={cancelError} />}
-            <div className={styles.sheetActions}>
-              <Button variant="danger" onClick={confirmCancel} disabled={busy}>{busy ? "Cancelling…" : "Yes, cancel listing"}</Button>
-              <Button variant="secondary" onClick={() => setAsking(null)} disabled={busy}>Keep it</Button>
-            </div>
-          </>
-        )}
-      </BottomSheet>
+      {open && <ListingPanel key={open.id} listing={open} onClose={panel.close} onChange={replace} />}
     </StorePage>
   );
 }

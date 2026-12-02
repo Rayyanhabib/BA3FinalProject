@@ -1,14 +1,8 @@
 // Starter menu and sales for the sample register. Prices are in US cents.
+import { sampleStoreItems } from "@/lib/samples";
 import type { Item } from "@/lib/types";
 
-export const SAMPLE_ITEMS: Item[] = [
-  { id: 31, name: "Butter croissant", category: "bread", regular_price_vnd: 350, active: true },
-  { id: 32, name: "Turkey sandwich", category: "bread", regular_price_vnd: 800, active: true },
-  { id: 33, name: "Blueberry muffin", category: "pastry", regular_price_vnd: 375, active: true },
-  { id: 34, name: "Veggie quiche slice", category: "pastry", regular_price_vnd: 600, active: true },
-  { id: 35, name: "Iced tea", category: "drink", regular_price_vnd: 300, active: true },
-  { id: 36, name: "Latte", category: "drink", regular_price_vnd: 450, active: true },
-];
+export const SAMPLE_ITEMS: Item[] = sampleStoreItems.slice(0, 6);
 
 export interface SaleLine {
   name: string;

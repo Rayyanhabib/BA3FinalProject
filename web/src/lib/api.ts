@@ -119,6 +119,11 @@ function tap<R>(promise: Promise<R>, after: (value: R) => void): Promise<R> {
 }
 
 // Sample mode keeps a small in-memory cart so the cart count changes like the real one.
+// Sample mode remembers what the community partner accepted, declined or collected until the page reloads.
+const sampleAccepted = new Map<number, T.Donation>();
+const sampleDeclined = new Set<number>();
+const samplePickedUp = new Map<number, T.Donation>();
+
 const sampleCartQty = new Map<number, number>([[S.sampleCart.lines[0].listing_id, S.sampleCart.lines[0].quantity]]);
 function sampleCartNow(): T.Cart {
   const base = S.sampleCart.lines[0];
@@ -172,13 +177,13 @@ export const api = {
 
   store: {
     items: (params?: T.ListParams) =>
-      call<T.List<T.Item>>("GET", "/store/items", { query: params, sample: () => list([S.sampleItem]) }),
+      call<T.List<T.Item>>("GET", "/store/items", { query: params, sample: () => list(S.sampleStoreItems) }),
     createItem: (body: T.ItemInput) =>
       call<T.Item>("POST", "/store/items", { body, sample: () => ({ ...S.sampleItem, ...body }) }),
     updateItem: (id: number, body: T.ItemPatch) =>
       call<T.Item>("PATCH", `/store/items/${id}`, { body, sample: () => ({ ...S.sampleItem, id, ...body }) }),
     listings: (params?: { status?: T.ListingStatus } & T.ListParams) =>
-      call<T.List<T.StoreListing>>("GET", "/store/listings", { query: params, sample: () => list([S.sampleStoreListing]) }),
+      call<T.List<T.StoreListing>>("GET", "/store/listings", { query: params, sample: () => list(S.sampleStoreListings.filter((l) => !params?.status || l.status === params.status)) }),
     createListing: (body: T.ListingInput) =>
       call<T.StoreListing>("POST", "/store/listings", { body, sample: () => ({ ...S.sampleStoreListing, ...body }) }),
     updateListing: (id: number, body: T.ListingPatch) =>
@@ -190,19 +195,19 @@ export const api = {
         void api.auth.me().then((res) => emitAuth(res.user)).catch(() => undefined);
       }),
     orders: (params?: { status?: T.OrderStatus } & T.ListParams) =>
-      call<T.List<T.StoreOrder>>("GET", "/store/orders", { query: params, sample: () => list([S.sampleStoreOrder]) }),
+      call<T.List<T.StoreOrder>>("GET", "/store/orders", { query: params, sample: () => list(S.sampleStoreOrders.filter((o) => !params?.status || o.status === params.status)) }),
     pickup: (id: number, pickup_code: string) =>
       call<T.StoreOrder>("POST", `/store/orders/${id}/pickup`, {
         body: { pickup_code },
-        sample: () => ({ ...S.sampleStoreOrder, id, status: "picked_up" }),
+        sample: () => ({ ...(S.sampleStoreOrders.find((o) => o.id === id) ?? S.sampleStoreOrder), id, status: "picked_up" }),
       }),
     offerDonation: (body: T.DonationInput) =>
       call<T.Donation>("POST", "/store/donations", { body, sample: () => ({ ...S.sampleDonation, ...body }) }),
     donations: (params?: T.ListParams) =>
-      call<T.List<T.Donation>>("GET", "/store/donations", { query: params, sample: () => list([S.sampleDonation]) }),
+      call<T.List<T.Donation>>("GET", "/store/donations", { query: params, sample: () => list(S.sampleDonations) }),
     cancelDonation: (id: number) =>
       call<T.Donation>("POST", `/store/donations/${id}/cancel`, {
-        sample: () => ({ ...S.sampleDonation, id, status: "cancelled" }),
+        sample: () => ({ ...(S.sampleDonations.find((d) => d.id === id) ?? S.sampleDonation), id, status: "cancelled" }),
       }),
   },
 
@@ -315,24 +320,47 @@ export const api = {
 
   charity: {
     requests: (params?: T.ListParams) =>
-      call<T.List<T.CharityRequest>>("GET", "/charity/requests", { query: params, sample: () => list([S.sampleCharityRequest]) }),
+      call<T.List<T.CharityRequest>>("GET", "/charity/requests", {
+        query: params,
+        sample: () => list(S.sampleCharityRequests.filter((r) => !sampleAccepted.has(r.id) && !sampleDeclined.has(r.id))),
+      }),
     accept: (id: number, pickup_at: string) =>
       call<T.Donation>("POST", `/charity/requests/${id}/accept`, {
         body: { pickup_at },
-        sample: () => ({ ...S.sampleDonation, id, status: "accepted", charity_name: "Heartland Pantry team", pickup_at }),
+        sample: () => {
+          const r = S.sampleCharityRequests.find((x) => x.id === id);
+          const d: T.Donation = { ...S.sampleDonation, id, item_name: r?.item_name ?? S.sampleDonation.item_name, quantity: r?.quantity ?? S.sampleDonation.quantity, status: "accepted", charity_name: "Heartland Pantry team", pickup_at };
+          sampleAccepted.set(id, d);
+          return d;
+        },
       }),
-    decline: (id: number) => call<void>("POST", `/charity/requests/${id}/decline`, { sample: () => undefined }),
+    decline: (id: number) =>
+      call<void>("POST", `/charity/requests/${id}/decline`, {
+        sample: () => {
+          sampleDeclined.add(id);
+          return undefined;
+        },
+      }),
     markPickedUp: (id: number) =>
       call<T.Donation>("POST", `/charity/donations/${id}/picked-up`, {
-        sample: () => ({ ...S.sampleDonation, id, status: "picked_up", charity_name: "Heartland Pantry team" }),
+        sample: () => {
+          const base = sampleAccepted.get(id) ?? S.sampleDonations.find((d) => d.id === id) ?? S.sampleDonation;
+          const d: T.Donation = { ...base, id, status: "picked_up", charity_name: "Heartland Pantry team" };
+          samplePickedUp.set(id, d);
+          return d;
+        },
       }),
     accepted: () =>
       call<T.List<T.Donation>>("GET", "/charity/accepted", {
-        sample: () => list([{ ...S.sampleDonation, status: "accepted", charity_name: "Heartland Pantry team", pickup_at: "2026-12-02T19:30:00-05:00" }]),
+        sample: () =>
+          list([
+            ...[...sampleAccepted.values()].filter((d) => !samplePickedUp.has(d.id)),
+            ...S.sampleDonations.filter((d) => d.status === "accepted" && d.charity_name === "Heartland Pantry team" && !samplePickedUp.has(d.id)),
+          ]),
       }),
     history: () =>
       call<T.List<T.Donation>>("GET", "/charity/history", {
-        sample: () => list([{ ...S.sampleDonation, status: "picked_up", charity_name: "Heartland Pantry team", pickup_at: "2026-12-02T19:30:00-05:00" }]),
+        sample: () => list([...samplePickedUp.values(), ...S.sampleDonations.filter((d) => d.status === "picked_up" && d.charity_name === "Heartland Pantry team")]),
       }),
   },
 

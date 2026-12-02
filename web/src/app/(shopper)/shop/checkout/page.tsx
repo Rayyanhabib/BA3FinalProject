@@ -8,20 +8,17 @@ import {
   ErrorMessage,
   PageHeader,
   Skeleton,
-  StepHeader,
   StickyActionBar,
   SuccessCheck,
 } from "@/components/ui";
 import { ApiError, errorMessage } from "@/lib/api";
 import { formatDate, formatMoney, formatTime } from "@/lib/format";
 import type { Cart, ShopOrder } from "@/lib/types";
-import { PickupCode, Thumb } from "../cart/_components/parts";
+import { Confetti, PickupCode, Thumb } from "../cart/_components/parts";
 import { groupByStore, loadCart, pickupSlots, placeOrders, removeLine } from "../cart/_shared";
 import s from "../cart/shop.module.css";
 
 type Step = "pickup" | "done";
-const STEPS = ["Cart", "Pickup", "Done"];
-const CURRENT: Record<Step, number> = { pickup: 1, done: 2 };
 
 export default function CheckoutPage() {
   const [cart, setCart] = useState<Cart | null>(null);
@@ -100,7 +97,6 @@ export default function CheckoutPage() {
       {step !== "done" && (
         <PageHeader title="Checkout" backHref="/shop/cart" />
       )}
-      <StepHeader steps={STEPS} current={CURRENT[step]} />
 
       {error && <ErrorMessage message={error} onRetry={cart ? undefined : load} />}
 
@@ -140,7 +136,7 @@ export default function CheckoutPage() {
               ))}
             </div>
           )}
-          <div className={s.stack}>
+          <div className={`${s.stack} ${s.narrow}`}>
             {groups.map((g) => {
               const slots = pickupSlots(g.pickupEnd);
               return (
@@ -205,11 +201,12 @@ export default function CheckoutPage() {
       {step === "done" && (
         <>
           <div className={s.success} role="status">
+            <Confetti />
             <SuccessCheck size={80} />
             <h1>Order reserved</h1>
             <p>Show your code at the counter.</p>
           </div>
-          <div className={s.stack}>
+          <div className={`${s.stack} ${s.narrow}`}>
             {orders.map((o) => (
               <Card key={o.id} as="article">
                 <div className={s.storeCard}>
@@ -217,7 +214,7 @@ export default function CheckoutPage() {
                     <strong>{o.store.name}</strong>
                     <span className={s.orderTotal}>{formatMoney(o.total_vnd)}</span>
                   </div>
-                  <PickupCode code={o.pickup_code} />
+                  <PickupCode code={o.pickup_code} compact />
                   <p style={{ margin: 0 }}>
                     Pickup {formatDate(o.pickup_start)} at <strong>{formatTime(o.pickup_start)}</strong>
                   </p>

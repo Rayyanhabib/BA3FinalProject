@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { api, errorMessage, USE_SAMPLES } from "@/lib/api";
-import { Button, Card, ErrorMessage, StepHeader, SuccessCheck, useToast } from "@/components/ui";
+import { Button, Card, ErrorMessage, SuccessCheck, useToast } from "@/components/ui";
 import { longDate, plural } from "../forecast/_shared/helpers";
 import type { FeedUploadResponse } from "@/lib/types";
 import { ConnectedOnly } from "../forecast/_shared/Connected";
@@ -10,7 +10,6 @@ import styles from "./upload.module.css";
 
 const TEMPLATE = "date,item,units_sold,made,sold_out,discount,event,price\n2026-12-01,Butter croissant,12,14,0,0,0,3.50\n";
 const MAX_BYTES = 25 * 1024 * 1024;
-const STEPS = ["Choose file", "Check", "Results"];
 
 const COLUMNS = [
   { name: "date", req: true },
@@ -104,7 +103,6 @@ function Upload() {
 
   return (
     <div className={styles.stack}>
-      <StepHeader steps={STEPS} current={current} />
 
       {current === 0 && (
         <>
@@ -173,7 +171,7 @@ function Upload() {
           </div>
 
           {problem && (
-            <div className={styles.problem} role="alert">
+            <div className={`${styles.problem} ${styles.full}`} role="alert">
               <ErrorMessage message={`${problem.title}. ${problem.message}`} onRetry={file ? send : () => input.current?.click()} />
               <ul className={styles.tips}>
                 <li>The first row names the columns: date, item and units_sold at least.</li>
@@ -185,14 +183,14 @@ function Upload() {
       )}
 
       {current === 1 && (
-        <div className={styles.checking} role="status">
+        <div className={`${styles.checking} ${styles.full}`} role="status">
           <h2>Checking your file</h2>
           <p>Reading {file?.name}.</p>
         </div>
       )}
 
       {current === 2 && result && (
-        <Card>
+        <div className={styles.full}><Card>
           <div className={styles.done}>
             <SuccessCheck />
             <h2>Your sales are loaded</h2>
@@ -217,7 +215,7 @@ function Upload() {
               <Button variant="secondary" onClick={reset}>Upload another</Button>
             </div>
           </div>
-        </Card>
+        </Card></div>
       )}
     </div>
   );

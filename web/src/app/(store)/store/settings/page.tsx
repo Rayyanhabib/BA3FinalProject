@@ -47,7 +47,7 @@ export default function StoreSettings() {
   return (
     <StorePage title="Settings">
       <div className={styles.stack}>
-        <Card title="Your store mode">
+        <div className={styles.span}><Card title="Your store mode">
           {loading ? (
             <Skeleton height={96} radius={22} />
           ) : (
@@ -62,7 +62,7 @@ export default function StoreSettings() {
               </div>
             </div>
           )}
-        </Card>
+        </Card></div>
 
         {!connected && !loading && (
           <Card tone="soft" title="Switch to connected mode?">

@@ -1,246 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { api, errorMessage } from "@/lib/api";
-import {
-  formatDate,
-  formatTime,
-  formatWindow,
-} from "@/lib/format";
+import { Suspense, useMemo, useState } from "react";
+import { api } from "@/lib/api";
+import { formatDate, formatTime, formatWindow } from "@/lib/format";
 import { altFor } from "@/lib/images";
-import {
-  BottomSheet,
-  Button,
-  Card,
-  EmptyState,
-  ErrorMessage,
-  ListingCard,
-  Skeleton,
-  SuccessCheck,
-  useToast,
-} from "@/components/ui";
+import { Button, CategoryTile, EmptyState, ErrorMessage, ListingCard } from "@/components/ui";
+import { Icon } from "@/components/icons";
 import { CharityPage } from "./_components/CharityNav";
 import { CardSkeleton } from "./_components/CardSkeleton";
-import { FoodPhoto } from "./_components/FoodPhoto";
+import { BulkPanel } from "./_components/BulkPanel";
+import { CATEGORIES, CategoryIcon, categoryOf, type CategoryId } from "./_components/categories";
+import { useFavorites } from "./_components/favorites";
+import { OfferPanel } from "./_components/OfferPanel";
 import { photoFor } from "./_components/photo";
-import {
-  dayKey,
-  fromLocalInput,
-  toLocalInput,
-  useLoad,
-} from "./_components/useLoad";
+import { dayKey, useLoad } from "./_components/useLoad";
+import { useQueryId } from "./_components/useQueryId";
 import styles from "./_components/charity.module.css";
-import type {
-  CharityRequest,
-  Notification,
-  NotificationList,
-} from "@/lib/types";
-
-type Action = { kind: "accept" | "decline"; request: CharityRequest };
-
-/** Three quick picks inside the offer window: start, middle, and 30 minutes before the end. */
-function quickTimes(r: CharityRequest): { label: string; value: string }[] {
-  const s = new Date(r.offer_start).getTime();
-  const e = new Date(r.offer_end).getTime();
-  const picks = [
-    { label: "Start", t: s },
-    { label: "Middle", t: Math.round((s + e) / 2) },
-    { label: "Near the end", t: e - 30 * 60000 },
-  ];
-  return picks
-    .filter((p) => p.t >= s && p.t <= e)
-    .map((p) => ({
-      label: p.label,
-      value: toLocalInput(new Date(p.t).toISOString()),
-    }));
-}
-
-function RequestSheet({
-  action,
-  onClose,
-  onFinished,
-  onDecline,
-}: {
-  action: Action | null;
-  onClose: () => void;
-  /** Called after the sheet closes following a successful accept or decline. */
-  onFinished: (id: number) => void;
-  /** Switches the sheet to the decline step. */
-  onDecline: (r: CharityRequest) => void;
-}) {
-  const toast = useToast();
-  const r = action?.request ?? null;
-  const [time, setTime] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
-
-  useEffect(() => {
-    if (r) {
-      setTime(toLocalInput(r.offer_start));
-      setError(null);
-      setBusy(false);
-      setDone(false);
-    }
-  }, [r]);
-
-  if (!action || !r)
-    return (
-      <BottomSheet open={false} onClose={onClose} title="" children={null} />
-    );
-
-  const min = toLocalInput(r.offer_start);
-  const max = toLocalInput(r.offer_end);
-  const photo = photoFor(r.item_name, r.id);
-
-  function close() {
-    if (busy) return;
-    const finished = done;
-    onClose();
-    if (finished && r) onFinished(r.id);
-  }
-
-  async function accept() {
-    if (!r) return;
-    if (!time || time < min || time > max) {
-      return setError(
-        `Pick a time between ${formatTime(r.offer_start)} and ${formatTime(r.offer_end)}.`,
-      );
-    }
-    setBusy(true);
-    setError(null);
-    try {
-      await api.charity.accept(r.id, fromLocalInput(time));
-      setDone(true);
-      toast.show("Pickup booked", { tone: "success" });
-    } catch (err) {
-      setError(errorMessage(err));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function decline() {
-    if (!r) return;
-    setBusy(true);
-    setError(null);
-    try {
-      await api.charity.decline(r.id);
-      toast.show("Offer declined");
-      setBusy(false);
-      onClose();
-      onFinished(r.id);
-    } catch (err) {
-      setError(errorMessage(err));
-      setBusy(false);
-    }
-  }
-
-  const food = (
-    <div className={styles.sheetFood}>
-      <span className={styles.sheetThumb}>
-        <FoodPhoto image={photo} />
-      </span>
-      <div>
-        <p style={{ fontWeight: 700 }}>
-          {r.quantity} × {r.item_name}
-        </p>
-        <p className={styles.meta}>
-          {r.store.name} · {r.store.district}
-        </p>
-      </div>
-    </div>
-  );
-
-  if (action.kind === "decline") {
-    return (
-      <BottomSheet open onClose={close} title="Decline this offer?">
-        <div data-role="charity">
-          {food}
-          {error && <ErrorMessage message={error} />}
-          <div className={styles.sheetActions}>
-            <Button variant="danger" onClick={decline} disabled={busy}>
-              {busy ? "Declining…" : "Decline offer"}
-            </Button>
-            <Button variant="ghost" onClick={close} disabled={busy}>
-              Keep it
-            </Button>
-          </div>
-        </div>
-      </BottomSheet>
-    );
-  }
-
-  if (done) {
-    return (
-      <BottomSheet open onClose={close} title="Accepted">
-        <div data-role="charity">
-          <div className={styles.success}>
-            <SuccessCheck />
-            <h3>Pickup booked</h3>
-            <p>
-              {r.quantity} × {r.item_name} from {r.store.name},{" "}
-              {formatDate(fromLocalInput(time))} at{" "}
-              {formatTime(fromLocalInput(time))}.
-            </p>
-            <div className={styles.sheetActions}>
-              <Button href="/charity/accepted">
-                See my pickups
-              </Button>
-            </div>
-          </div>
-        </div>
-      </BottomSheet>
-    );
-  }
-
-  return (
-    <BottomSheet open onClose={close} title="Pick a pickup time">
-      <div data-role="charity">
-        {food}
-        {error && <ErrorMessage message={error} />}
-        <div className="field" style={{ marginBottom: 0 }}>
-          <label htmlFor="pickup-time">
-            Pickup time ({formatWindow(r.offer_start, r.offer_end)})
-          </label>
-          <div className={styles.quick} role="group" aria-label="Quick picks">
-            {quickTimes(r).map((q) => (
-              <button
-                key={q.label}
-                type="button"
-                className={styles.quickBtn}
-                aria-pressed={time === q.value}
-                onClick={() => setTime(q.value)}
-              >
-                {q.label}
-              </button>
-            ))}
-          </div>
-          <input
-            id="pickup-time"
-            type="datetime-local"
-            value={time}
-            min={min}
-            max={max}
-            onChange={(e) => setTime(e.target.value)}
-          />
-        </div>
-        <div className={styles.sheetActions}>
-          <Button onClick={accept} disabled={busy}>
-            {busy ? "Accepting…" : "Accept"}
-          </Button>
-          <Button
-            variant="ghost"
-            onClick={() => onDecline(r)}
-            disabled={busy}
-          >
-            Decline
-          </Button>
-        </div>
-      </div>
-    </BottomSheet>
-  );
-}
+import type { CharityRequest } from "@/lib/types";
 
 /** Red heads-up when the pickup window closes within three hours of now. */
 function urgency(r: CharityRequest): string | undefined {
@@ -250,7 +26,7 @@ function urgency(r: CharityRequest): string | undefined {
     : undefined;
 }
 
-function RequestCard({ r, onOpen }: { r: CharityRequest; onOpen: () => void }) {
+function RequestCard({ r, onOpen, selected, selecting }: { r: CharityRequest; onOpen: () => void; selected: boolean; selecting: boolean }) {
   const photo = photoFor(r.item_name, r.id);
   const today = dayKey(r.offer_start) === dayKey(new Date().toISOString());
   const name = r.item_name;
@@ -267,84 +43,174 @@ function RequestCard({ r, onOpen }: { r: CharityRequest; onOpen: () => void }) {
           : `${formatDate(r.offer_start)}, ${formatTime(r.offer_start)}`
       }
       price={`Qty ${r.quantity}`}
-      discountLabel="FREE"
-      onAdd={onOpen}
+      onOpen={onOpen}
+      selected={selected}
+      onAdd={selecting ? undefined : onOpen}
       addLabel={`Accept ${r.quantity} × ${name}`}
     />
   );
 }
 
-export default function CharityRequests() {
-  const { data, error, loading, reload, setData } = useLoad(() =>
-    api.charity.requests({}),
-  );
-  const [highlight, setHighlight] = useState<number | null>(null);
-  const [action, setAction] = useState<Action | null>(null);
+function Requests() {
+  const { data, error, loading, reload, setData } = useLoad(() => api.charity.requests({}));
+  const [openId, setOpenId] = useQueryId("offer");
+  const favorites = useFavorites();
+  const [tag, setTag] = useState<CategoryId | "all">("all");
+  const [favOnly, setFavOnly] = useState(false);
+  const [selecting, setSelecting] = useState(false);
+  const [selected, setSelected] = useState<Set<number>>(new Set());
+  const [bulk, setBulk] = useState<"selected" | "all" | null>(null);
 
-  // A notice can point at one offer: by hash when arriving from another page, by event when already here.
-  useEffect(() => {
-    const fromHash = Number(window.location.hash.replace("#request-", ""));
-    if (fromHash) setHighlight(fromHash);
-    const on = (e: Event) => setHighlight((e as CustomEvent<number>).detail);
-    window.addEventListener("charity:highlight", on);
-    return () => window.removeEventListener("charity:highlight", on);
-  }, []);
+  const items = useMemo(() => data?.items ?? [], [data]);
+  const tags = useMemo(() => {
+    const present = new Set(items.map((r) => categoryOf(r.item_name)));
+    return [...CATEGORIES.map((c) => ({ id: c.id, label: c.label })), { id: "other" as CategoryId, label: "Other" }].filter((t) => present.has(t.id));
+  }, [items]);
+  const visible = items.filter((r) => (tag === "all" || categoryOf(r.item_name) === tag) && (!favOnly || favorites.isFavorite(r.store.id)));
 
-  useEffect(() => {
-    if (highlight === null) return;
-    document
-      .getElementById(`request-${highlight}`)
-      ?.scrollIntoView({ block: "center" });
-  }, [highlight]);
-
-  function finished(id: number) {
-    setData((d) =>
-      d
-        ? {
-            ...d,
-            items: d.items.filter((x) => x.id !== id),
-            total: Math.max(0, d.total - 1),
-          }
-        : d,
-    );
+  function remove(ids: number[]) {
+    setData((d) => (d ? { ...d, items: d.items.filter((x) => !ids.includes(x.id)), total: Math.max(0, d.total - ids.length) } : d));
+    setSelected((cur) => new Set([...cur].filter((id) => !ids.includes(id))));
   }
 
+  function toggleSelecting() {
+    setSelecting((on) => !on);
+    setSelected(new Set());
+  }
+
+  function toggle(id: number) {
+    setSelected((cur) => {
+      const next = new Set(cur);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  const open = items.find((x) => x.id === openId) ?? null;
+  const chosen = bulk === "all" ? visible : visible.filter((r) => selected.has(r.id));
+
   return (
-    <CharityPage title="Requests">
-      <div className={styles.stack}>
-        <div>
-          {error ? (
-            <ErrorMessage message={error} onRetry={reload} />
-          ) : loading ? (
-            <CardSkeleton />
-          ) : !data?.items.length ? (
-            <EmptyState title="No offers right now">
-              Stores post free food here. Check back soon.
-            </EmptyState>
-          ) : (
-            <ul className={`listing-grid ${styles.grid}`}>
-              {data.items.map((r) => (
-                <li
-                  key={r.id}
-                  id={`request-${r.id}`}
-                  className={`${styles.gridItem} ${highlight === r.id ? styles.highlight : ""}`}
-                >
-                  <RequestCard
-                    r={r}
-                    onOpen={() => setAction({ kind: "accept", request: r })}
-                  />
-                </li>
-              ))}
-            </ul>
+    <CharityPage
+      title="Requests"
+    >
+      {items.length > 0 && (
+        <div className={styles.topBar}>
+          <Button variant="secondary" size="sm" onClick={toggleSelecting}>
+            {selecting ? "Done" : "Select"}
+          </Button>
+          {selecting && visible.length > 0 && (
+            <div className={styles.barRight} role="region" aria-label="Selected offers">
+              <p className={styles.barCount}>{selected.size} selected</p>
+              <div className={styles.barActions}>
+                <Button variant="ghost" size="sm" onClick={() => setSelected(new Set(visible.map((r) => r.id)))}>
+                  Select all
+                </Button>
+                {selected.size > 0 ? (
+                  <>
+                    <Button variant="ghost" size="sm" onClick={() => setSelected(new Set())}>
+                      Clear
+                    </Button>
+                    <Button size="sm" onClick={() => setBulk("selected")}>
+                      Accept selected
+                    </Button>
+                  </>
+                ) : (
+                  <Button size="sm" onClick={() => setBulk("all")}>
+                    Accept all
+                  </Button>
+                )}
+              </div>
+            </div>
           )}
         </div>
-              </div>
-      <RequestSheet
-        action={action}
-        onClose={() => setAction(null)}
-        onFinished={finished}
-        onDecline={(request) => setAction({ kind: "decline", request })}
+      )}
+      {items.length > 0 && (
+        <>
+          <div className="category-row" role="group" aria-label="Food types">
+            <CategoryTile label="All" icon={<CategoryIcon id="all" />} active={tag === "all"} onClick={() => setTag("all")} />
+            {tags.map((t) => (
+              <CategoryTile key={t.id} label={t.label} icon={<CategoryIcon id={t.id} />} active={tag === t.id} onClick={() => setTag(t.id)} />
+            ))}
+          </div>
+          <div className={styles.toolbar}>
+            <button type="button" className={styles.favChip} aria-pressed={favOnly} onClick={() => setFavOnly((v) => !v)}>
+              <Icon name="heart" size={18} />
+              Favorites
+            </button>
+          </div>
+        </>
+      )}
+      {error ? (
+        <div className={styles.narrow}>
+          <ErrorMessage message={error} onRetry={reload} />
+        </div>
+      ) : loading ? (
+        <CardSkeleton />
+      ) : !items.length ? (
+        <div className={styles.narrow}>
+          <EmptyState title="No offers right now">Stores post free food here. Check back soon.</EmptyState>
+        </div>
+      ) : !visible.length ? (
+        <div className={styles.narrow}>
+          <EmptyState
+            title="No offers here"
+            action={
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setTag("all");
+                  setFavOnly(false);
+                }}
+              >
+                Show all
+              </Button>
+            }
+          >
+            {favOnly ? "None of your favorite stores have offers in this type." : "Nothing in this type right now."}
+          </EmptyState>
+        </div>
+      ) : (
+        <ul className={`listing-grid ${styles.grid}`}>
+          {visible.map((r) => (
+            <li key={r.id} className={styles.gridItem}>
+              <RequestCard
+                r={r}
+                selecting={selecting}
+                selected={selecting && selected.has(r.id)}
+                onOpen={() => (selecting ? toggle(r.id) : setOpenId(r.id))}
+              />
+              {selecting && (
+                <span className={styles.checkbox} data-on={selected.has(r.id)} aria-hidden="true">
+                  {selected.has(r.id) && <Icon name="check" size={18} />}
+                </span>
+              )}
+              {favorites.isFavorite(r.store.id) && (
+                <span className={styles.favMark} title="Favorite store">
+                  <Icon name="heart" size={18} />
+                  <span className="sr-only">Favorite store</span>
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      <OfferPanel
+        request={open}
+        openId={openId}
+        onClose={() => setOpenId(null)}
+        onAccepted={(id) => remove([id])}
+        onDeclined={(id) => remove([id])}
       />
+      <BulkPanel offers={chosen} open={bulk !== null} onClose={() => setBulk(null)} onAccepted={remove} />
     </CharityPage>
+  );
+}
+
+export default function CharityRequests() {
+  return (
+    <Suspense>
+      <Requests />
+    </Suspense>
   );
 }
