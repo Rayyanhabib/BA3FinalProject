@@ -93,14 +93,38 @@ function Requests() {
   return (
     <CharityPage
       title="Requests"
-      actions={
-        items.length > 0 ? (
+    >
+      {items.length > 0 && (
+        <div className={styles.topBar}>
           <Button variant="secondary" size="sm" onClick={toggleSelecting}>
             {selecting ? "Done" : "Select"}
           </Button>
-        ) : undefined
-      }
-    >
+          {selecting && visible.length > 0 && (
+            <div className={styles.barRight} role="region" aria-label="Selected offers">
+              <p className={styles.barCount}>{selected.size} selected</p>
+              <div className={styles.barActions}>
+                <Button variant="ghost" size="sm" onClick={() => setSelected(new Set(visible.map((r) => r.id)))}>
+                  Select all
+                </Button>
+                {selected.size > 0 ? (
+                  <>
+                    <Button variant="ghost" size="sm" onClick={() => setSelected(new Set())}>
+                      Clear
+                    </Button>
+                    <Button size="sm" onClick={() => setBulk("selected")}>
+                      Accept selected
+                    </Button>
+                  </>
+                ) : (
+                  <Button size="sm" onClick={() => setBulk("all")}>
+                    Accept all
+                  </Button>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
       {items.length > 0 && (
         <>
           <div className="category-row" role="group" aria-label="Food types">
@@ -170,30 +194,6 @@ function Requests() {
             </li>
           ))}
         </ul>
-      )}
-      {selecting && visible.length > 0 && (
-        <div className={styles.bar} role="region" aria-label="Selected offers">
-          <p className={styles.barCount}>{selected.size} selected</p>
-          <div className={styles.barActions}>
-            <Button variant="ghost" size="sm" onClick={() => setSelected(new Set(visible.map((r) => r.id)))}>
-              Select all
-            </Button>
-            {selected.size > 0 ? (
-              <>
-                <Button variant="ghost" size="sm" onClick={() => setSelected(new Set())}>
-                  Clear
-                </Button>
-                <Button size="sm" onClick={() => setBulk("selected")}>
-                  Accept selected
-                </Button>
-              </>
-            ) : (
-              <Button size="sm" onClick={() => setBulk("all")}>
-                Accept all
-              </Button>
-            )}
-          </div>
-        </div>
       )}
       <OfferPanel
         request={open}
