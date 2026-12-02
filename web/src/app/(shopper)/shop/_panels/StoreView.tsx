@@ -21,7 +21,7 @@ export function StoreView({ id, mode, onClose }: { id: number; mode: "panel" | "
       {store.error && <ErrorMessage message={store.error} onRetry={store.reload} />}
       {s && photo && (
         <>
-          <div className={p.photo}>
+          <div className={p.photoWide}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={photo.path} alt={altFor(photo)} loading="lazy" />
           </div>
