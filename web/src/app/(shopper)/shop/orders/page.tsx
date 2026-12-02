@@ -69,7 +69,7 @@ function OrderCard({ o }: { o: ShopOrder }) {
       >
         <div className={s.orderTop}>
           <span className={s.orderCode}>{o.pickup_code}</span>
-          <StatusChip status={o.status} />
+          {o.status !== "reserved" && <StatusChip status={o.status} />}
         </div>
         <p className={s.orderTime}>
           {dayLabel(o.pickup_start)} {formatWindow(o.pickup_start, o.pickup_end)}

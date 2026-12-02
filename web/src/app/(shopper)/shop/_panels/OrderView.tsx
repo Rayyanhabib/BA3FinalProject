@@ -52,7 +52,7 @@ export function OrderView({ id, mode, onClose }: { id: number; mode: "panel" | "
       {order && (
         <>
           <div className={p.statusLine}>
-            <StatusChip status={order.status} />
+            {order.status !== "reserved" && <StatusChip status={order.status} />}
             <span className="muted">
               {formatDate(order.pickup_start)}, {formatWindow(order.pickup_start, order.pickup_end)}
             </span>
@@ -69,7 +69,7 @@ export function OrderView({ id, mode, onClose }: { id: number; mode: "panel" | "
             </div>
           ) : (
             <p className="muted" style={{ margin: 0 }}>
-              Pickup code <span className={s.codeSmall}>{order.pickup_code}</span>
+              Pickup code <span className={s.codePill}>{order.pickup_code}</span>
             </p>
           )}
 
