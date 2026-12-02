@@ -4,6 +4,7 @@ import { AppShell } from "@/components/AppShell";
 import { useCartDrawer } from "@/components/CartDrawer";
 import { RoleGuard } from "@/components/RoleGuard";
 import { Drawer } from "@/components/ui";
+import { ShopSearch } from "./shop/_home/ShopSearch";
 import { CartFooter, CartList, useCartModel } from "./shop/cart/CartPanel";
 
 function CartDrawerBody({ hide }: { hide: () => void }) {
@@ -22,7 +23,7 @@ function CartDrawer() {
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <AppShell role="shopper">
+    <AppShell role="shopper" search={<ShopSearch />}>
       <RoleGuard role="shopper">{children}</RoleGuard>
       <CartDrawer />
     </AppShell>

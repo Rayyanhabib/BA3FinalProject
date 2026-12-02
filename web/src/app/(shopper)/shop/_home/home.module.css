@@ -1,18 +1,10 @@
 /* Shopper home. Shared tokens only; ink text on every colored fill. */
 
 /* ---------- Top row ---------- */
-.top { display: grid; gap: var(--sp-3); grid-template-columns: 1fr auto; align-items: center; margin-bottom: var(--sp-4); }
-.where { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 48px; padding: 0 var(--sp-4); border: var(--outline); border-radius: var(--r-pill); background: var(--paper); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; justify-self: start; max-width: 100%; transition: transform var(--dur-fast) var(--ease); }
+.top { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; margin-bottom: var(--sp-4); }
+.where { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 48px; padding: 0 var(--sp-4); border: var(--outline); border-radius: var(--r-pill); background: var(--paper); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; max-width: 100%; transition: transform var(--dur-fast) var(--ease); }
 .where:active { transform: scale(0.97); }
 .whereText { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.search { min-width: 0; flex: 1; display: flex; align-items: center; gap: var(--sp-2); background: var(--paper); border: var(--outline); border-radius: var(--r-pill); padding: 0 var(--sp-4); min-height: 48px; }
-.search:focus-within { background: var(--role-2); }
-.search input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 1rem; min-height: 44px; color: var(--ink); padding: 0; box-shadow: none; outline: none; }
-.search input::placeholder { color: var(--ink-soft); }
-@media (min-width: 768px) {
-  .top { grid-template-columns: auto minmax(0, 1fr) auto; }
-  .where { grid-column: auto; }
-}
 
 .chip { flex: none; min-height: 44px; display: inline-flex; align-items: center; padding: 0 var(--sp-4); border-radius: var(--r-pill); border: 2px solid var(--ink); background: var(--paper); color: var(--ink); font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; transition: transform var(--dur-fast) var(--ease); }
 .chip:active { transform: scale(0.96); }

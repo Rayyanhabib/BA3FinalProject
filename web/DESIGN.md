@@ -1,4 +1,4 @@
-# Design guide: Make That Two!
+# Design guide: Make It Two!
 
 Words: **Playful, Approachable, Warmhearted.** Slogan: "Good for your wallet, great for the planet." (`SLOGAN` in `src/lib/brand.ts`). Launch market: Indiana, USD, English.
 
@@ -41,7 +41,8 @@ Type: Playpen Sans for nearly everything (headings 700 to 800, body 400, labels 
 | `Price` | `price`, `regular` | Uses `formatMoney`; struck regular price and a discount pill. |
 | `SectionHeader` | `title`, `seeAllHref?`, `onPrev?`, `onNext?`, `canPrev?`, `canNext?` | Title (700), small "See all" link in `--role-deep`, and two 36px round arrows (shown when `onPrev` or `onNext` is set). |
 | `Carousel` | `children`, `ariaLabel`, `title?`, `seeAllHref?`, `controlsRef?` | Scroll-snap track, hidden scrollbar, 16px gap and top padding (stickers are not clipped), swipe on phones. With `title` it renders a `SectionHeader` whose arrows scroll one card and enable from scroll position. `controlsRef` gives `{ prev, next }` for custom buttons. Each child is one ~220px slide. |
-| `CategoryTile` | `label`, `icon` (ReactNode), `active`, `onClick` | 76 x 96px tall tile; active = `--role` fill with 2px ink outline. Wrap in `<div className="category-row">`. |
+| `CategoryTile` | `label`, `icon` (ReactNode), `active`, `onClick` | 104 x 100px tile (same size for every tile; labels wrap to two lines, never truncate); active = `--role` fill with 2px ink outline. Wrap in `<div className="category-row">`. |
+| `SearchCombobox` | `value`, `onChange`, `onSubmit(value)`, `onSelect(suggestion)`, `suggestions` (`{ id, type: "food" \| "category" \| "store", label, hint? }[]`), `placeholder`, `ariaLabel` | Accessible combobox: pill input with clear button, grouped dropdown (Food, Categories, Stores, up to 8 rows), arrows, Enter, Escape, click outside, "No matches" row. Controlled: the page filters the suggestions. Pass it to `AppShell` as `search`. |
 | `Drawer` | `open`, `onClose`, `title`, `footer?`, children | Right-side panel (420 px on desktop, full screen on phones) with scrim; Escape, scrim and Close button close it; traps focus and locks page scroll. Header and optional `footer` (sticky bottom slot) stay fixed; the body scrolls on its own with no horizontal scroll. Layers: scrim and drawer 115, toasts 130. Short slide, off under reduced motion. |
 | `StatusChip` | `status`, `label` | Text plus fill; red is only for bad states. |
 | `EmptyState`, `ErrorMessage`, `Skeleton` | as before | Skeleton is a static block. |
@@ -49,7 +50,7 @@ Type: Playpen Sans for nearly everything (headings 700 to 800, body 400, labels 
 | `BottomSheet` | `open`, `onClose`, `title`, children | White sheet, ink outline. |
 | `StepHeader`, `Stepper`, `StickyActionBar`, `PageHeader`, `SuccessCheck` | as before | Stepper buttons use `--role`. |
 
-Layout parts (do not re-implement): `AppShell`, `AuthShell`, `TopBar`, `TabNav` (bottom bar on phones, left rail from 768 px; active tab is a `--role` pill with an ink outline), `Footer` (logo, slogan, sign-out links). The top bar has the logo, a cart icon (shopper) or bell (charity) and the profile menu; there is no search field in it.
+Layout parts (do not re-implement): `AppShell` (optional `search` slot: a node shown in the top bar between the logo and the icons, up to 560px wide; on phones it collapses to a magnifier button that opens a row under the bar), `AuthShell`, `TopBar`, `TabNav` (bottom bar on phones, left rail from 768 px; active tab is a `--role` pill with an ink outline), `Footer` (logo, slogan, sign-out links). The top bar has the logo, a cart icon (shopper) or bell (charity) and the profile menu; there is no search field in it.
 
 Cart drawer (`@/components/CartDrawer`, provider already mounted in `Providers`): `useCartDrawer()` returns `{ isOpen, show, hide }`. On the shopper side the top bar cart icon and the Cart tab call `show()` (their links to `/shop/cart` are the fallback). `CartDrawerProvider` holds state only; the shopper layout mounts `<Drawer open={isOpen} onClose={hide} title="Cart">` with the cart contents.
 

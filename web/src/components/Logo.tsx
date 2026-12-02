@@ -11,7 +11,7 @@ const MARK_COLORS: Record<MarkRole, { bg: string; soft: string }> = {
 };
 
 /**
- * Stacked wordmark: "Make", a tilted "That" pill, then "Two!" with a wavy underline.
+ * Stacked wordmark: "Make", a tilted "It" pill, then "Two!" with a wavy underline.
  * `size` is the font size in px (the wordmark is about 2.4 times as tall). `variant`: cream (on cream or white),
  * orange (on a role-colored fill) or ink (on ink). `href={null}` renders it without a link.
  */
@@ -20,7 +20,7 @@ export function Wordmark({ size = 40, variant = "cream" }: { size?: number; vari
   return (
     <span className={cls} style={{ ["--logo-size" as string]: `${size}px` }} role="img" aria-label={BRAND_NAME}>
       <span className="make" aria-hidden="true">Make</span>
-      <span className="that" aria-hidden="true">That</span>
+      <span className="pill" aria-hidden="true">It</span>
       <span className="two" aria-hidden="true">
         Two<i>!</i>
         <svg viewBox="0 0 200 14" preserveAspectRatio="none" focusable="false">

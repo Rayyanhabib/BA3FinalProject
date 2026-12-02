@@ -15,6 +15,8 @@ export { SectionHeader } from "./SectionHeader";
 export { Carousel } from "./Carousel";
 export type { CarouselControls } from "./Carousel";
 export { CategoryTile } from "./CategoryTile";
+export { SearchCombobox } from "./SearchCombobox";
+export type { SearchSuggestion, SuggestionType } from "./SearchCombobox";
 export { ListingCard } from "./ListingCard";
 
 type ButtonProps = {
