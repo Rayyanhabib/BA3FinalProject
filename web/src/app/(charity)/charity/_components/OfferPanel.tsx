@@ -7,24 +7,14 @@ import { altFor } from "@/lib/images";
 import { Button, Drawer, ErrorMessage, SuccessCheck, useToast } from "@/components/ui";
 import { photoFor } from "./photo";
 import { Confetti } from "./Confetti";
+import { PickupTimePicker } from "./PickupTimePicker";
+import { suggestTimes } from "./times";
 import { fromLocalInput, toLocalInput } from "./useLoad";
 import type { CharityRequest } from "@/lib/types";
 import styles from "./charity.module.css";
 
 /** Listings may carry a short description and a list of what a combo includes. */
 type WithDetails = { description?: string; includes?: string[] };
-
-/** Three quick picks inside the offer window: start, middle, and 30 minutes before the end. */
-function quickTimes(r: CharityRequest): { label: string; value: string }[] {
-  const s = new Date(r.offer_start).getTime();
-  const e = new Date(r.offer_end).getTime();
-  const picks = [
-    { label: "Start", t: s },
-    { label: "Middle", t: Math.round((s + e) / 2) },
-    { label: "Near the end", t: e - 30 * 60000 },
-  ];
-  return picks.filter((p) => p.t >= s && p.t <= e).map((p) => ({ label: p.label, value: toLocalInput(new Date(p.t).toISOString()) }));
-}
 
 /** Right-side panel for one offer: details, pickup time, then Accept (or decline). */
 export function OfferPanel({
@@ -61,7 +51,7 @@ export function OfferPanel({
 
   useEffect(() => {
     if (id !== null && r) {
-      setTime(toLocalInput(r.offer_start));
+      setTime(suggestTimes(r.offer_start, r.offer_end)[0].value);
       setError(null);
       setBusy(false);
       setDeclining(false);
@@ -196,24 +186,7 @@ export function OfferPanel({
                     </ul>
                   </>
                 )}
-                <div className="field" style={{ marginBottom: 0 }}>
-                  <label htmlFor="pickup-time">Your pickup time</label>
-                  <div className={styles.quick} role="group" aria-label="Quick picks">
-                    {quickTimes(r).map((q) => (
-                      <button key={q.label} type="button" className={styles.quickBtn} aria-pressed={time === q.value} onClick={() => setTime(q.value)}>
-                        {q.label}
-                      </button>
-                    ))}
-                  </div>
-                  <input
-                    id="pickup-time"
-                    type="datetime-local"
-                    value={time}
-                    min={toLocalInput(r.offer_start)}
-                    max={toLocalInput(r.offer_end)}
-                    onChange={(e) => setTime(e.target.value)}
-                  />
-                </div>
+                <PickupTimePicker start={r.offer_start} end={r.offer_end} value={time} onChange={setTime} />
               </>
             )}
           </div>
