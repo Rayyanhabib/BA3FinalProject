@@ -453,11 +453,14 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--role-deep); wi
 .steps li[data-state="current"] .step-label { color: var(--ink); font-weight: 700; }
 
 /* ---------- Stepper ---------- */
-.stepper { display: flex; width: 10rem; max-width: 100%; margin-inline: auto; justify-content: space-between; align-items: center; gap: var(--sp-1); background: var(--paper); border: var(--outline); border-radius: var(--r-pill); padding: var(--sp-1); }
-.stepper button { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--role); color: var(--ink); font: inherit; font-size: 1.4rem; font-weight: 800; line-height: 1; cursor: pointer; transition: transform var(--dur-fast) var(--ease); }
+/* Fixed size so steppers in a list line up exactly: md 128 px wide with 40 px buttons, sm 112 px with 32 px buttons. */
+.stepper { --sb: 40px; display: inline-grid; grid-template-columns: var(--sb) minmax(0, 1fr) var(--sb); align-items: center; flex: none; box-sizing: border-box; width: 128px; max-width: 100%; margin: 0; justify-self: end; background: var(--paper); border: var(--outline); border-radius: var(--r-pill); padding: 2px; }
+.stepper-sm { --sb: 32px; width: 112px; }
+.stepper button { width: var(--sb); height: var(--sb); border-radius: 50%; border: 0; background: var(--role); color: var(--ink); font: inherit; font-size: 1.25rem; font-weight: 800; line-height: 1; cursor: pointer; padding: 0; display: grid; place-items: center; transition: transform var(--dur-fast) var(--ease); }
 .stepper button:active:not(:disabled) { transform: scale(0.9); }
 .stepper button:disabled { background: var(--line); color: var(--ink-soft); cursor: not-allowed; }
-.stepper output { flex: 1; min-width: 40px; text-align: center; font-size: 1.2rem; font-weight: 800; }
+.stepper output { min-width: 2ch; text-align: center; font-size: 1.1rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.stepper-sm output { font-size: 1rem; }
 
 /* ---------- Sticky action bar (price and main action), sits above the tab bar ---------- */
 .action-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; background: var(--paper); border-top: 1px solid var(--line); padding: var(--sp-3) var(--sp-4) calc(var(--sp-3) + var(--safe-bottom)); }

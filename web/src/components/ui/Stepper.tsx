@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 
-/** Quantity stepper: minus, value, plus. Both buttons are 44 px. */
+/** Quantity stepper: minus, value, plus. Fixed size: `size` "md" is 128 px wide (40 px buttons), "sm" 112 px (32 px buttons, for carts and lists). */
 export function Stepper({
   value,
   onChange,
@@ -10,6 +10,7 @@ export function Stepper({
   max = 99,
   label = "Quantity",
   disabled,
+  size = "md",
 }: {
   value: number;
   onChange: (value: number) => void;
@@ -17,10 +18,11 @@ export function Stepper({
   max?: number;
   label?: string;
   disabled?: boolean;
+  size?: "md" | "sm";
 }) {
   const id = useId();
   return (
-    <div className="stepper" role="group" aria-label={label}>
+    <div className={`stepper${size === "sm" ? " stepper-sm" : ""}`} role="group" aria-label={label}>
       <button type="button" aria-label={`Decrease ${label.toLowerCase()}`} disabled={disabled || value <= min} onClick={() => onChange(value - 1)}>
         −
       </button>

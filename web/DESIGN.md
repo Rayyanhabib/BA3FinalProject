@@ -50,7 +50,7 @@ Type: Playpen Sans for nearly everything (headings 700 to 800, body 400, labels 
 | `EmptyState`, `ErrorMessage`, `Skeleton` | as before | Skeleton is a static block. |
 | `ToastProvider`, `useToast()` | `show(message, { tone, ms })` | Top right below the top bar (full width on phones), stacks down, above the drawer. |
 | `BottomSheet` | `open`, `onClose`, `title`, children | White sheet, ink outline. |
-| `StepHeader`, `Stepper`, `StickyActionBar`, `PageHeader`, `SuccessCheck` | as before | Stepper buttons use `--role`. |
+| `StepHeader`, `Stepper` (also `size`: "md" 128 px wide, "sm" 112 px for lists; fixed so every stepper lines up), `StickyActionBar`, `PageHeader`, `SuccessCheck` | as before | Stepper buttons use `--role`. |
 
 Layout parts (do not re-implement): `AppShell` (optional `search` slot: a node shown in the top bar between the logo and the icons, up to 560px wide; on phones it collapses to a magnifier button that opens a row under the bar), `AuthShell`, `TopBar`, `TabNav` (bottom bar on phones, left rail from 768 px; active tab is a `--role` pill with an ink outline), `Footer` (logo, slogan, sign-out links). The top bar has the logo, a cart icon (shopper) or bell (charity) and the profile menu; there is no search field in it.
 
