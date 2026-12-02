@@ -11,6 +11,8 @@ export { Star } from "./Star";
 export type { StarKind } from "./Star";
 export { DiscountSticker } from "./DiscountSticker";
 export { Drawer } from "./Drawer";
+export { SegmentedControl } from "./SegmentedControl";
+export type { SegmentOption } from "./SegmentedControl";
 export { CountUp } from "./CountUp";
 export { useAddFeedback } from "./useAddFeedback";
 export { SectionHeader } from "./SectionHeader";
@@ -25,14 +27,16 @@ type ButtonProps = {
   variant?: "primary" | "secondary" | "ghost" | "danger";
   /** Full width. */
   block?: boolean;
+  /** Shrink to the label (no minimum width), for toolbar controls such as Filters. */
+  fit?: boolean;
   size?: "md" | "sm";
   children: React.ReactNode;
   href?: string;
 } & React.ButtonHTMLAttributes<HTMLButtonElement>;
 
 /** Round button, ink outline, at least 48 px tall (sm is 44 px), with a press state. Primary is filled with the role color. Pass `href` to render a link that looks the same. */
-export function Button({ variant = "primary", block, size = "md", href, children, className = "", type = "button", ...rest }: ButtonProps) {
-  const cls = `btn btn-${variant}${block ? " btn-block" : ""}${size === "sm" ? " btn-sm" : ""} ${className}`.trim();
+export function Button({ variant = "primary", block, fit, size = "md", href, children, className = "", type = "button", ...rest }: ButtonProps) {
+  const cls = `btn btn-${variant}${block ? " btn-block" : ""}${fit ? " btn-fit" : ""}${size === "sm" ? " btn-sm" : ""} ${className}`.trim();
   if (href) {
     return (
       <Link href={href} className={cls}>
