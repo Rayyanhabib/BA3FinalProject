@@ -263,6 +263,10 @@ export interface ShopListing {
   in_cart?: number;
   region?: string;
   currency?: "USD" | "VND";
+  /** One or two plain sentences about the item. */
+  description?: string;
+  /** What a combo, box or pair contains, for example ["2 croissants", "1 muffin"]. */
+  includes?: string[];
 }
 export interface ShopListingParams extends ListParams {
   q?: string;

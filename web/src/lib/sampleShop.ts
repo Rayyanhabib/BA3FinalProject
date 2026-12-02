@@ -87,7 +87,7 @@ function listing(
 }
 
 // Higher id = listed more recently. Indiana prices are cents; Ho Chi Minh City prices are whole dong.
-export const SAMPLE_LISTINGS: ShopListing[] = [
+const BASE_LISTINGS: ShopListing[] = [
   listing(88, "Butter croissant", "bread", 4, 350, 175, 6),
   listing(89, "Sourdough loaf", "bread", 4, 700, 490, 4, { late: true }),
   listing(90, "Turkey sandwich", "sticky", 5, 800, 480, 5),
@@ -178,6 +178,75 @@ export const SAMPLE_LISTINGS: ShopListing[] = [
   listing(105, "Roast chicken half", "rice", 13, 120000, 72000, 3, { image: "rotisserie-chickens" }),
   listing(106, "Dragon fruit and mango cup", "dessert", 13, 55000, 33000, 6, { image: "dragon-fruit-mango", late: true }),
 ];
+
+// Short descriptions for some listings, and what each combo, box or pair contains.
+const DESCRIPTIONS: Record<number, string> = {
+  88: "Flaky and buttery, baked this morning.",
+  89: "A tangy loaf with a crisp crust. Good for toast tomorrow.",
+  91: "Roast chicken with potatoes and green beans.",
+  92: "A mix of the day's pastries, boxed to share.",
+  95: "Rotini with cucumber, tomato and a light Italian dressing.",
+  96: "A croissant filled with ham and melted cheese.",
+  270: "Moist muffins with whole blueberries.",
+  273: "Soft rolls, great for a family dinner.",
+  203: "Sliced turkey and swiss on a toasted roll.",
+  206: "A ham sandwich with chips and a cookie.",
+  209: "A medium pizza with garlic knots and a side salad.",
+  211: "Creamy baked macaroni, packed in a tray.",
+  214: "Two almond croissants with a light sugar glaze.",
+  216: "Four eclairs filled with cream and topped with chocolate.",
+  221: "Spaghetti with marinara, garlic bread and a side salad.",
+  226: "Six chewy plain bagels, sliced on request.",
+  229: "Cut melon, grapes and berries.",
+  234: "Layered lasagna with garlic bread.",
+  245: "A whole rotisserie chicken, seasoned and still warm.",
+  250: "A crusty loaf baked with a long, slow rise.",
+  255: "Spaghetti and meatballs in a rich tomato sauce.",
+  259: "Six lemon bars with a buttery shortbread base.",
+  261: "A turkey sub with chips and a drink.",
+  97: "A crisp baguette with pork, pickled carrot and herbs.",
+  99: "Grilled pork over broken rice with pickles and fish sauce.",
+  101: "Sticky rice in three flavors with toppings.",
+  103: "Fresh rolls with shrimp, herbs and a peanut dip.",
+};
+
+const INCLUDES: Record<string, string[]> = {
+  "Assorted pastry box": ["2 croissants", "1 danish", "1 muffin"],
+  "Breakfast pastry box": ["2 croissants", "1 muffin", "1 danish"],
+  "Morning pastry box": ["2 croissants", "1 scone", "1 muffin"],
+  "Fruit danish pair": ["2 fruit danishes"],
+  "Blueberry muffins (4)": ["4 blueberry muffins"],
+  "Blueberry muffin box (4)": ["4 blueberry muffins"],
+  "Dinner rolls (12)": ["12 dinner rolls"],
+  "Ham sandwich lunch combo": ["Ham sandwich", "chips", "cookie"],
+  "Cheese pizza slices (4)": ["4 cheese pizza slices"],
+  "Cheese pizza slices (3)": ["3 cheese pizza slices"],
+  "Pizza dinner combo": ["Medium pizza", "garlic knots", "side salad"],
+  "Rotisserie chicken half": ["Half a chicken", "1 side"],
+  "Almond croissant pair": ["2 almond croissants"],
+  "Lemon tart pair": ["2 lemon tarts"],
+  "Berry tart pair": ["2 berry tarts"],
+  "Cinnamon scone pair": ["2 cinnamon scones"],
+  "Chocolate eclair box (4)": ["4 chocolate eclairs"],
+  "Pasta dinner combo": ["Spaghetti", "garlic bread", "side salad"],
+  "Lasagna plate combo": ["Lasagna", "garlic bread"],
+  "Plain bagels (6)": ["6 plain bagels"],
+  "Lemon bar box (6)": ["6 lemon bars"],
+  "Turkey sub sandwich combo": ["Turkey sub", "chips", "drink"],
+  "Steamed pork buns (2)": ["2 steamed pork buns"],
+  "Fresh spring rolls (4)": ["4 fresh spring rolls"],
+  "Roast chicken half": ["Half a chicken", "1 side"],
+  "Chicken rice box": ["Chicken", "rice", "pickled vegetables"],
+  "Sticky rice box": ["Sticky rice", "toppings"],
+};
+
+const withDetails = (l: ShopListing): ShopListing => ({
+  ...l,
+  description: DESCRIPTIONS[l.id],
+  includes: INCLUDES[l.item_name],
+});
+
+export const SAMPLE_LISTINGS: ShopListing[] = BASE_LISTINGS.map(withDetails);
 
 export const SAMPLE_CATEGORIES: Omit<Category, "count">[] = [
   { key: "bread", label: "Bread and pastry" },
