@@ -27,6 +27,7 @@ export function Drawer({
 }) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
   // Sequencing: wait ~80 ms after the press so the press animation reads first, then show the shell; mount the heavy
   // content in a transition once the slide-in has started, so it does not block the animation.
   const [shell, setShell] = useState(false);
@@ -48,6 +49,33 @@ export function Drawer({
       cancelAnimationFrame(raf);
     };
   }, [open]);
+
+  // Dev-only safety net: warn once per check if something sticks out of the body's right edge.
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production" || !content) return;
+    const check = () => {
+      const body = bodyRef.current;
+      if (!body) return;
+      const limit = body.getBoundingClientRect().right + 1;
+      const bad = new Set<string>();
+      body.querySelectorAll<HTMLElement>("*").forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (!r.width || r.right <= limit) return;
+        // Content inside its own scroll or clip container is allowed to extend.
+        for (let p = el.parentElement; p && p !== body; p = p.parentElement) {
+          if (getComputedStyle(p).overflowX !== "visible") return;
+        }
+        bad.add(el.tagName.toLowerCase() + (el.className && typeof el.className === "string" ? "." + el.className.trim().split(/\s+/).join(".") : ""));
+      });
+      if (bad.size) console.warn("Drawer content sticks out on the right:", [...bad].slice(0, 10).join(", "));
+    };
+    const t = window.setTimeout(check, 350);
+    window.addEventListener("resize", check);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener("resize", check);
+    };
+  }, [content]);
 
   useEffect(() => {
     if (!shell) return;
@@ -95,7 +123,7 @@ export function Drawer({
             Close
           </button>
         </div>
-        <div className="drawer-body">{content ? children : null}</div>
+        <div className="drawer-body" ref={bodyRef}>{content ? children : null}</div>
         {footer && content && <div className="drawer-footer">{footer}</div>}
       </div>
     </div>,

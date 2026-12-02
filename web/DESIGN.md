@@ -50,7 +50,7 @@ Type: Playpen Sans for nearly everything (headings 700 to 800, body 400, labels 
 | `EmptyState`, `ErrorMessage`, `Skeleton` | as before | Skeleton is a static block. |
 | `ToastProvider`, `useToast()` | `show(message, { tone, ms })` | Top right below the top bar (full width on phones), stacks down, above the drawer. |
 | `BottomSheet` | `open`, `onClose`, `title`, children | White sheet, ink outline. |
-| `StepHeader`, `Stepper`, `StickyActionBar`, `PageHeader`, `SuccessCheck` | as before | Stepper buttons use `--role`. |
+| `StepHeader`, `Stepper` (also `size`: "md" 128 px wide, "sm" 112 px for lists; fixed so every stepper lines up; the number is a typeable input: digits only, commits on Enter or blur clamped to `min`/`max` and calls `onChange`, empty or invalid reverts, Escape reverts, Up and Down change by 1), `StickyActionBar`, `PageHeader`, `SuccessCheck` | as before | Stepper buttons use `--role`. |
 
 Layout parts (do not re-implement): `AppShell` (optional `search` slot: a node shown in the top bar between the logo and the icons, up to 560px wide; on phones it collapses to a magnifier button that opens a row under the bar), `AuthShell`, `TopBar`, `TabNav` (bottom bar on phones, left rail from 768 px; active tab is a `--role` pill with an ink outline), `Footer` (logo, slogan, sign-out links). The top bar has the logo, a cart icon (shopper) or bell (charity) and the profile menu; there is no search field in it.
 
@@ -83,6 +83,10 @@ Short (120 to 300 ms, `--ease`), purposeful, all off under `prefers-reduced-moti
 | Skeleton | Soft pulse (opacity 0.6 to 1). |
 | Sticker | Wiggles once (12deg to 16deg and back) when a card is hovered. |
 | `CountUp` | `value`, `format?`, `duration?` (ms, default 800): counts up once when first scrolled into view; shows the final number at once under reduced motion. Use for stat tiles. |
+
+## Panels never overflow
+
+`Drawer` guards its content in shared CSS: `.drawer`, `.drawer-body`, `.drawer-footer` clip horizontally; everything in the body gets `box-sizing: border-box`, `min-width: 0` and `max-width: 100%`; images, video and svg never exceed their box and keep `height: auto` (or `object-fit: cover` inside a fixed `aspect-ratio`); text wraps (`overflow-wrap: anywhere`; one-line titles use ellipsis); tables and code scroll inside their own box; carousels scroll inside the drawer width; `.listing-card` and `.lcard` become fluid; `.listing-grid` becomes auto-fill columns. On phones the drawer is full screen. In development a `console.warn` lists any element that still sticks out of the body (checked after opening and on resize). Page code should still avoid pixel widths wider than about 380px inside panels.
 
 ## Rules
 

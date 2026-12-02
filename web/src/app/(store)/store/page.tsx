@@ -95,7 +95,7 @@ export default function StoreHome() {
                     <p className={styles.meta}>
                       {o.lines.map((l) => `${l.quantity} × ${l.item_name}`).join(", ")} · {formatWindow(o.pickup_start, o.pickup_end)}
                     </p>
-                    <span className={styles.code}>{o.pickup_code}</span>
+                    <span className={styles.code}><span className={styles.codeText}>{o.pickup_code}</span></span>
                   </div>
                 </li>
               ))}

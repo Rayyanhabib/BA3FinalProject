@@ -212,15 +212,14 @@ function Register() {
         </div>
       </div>
       {count > 0 && (
-        <StickyActionBar price={formatMoney(total)} note={`${count} item${count === 1 ? "" : "s"}`}>
-          <Button onClick={complete} disabled={busy}>{busy ? "Sending…" : "Complete sale"}</Button>
+        <StickyActionBar price={<span className={styles.barInfo}>{formatMoney(total)}</span>} note={<span className={styles.barInfo}>{`${count} item${count === 1 ? "" : "s"}`}</span>}>
+          <span data-role="store"><Button onClick={complete} disabled={busy}>{busy ? "Sending…" : "Complete sale"}</Button></span>
         </StickyActionBar>
       )}
-      <div className="action-spacer" />
     </div>
   );
 }
 
 export default function RegisterPage() {
-  return <ConnectedOnly title="Register">{() => <Register />}</ConnectedOnly>;
+  return <ConnectedOnly title="Register" tabs={false}>{() => <Register />}</ConnectedOnly>;
 }

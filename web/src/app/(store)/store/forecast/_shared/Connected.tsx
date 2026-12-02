@@ -20,10 +20,13 @@ const TABS = [
 export function ConnectedOnly({
   title,
   subtitle,
+  tabs = true,
   children,
 }: {
   title: string;
   subtitle?: string;
+  /** Show the Forecast, Suggestions, Insights and Upload tabs. Off for pages outside the Forecast group. */
+  tabs?: boolean;
   children: (storeId: number) => React.ReactNode;
 }) {
   const { user, loading } = useSession();
@@ -54,7 +57,7 @@ export function ConnectedOnly({
   }
   return (
     <div className={styles.page}>
-      <nav aria-label="Connected store sections" className={styles.navWrap}>
+      {tabs && <nav aria-label="Connected store sections" className={styles.navWrap}>
         <ul className={styles.subnav}>
           {TABS.map((t) => (
             <li key={t.href}>
@@ -64,7 +67,7 @@ export function ConnectedOnly({
             </li>
           ))}
         </ul>
-      </nav>
+      </nav>}
       <PageHeader title={title} subtitle={subtitle} />
       {children(user.store_id)}
     </div>

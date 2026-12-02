@@ -110,7 +110,7 @@ function OrderPanel({ order, waiting, onClose, onPickedUp }: { order: StoreOrder
           <strong>{formatMoney(order.total_vnd)}</strong>
           {order.status !== "reserved" && <StatusChip status={order.status} />}
         </div>
-        <p style={{ margin: 0 }}>Pickup code<br /><span className={`${styles.code} ${styles.codeBig}`}>{order.pickup_code}</span></p>
+        <p style={{ margin: 0 }}>Pickup code<br /><span className={`${styles.code} ${styles.codeBig}`}><span className={styles.codeText}>{order.pickup_code}</span></span></p>
         <ul className={styles.includeList}>
           {order.lines.map((l, i) => (
             <li key={`${l.item_name}-${i}`}>
@@ -146,7 +146,7 @@ function OrderRow({ o, onOpen, withTotal }: { o: StoreOrder; onOpen: () => void;
         <p className={styles.rowName}>{o.shopper_name}</p>
         <p className={styles.meta}>{summary(o)}{withTotal ? ` · ${formatMoney(o.total_vnd)}` : ""}</p>
         {o.status === "reserved" && <p className={styles.meta}>Pickup {formatWindow(o.pickup_start, o.pickup_end)}</p>}
-        <span className={styles.code}>{o.pickup_code}</span>
+        <span className={styles.code}><span className={styles.codeText}>{o.pickup_code}</span></span>
       </div>
       {o.status !== "reserved" && <StatusChip status={o.status} />}
     </li>
