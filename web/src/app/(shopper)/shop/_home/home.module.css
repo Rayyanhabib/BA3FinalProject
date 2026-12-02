@@ -56,3 +56,6 @@
   .lane :global(.section-arrows) { display: none; }
   .lane :global(.section-header-main) { flex-wrap: wrap; row-gap: 0; }
 }
+
+.stacked + .stacked { margin-top: var(--sp-2); }
+.lane :global(.lcard-meta) { color: var(--ink-soft); font-weight: 500; }
