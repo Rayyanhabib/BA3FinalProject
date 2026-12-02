@@ -73,7 +73,7 @@ export interface Item {
 export type ItemInput = Pick<Item, "name" | "category" | "regular_price_vnd">;
 export type ItemPatch = Partial<ItemInput & { active: boolean }>;
 
-export type ListingStatus = "active" | "sold_out" | "expired" | "cancelled";
+export type ListingStatus = "active" | "paused" | "sold_out" | "expired" | "cancelled";
 export interface StoreListing {
   id: number;
   item_id: number;
@@ -89,6 +89,10 @@ export interface StoreListing {
   reserved_units: number;
   region?: string;
   currency?: "USD" | "VND";
+  /** One or two plain sentences about the item (up to 140 characters). */
+  description?: string;
+  /** What a combo, box or pair contains, for example ["2 croissants", "1 muffin"]. */
+  includes?: string[];
 }
 export interface ListingInput {
   item_id: number;
@@ -96,12 +100,16 @@ export interface ListingInput {
   price_vnd: number;
   pickup_start: string;
   pickup_end: string;
+  description?: string;
+  includes?: string[];
 }
 export interface ListingPatch {
   quantity?: number;
   price_vnd?: number;
   pickup_end?: string;
-  status?: "cancelled";
+  status?: "cancelled" | "paused" | "active";
+  description?: string;
+  includes?: string[];
 }
 export interface ModeResponse {
   store_mode: StoreMode;

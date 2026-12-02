@@ -320,6 +320,8 @@ export const sampleStoreListings: StoreListing[] = SAMPLE_LISTINGS.filter((l) =>
   reserved_units: RESERVED[l.id] ?? 0,
   region: l.region,
   currency: l.currency,
+  description: l.description,
+  includes: l.includes,
 }));
 
 function order(id: number, code: string, status: StoreOrder["status"], shopper: string, lines: [string, number, number][], end = PICKUP_END): StoreOrder {
