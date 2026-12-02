@@ -56,8 +56,8 @@
 .listCol { min-width: 0; }
 .listCol > :first-child { margin-top: 0; }
 .codeLabel { display: block; font-size: 1.25rem; font-weight: 700; margin-bottom: var(--sp-2); }
-input.codeInput { width: 100%; max-width: 320px; margin: 0; min-height: 72px; text-align: center; font-family: ui-monospace, Consolas, monospace; font-size: 2.25rem; font-weight: 700; letter-spacing: 0.3em; padding: var(--sp-3) 0 var(--sp-3) 0.3em; text-transform: uppercase; }
-input.codeInput::placeholder { letter-spacing: 0.3em; color: var(--line); }
+input.codeInput { width: 100%; max-width: 320px; margin: 0; min-height: 72px; text-align: center; font-family: ui-monospace, Consolas, monospace; font-size: clamp(1.25rem, 5vw, 1.75rem); font-weight: 700; letter-spacing: 0.12em; padding: var(--sp-3) 0 var(--sp-3) 0.12em; text-transform: uppercase; }
+input.codeInput::placeholder { letter-spacing: 0.12em; color: var(--line); }
 .success { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); padding: var(--sp-4) 0; }
 .success h2 { margin: 0; }
 
@@ -145,8 +145,8 @@ input.codeInput::placeholder { letter-spacing: 0.3em; color: var(--line); }
 .grid :global(.lcard-photo) img, .preview :global(.lcard-photo) img { position: absolute; inset: 0; }
 
 /* Order codes: bold, easy to read and copy */
-.code { display: inline-block; margin: var(--sp-1) 0 0; padding: 2px var(--sp-3); border: var(--outline); border-radius: var(--r-pill); background: var(--role-2); font-family: ui-monospace, Consolas, monospace; font-size: 1.125rem; font-weight: 800; letter-spacing: 0.18em; user-select: all; }
-.codeBig { font-size: 1.75rem; padding: var(--sp-1) var(--sp-5); }
+.code { display: block; width: fit-content; max-width: 100%; margin: var(--sp-2) 0 0; padding: 8px 20px; border: var(--outline); border-radius: var(--r-pill); background: var(--role-2); font-family: ui-monospace, Consolas, monospace; font-size: clamp(1.25rem, 5vw, 1.75rem); font-weight: 800; letter-spacing: 0.12em; line-height: 1.2; white-space: nowrap; user-select: all; }
+.codeBig { margin-top: var(--sp-1); }
 
 /* Donation cards: status chip top right, photo left, one-line text */
 .rowsDon { grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); grid-auto-rows: 1fr; }
