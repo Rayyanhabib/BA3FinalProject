@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { formatWindow } from "@/lib/format";
@@ -30,6 +31,7 @@ function Stat({ href, value, label, loading }: { href: string; value: number | n
 
 export default function StoreHome() {
   const { user } = useSession();
+  const router = useRouter();
   const listings = useLoad(() => api.store.listings({ status: "active" }));
   const orders = useLoad(() => api.store.orders({ status: "reserved" }));
   const donations = useLoad(() => api.store.donations({}));
@@ -81,9 +83,9 @@ export default function StoreHome() {
       ) : !waiting.length ? (
         <EmptyState title="Nothing waiting" />
       ) : (
-        <ul className={styles.rows}>
+        <ul className={`${styles.rows} ${styles.wide}`}>
           {waiting.slice(0, 3).map((o) => (
-            <li key={o.id} className={styles.row}>
+            <li key={o.id} className={styles.row} role="button" tabIndex={0} onClick={() => router.push(`/store/orders?order=${o.id}`)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), router.push(`/store/orders?order=${o.id}`))}>
               <div className={styles.rowMain}>
                 <p className={styles.rowName}>{o.shopper_name}</p>
                 <p className={styles.meta}>
@@ -109,13 +111,13 @@ export default function StoreHome() {
       ) : (
         <div className={styles.grid}>
           {active.slice(0, 3).map((l) => (
-            <StoreListingCard key={l.id} listing={l} />
+            <StoreListingCard key={l.id} listing={l} onOpen={() => router.push(`/store/listings?listing=${l.id}`)} />
           ))}
         </div>
       )}
 
       {!connected && (
-        <div style={{ marginTop: "var(--sp-8)" }}>
+        <div className={styles.mid} style={{ marginTop: "var(--sp-8)" }}>
           <Card tone="soft" title="Forecast your leftovers" footer={<Button variant="secondary" href="/store/settings">See how</Button>}>
             <p>Share your sales to see what is likely to be left over.</p>
           </Card>

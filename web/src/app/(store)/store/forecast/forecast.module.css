@@ -8,6 +8,7 @@
 .day[aria-pressed="true"] small { color: var(--ink); }
 @media (min-width: 768px) { .days { margin: 0; padding-left: 0; padding-right: 0; flex-wrap: wrap; overflow: visible; } }
 
+.summaryWrap { max-width: 560px; }
 .summary { display: grid; gap: var(--sp-3); }
 .summary h2 { margin: 0; font-size: 1rem; font-weight: 700; color: var(--ink); }
 .big { margin: 0; font-size: clamp(1.5rem, 6vw, 2.25rem); line-height: 1.15; font-weight: 800; }
@@ -18,8 +19,7 @@
 .pair b { display: block; font-size: 1.5rem; line-height: 1.2; }
 .pair span { font-size: 0.875rem; }
 
-.grid { display: grid; gap: var(--sp-4); grid-template-columns: 1fr; margin: 0; padding: 0; list-style: none; }
-@media (min-width: 640px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.grid { display: grid; gap: var(--sp-4); grid-template-columns: repeat(auto-fill, minmax(240px, 300px)); justify-content: start; margin: 0; padding: 0; list-style: none; }
 .dim { opacity: 0.55; pointer-events: none; }
 .item { display: block; width: 100%; padding: 12px; text-align: left; font: inherit; color: inherit; background: var(--paper); border: var(--outline); border-radius: var(--r-card); overflow: hidden; cursor: pointer; transition: transform var(--dur-fast) var(--ease); }
 .item:active { transform: scale(0.98); }
