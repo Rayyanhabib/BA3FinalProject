@@ -10,8 +10,8 @@ const KEYWORDS: [RegExp, ImageTag][] = [
   [/pizza/, "pizza"],
   [/croissant|sung bo/, "pastry"],
   [/\bga\b|chicken/, "rotisserie"],
-  [/bread|banh|loaf|loaves|sourdough|baguette|roll|bunb/, "bread"],
-  [/sandwich|subb|wrap/, "sandwich"],
+  [/bread|banh|loaf|loaves|sourdough|baguette|roll|bun/, "bread"],
+  [/sandwich|sub|wrap/, "sandwich"],
   [/muffin|cookie|cake|pastr|danish|donut|doughnut/, "pastry"],
 ];
 
