@@ -35,7 +35,7 @@ Type: Playpen Sans for nearly everything (headings 700 to 800, body 400, labels 
 | `Star` | `kind` "burst8" \| "star9", `color`, `size`, `className` | Decorative, ink outline. A few per screen, never a pattern wall. |
 | `DiscountSticker` | `label` ("-50%"), `size` | Tilted 8-point sticker in `--role`, sitting 14px outside the top right corner of a `position: relative` parent (do not clip it). |
 | `ListingCard` | `photo`, `photoAlt`, `name`, `shop`, `warning`, `price`, `comparePrice`, `discountLabel`, `onAdd`, `addLabel`, `href`, `meta`, `selected`, `onOpen` | Fixed slots: photo 4:3, name, shop, warning row (30 px reserved), price and round + button. Strings are pre-formatted. All cards are paper with an ink outline; the background turns `--role-2` on hover, focus and `selected`. Wrap in `<div className="listing-grid">` (2, 3 or 4 columns). |
-| `Button` | `variant` primary \| secondary \| ghost \| danger, `block`, `size` md \| sm, `href` | Round, ink outline, fixed width (md 12rem, sm 8rem, max 100%), label centered on one line. `block` centers the button on its own row; it never stretches. Primary is filled with `--role`. |
+| `Button` | `variant` primary \| secondary \| ghost \| danger, `block`, `size` md \| sm, `href` | Round, ink outline, fixed height, minimum width (md 12rem, sm 8rem) that grows to fit the label (1.25rem side padding, never truncated, max 100%), label centered on one line. `block` centers the button on its own row; it never stretches. Primary is filled with `--role`. |
 | `Card` | `title`, `footer`, `tone` plain \| soft \| accent, `as`, `interactive` | Paper, 1px `--line` border, soft shadow, 22px radius. `interactive` adds the hover lift and role tint. |
 | `Tile` | `title`, `href`, `role`, `image`, `imageAlt`, children | Outlined block; `role` fills it with that role color. |
 | `Price` | `price`, `regular` | Uses `formatMoney`; struck regular price and a discount pill. |
@@ -66,7 +66,19 @@ Open-a-panel cards: `onOpen` on `ListingCard` or `Card` makes the whole card a b
 
 ## Motion
 
-Only press states (buttons, tabs, add button) and the sticker tilt on card hover. No page transitions, nothing animates on load. Everything is off under `prefers-reduced-motion`.
+Short (120 to 300 ms, `--ease`), purposeful, all off under `prefers-reduced-motion`. No page transitions; nothing animates on load except skeleton blocks while loading.
+
+| What | How |
+|---|---|
+| Press | Buttons, tabs, round buttons shrink slightly on press. |
+| Add to cart | `ListingCard` + button pops and shows a check for 0.9 s. For other buttons call `useAddFeedback()` (`{ added, flash }`) and set `data-added={added ? "true" : undefined}`; class `add-feedback` gives the pop. |
+| Cart and bell badge | `Badge` (`@/components/Badge`, prop `count`) bumps 1 to 1.25 to 1 when the count changes. |
+| Toasts | Slide in from the right, fade out before removal. |
+| Drawer and sheet | Drawer slides in; the scrim fades in. |
+| Tabs, category tiles | Active fill and border color transition. |
+| Skeleton | Soft pulse (opacity 0.6 to 1). |
+| Sticker | Wiggles once (12deg to 16deg and back) when a card is hovered. |
+| `CountUp` | `value`, `format?`, `duration?` (ms, default 800): counts up once when first scrolled into view; shows the final number at once under reduced motion. Use for stat tiles. |
 
 ## Rules
 

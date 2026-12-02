@@ -11,6 +11,8 @@ export { Star } from "./Star";
 export type { StarKind } from "./Star";
 export { DiscountSticker } from "./DiscountSticker";
 export { Drawer } from "./Drawer";
+export { CountUp } from "./CountUp";
+export { useAddFeedback } from "./useAddFeedback";
 export { SectionHeader } from "./SectionHeader";
 export { Carousel } from "./Carousel";
 export type { CarouselControls } from "./Carousel";

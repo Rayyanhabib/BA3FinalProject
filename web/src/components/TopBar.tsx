@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { Badge } from "./Badge";
 import { Icon } from "./icons";
 import { Logo } from "./Logo";
 import { useCartDrawer } from "./CartDrawer";
@@ -82,12 +83,12 @@ export function TopBar({ role, search }: { role: Role; search?: React.ReactNode 
             }}
           >
             <Icon name="cart" />
-            {badge > 0 && <span className="badge">{badge}</span>}
+            <Badge count={badge} />
           </Link>
         )}
         <button type="button" className="icon-btn" aria-label={bellBadge > 0 ? `Notifications, ${bellBadge}` : "Notifications"} onClick={notifications.show}>
           <Icon name="bell" />
-          {bellBadge > 0 && <span className="badge">{bellBadge}</span>}
+          <Badge count={bellBadge} />
         </button>
         <div className="menu" ref={menuRef}>
           <button

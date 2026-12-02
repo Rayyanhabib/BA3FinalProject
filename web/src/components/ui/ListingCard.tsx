@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { DiscountSticker } from "./DiscountSticker";
+import { useAddFeedback } from "./useAddFeedback";
 
 /**
  * The one card for food listings (shopper, store and charity pages). Slots never move:
@@ -50,6 +51,7 @@ export function ListingCard({
   /** Makes the whole card a button (Enter and Space work) that opens a panel. The + button does not trigger it. Wins over `href`. */
   onOpen?: () => void;
 }) {
+  const { added, flash } = useAddFeedback();
   return (
     <article
       className={`lcard${onOpen ? " card-open" : ""}`}
@@ -104,10 +106,16 @@ export function ListingCard({
           <button type="button" className="lcard-add" onClick={(e) => {
               e.stopPropagation();
               onAdd();
+              flash();
             }}
             onKeyDown={(e) => e.stopPropagation()}
-            aria-label={addLabel ?? `Add ${name}`}>
-            +
+            data-added={added ? "true" : undefined}
+            aria-label={addLabel ?? `Add ${name}`}
+          >
+            <span className="add-glyph" aria-hidden="true">+</span>
+            <svg className="add-check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 12l5 5 9-10" />
+            </svg>
           </button>
         )}
       </div>
